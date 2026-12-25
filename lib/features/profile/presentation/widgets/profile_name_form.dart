@@ -69,7 +69,8 @@ class _ProfileNameFormState extends ConsumerState<ProfileNameForm> {
           onSubmitted: (_) => _save(),
           decoration: InputDecoration(
             counterText: '',
-            helperText: 'Por ahora solo lo ves tú.',
+            helperMaxLines: 3,
+            helperText: 'Lo ves tú y quienes asignan los roles de la iglesia.',
             errorText: _error,
           ),
         ),
