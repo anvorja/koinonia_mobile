@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../auth/presentation/widgets/sign_in_button.dart';
+import '../widgets/account_summary.dart';
 import '../widgets/appearance_setting.dart';
 import '../widgets/profile_name_form.dart';
 
@@ -13,7 +14,8 @@ class ProfilePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authControllerProvider);
-    final signedIn = auth.value != null;
+    final account = auth.value;
+    final signedIn = account != null;
     final visitor = auth.hasValue && !signedIn;
     return PageBody(
       title: 'Perfil',
@@ -28,6 +30,10 @@ class ProfilePage extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           const ProfileNameForm(),
+          const SizedBox(height: 40),
+        ],
+        if (account != null) ...[
+          AccountSummary(account: account),
           const SizedBox(height: 40),
         ],
         const AppearanceSetting(),

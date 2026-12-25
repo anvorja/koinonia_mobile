@@ -17,11 +17,16 @@ import 'package:koinonia_mobile/features/profile/domain/repositories/profile_rep
 import 'package:koinonia_mobile/features/profile/domain/repositories/theme_repository.dart';
 import 'package:koinonia_mobile/features/profile/presentation/providers/profile_providers.dart';
 
-const _visitor = Account(displayName: null, communityAccess: false);
+const _visitor = Account(
+  displayName: null,
+  code: '4AB37C9D',
+  communityAccess: false,
+);
 
 class _Auth implements AuthRepository {
   bool session = false;
   Object? failure;
+  Account account = _visitor;
   @override
   Future<bool> hasSession() async => session;
   @override
@@ -31,7 +36,7 @@ class _Auth implements AuthRepository {
   @override
   Future<Account> fetchAccount() async {
     if (failure case final error?) throw error;
-    return _visitor;
+    return account;
   }
 }
 
@@ -63,7 +68,11 @@ class _Profile implements ProfileRepository {
         details: {'displayName': 'Escribe tu nombre.'},
       );
     }
-    return Account(displayName: displayName, communityAccess: false);
+    return Account(
+      displayName: displayName,
+      code: '4AB37C9D',
+      communityAccess: false,
+    );
   }
 }
 
@@ -108,6 +117,13 @@ void main() {
   }
 
   Future<void> tapText(WidgetTester tester, String text) async {
+    if (find.text(text).evaluate().isEmpty) {
+      await tester.scrollUntilVisible(
+        find.text(text),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+    }
     await tester.ensureVisible(find.text(text));
     await tester.pumpAndSettle();
     await tester.tap(find.text(text));
@@ -134,6 +150,21 @@ void main() {
     await tapText(tester, 'Perfil');
     await tapText(tester, 'Cerrar sesión');
     expect(find.text('Ingresar'), findsOneWidget);
+  });
+
+  testWidgets('the profile shows the roles this version knows', (tester) async {
+    auth
+      ..session = true
+      ..account = Account.fromJson({
+        'displayName': 'Esteban',
+        'code': '00000010',
+        'communityAccess': true,
+        'roles': ['PASTOR', 'FUTURE_ROLE', 'CARE_TEAM'],
+      });
+    await open(tester);
+    await tapText(tester, 'Perfil');
+    expect(find.text('Pastor, Equipo de protección'), findsOneWidget);
+    expect(find.text('00000010'), findsOneWidget);
   });
 
   testWidgets('a suspended account sees why and can still sign out', (
