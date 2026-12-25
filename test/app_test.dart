@@ -16,6 +16,7 @@ import 'package:koinonia_mobile/features/profile/domain/entities/theme_preferenc
 import 'package:koinonia_mobile/features/profile/domain/repositories/profile_repository.dart';
 import 'package:koinonia_mobile/features/profile/domain/repositories/theme_repository.dart';
 import 'package:koinonia_mobile/features/profile/presentation/providers/profile_providers.dart';
+import 'package:koinonia_mobile/features/profile/presentation/widgets/invitation_form.dart';
 
 const _visitor = Account(
   displayName: null,
@@ -42,8 +43,10 @@ class _Auth implements AuthRepository {
 
 class _Events implements EventsRepository {
   Object? failure;
+  int reads = 0;
   @override
   Future<List<ChurchEvent>> upcoming() async {
+    reads++;
     if (failure case final error?) throw error;
     return [
       ChurchEvent(
@@ -72,6 +75,22 @@ class _Profile implements ProfileRepository {
       displayName: displayName,
       code: '4AB37C9D',
       communityAccess: false,
+    );
+  }
+
+  @override
+  Future<Account> acceptInvitation(String code) async {
+    if (code != 'ABCD-1234-EFGH-5678') {
+      throw const AppFailure(
+        status: 422,
+        code: 'INVITATION_NOT_VALID',
+        message: 'Esta invitación no es válida.',
+      );
+    }
+    return const Account(
+      displayName: 'Ana',
+      code: '4AB37C9D',
+      communityAccess: true,
     );
   }
 }
@@ -145,6 +164,8 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'Ana');
     await tapText(tester, 'Guardar nombre');
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 900));
+    await tester.pumpAndSettle();
     expect(find.text('Hola, Ana'), findsOneWidget);
 
     await tapText(tester, 'Perfil');
@@ -165,6 +186,35 @@ void main() {
     await tapText(tester, 'Perfil');
     expect(find.text('Pastor, Equipo de protección'), findsOneWidget);
     expect(find.text('00000010'), findsOneWidget);
+  });
+
+  testWidgets('an invitation verifies the account and refreshes the agenda', (
+    tester,
+  ) async {
+    auth.session = true;
+    await open(tester);
+    await tapText(tester, 'Perfil');
+    await tester.scrollUntilVisible(
+      find.text('Usar invitación'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    final field = find.descendant(
+      of: find.byType(InvitationForm),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(field, 'nada');
+    await tapText(tester, 'Usar invitación');
+    expect(find.text('Esta invitación no es válida.'), findsOneWidget);
+
+    final before = events.reads;
+    await tester.enterText(field, 'ABCD-1234-EFGH-5678');
+    await tapText(tester, 'Usar invitación');
+    expect(find.byType(InvitationForm), findsNothing);
+    expect(find.text('Ya eres parte de la comunidad'), findsOneWidget);
+    // Hidden pages wait: the agenda is read again when someone looks at it.
+    await tapText(tester, 'Inicio');
+    expect(events.reads, before + 1);
   });
 
   testWidgets('a suspended account sees why and can still sign out', (

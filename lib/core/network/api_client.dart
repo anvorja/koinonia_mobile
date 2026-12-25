@@ -11,6 +11,9 @@ class ApiClient {
 
   Future<T> get<T>(String path) => _send('GET', path);
 
+  Future<T> post<T>(String path, Object body) =>
+      _send('POST', path, body: body);
+
   Future<T> patch<T>(String path, Object body) =>
       _send('PATCH', path, body: body);
 

@@ -63,7 +63,8 @@ class HomePage extends ConsumerWidget {
           const Text(
             'El directorio de la comunidad se abre cuando la iglesia confirma '
             'tu identidad. Mientras tanto puedes leer Primeros Pasos y venir a '
-            'los encuentros abiertos.',
+            'los encuentros abiertos. Si te dieron un código de invitación, '
+            'escríbelo en tu perfil.',
           ),
         ],
       ],

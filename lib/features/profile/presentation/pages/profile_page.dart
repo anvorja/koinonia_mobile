@@ -6,6 +6,7 @@ import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../auth/presentation/widgets/sign_in_button.dart';
 import '../widgets/account_summary.dart';
 import '../widgets/appearance_setting.dart';
+import '../widgets/invitation_form.dart';
 import '../widgets/profile_name_form.dart';
 
 class ProfilePage extends ConsumerWidget {
@@ -35,6 +36,10 @@ class ProfilePage extends ConsumerWidget {
         if (account != null) ...[
           AccountSummary(account: account),
           const SizedBox(height: 40),
+          if (!account.communityAccess) ...[
+            const InvitationForm(),
+            const SizedBox(height: 40),
+          ],
         ],
         const AppearanceSetting(),
         const SizedBox(height: 40),
