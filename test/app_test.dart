@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +13,10 @@ import 'package:koinonia_mobile/features/agenda/presentation/providers/events_pr
 import 'package:koinonia_mobile/features/auth/domain/entities/account.dart';
 import 'package:koinonia_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:koinonia_mobile/features/auth/presentation/providers/auth_providers.dart';
+import 'package:koinonia_mobile/features/privacy/domain/entities/own_data.dart';
+import 'package:koinonia_mobile/features/privacy/domain/entities/privacy.dart';
+import 'package:koinonia_mobile/features/privacy/domain/repositories/privacy_repository.dart';
+import 'package:koinonia_mobile/features/privacy/presentation/providers/privacy_providers.dart';
 import 'package:koinonia_mobile/features/profile/domain/entities/theme_preference.dart';
 import 'package:koinonia_mobile/features/profile/domain/repositories/profile_repository.dart';
 import 'package:koinonia_mobile/features/profile/domain/repositories/theme_repository.dart';
@@ -107,6 +112,72 @@ class _Profile implements ProfileRepository {
   }
 }
 
+class _Privacy implements PrivacyRepository {
+  final given = <Purpose>{};
+  final versions = <int?>[];
+  PersonalData? saved;
+
+  @override
+  Future<Policy> policy() async => Policy(
+    version: 1,
+    title: 'Política de datos',
+    body: 'Qué guardamos\nLo que escribes.\n\nTus derechos\nVerlos.',
+    publishedAt: DateTime.utc(2026, 12, 25, 12),
+  );
+
+  @override
+  Future<Privacy> privacy() async => Privacy(
+    policyVersion: 1,
+    choices: [
+      for (final purpose in Purpose.values)
+        Choice(
+          purpose: purpose,
+          forCommunity: purpose.code.startsWith('COMMUNITY'),
+          given: given.contains(purpose),
+          requires: purpose == Purpose.personalData
+              ? null
+              : Purpose.personalData,
+        ),
+    ],
+  );
+
+  @override
+  Future<void> decide(
+    Purpose purpose, {
+    required bool granted,
+    required int? policyVersion,
+  }) async {
+    versions.add(policyVersion);
+    if (granted) {
+      given.add(purpose);
+    } else {
+      given.clear();
+      saved = null;
+    }
+  }
+
+  @override
+  Future<OwnData> ownData() async => OwnData(
+    personal: saved,
+    hiddenReason: 'Nadie de la comunidad puede ver tu perfil.',
+  );
+
+  @override
+  Future<PersonalData?> save(PersonalData data) async {
+    if (data.phone == '1') {
+      throw const AppFailure(
+        status: 422,
+        code: 'INVALID_DATA',
+        message: 'Revisa el teléfono.',
+      );
+    }
+    return saved = data;
+  }
+
+  @override
+  Future<void> ask(RequestKind kind, String message) async {}
+}
+
 class _Theme implements ThemeRepository {
   ThemePreference saved = ThemePreference.system;
   @override
@@ -119,12 +190,14 @@ void main() {
   late _Auth auth;
   late _Events events;
   late _Theme theme;
+  late _Privacy privacy;
 
   setUpAll(() => initializeDateFormatting('es_CO'));
   setUp(() {
     auth = _Auth();
     events = _Events();
     theme = _Theme();
+    privacy = _Privacy();
   });
 
   Future<void> open(WidgetTester tester) async {
@@ -136,6 +209,7 @@ void main() {
       eventsRepositoryProvider.overrideWithValue(events),
       profileRepositoryProvider.overrideWithValue(_Profile()),
       themeRepositoryProvider.overrideWithValue(theme),
+      privacyRepositoryProvider.overrideWithValue(privacy),
     ];
     await tester.pumpWidget(
       ProviderScope(
@@ -149,11 +223,16 @@ void main() {
 
   Future<void> tapText(WidgetTester tester, String text) async {
     if (find.text(text).evaluate().isEmpty) {
-      await tester.scrollUntilVisible(
-        find.text(text),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
+      // It may be above: lists only build what is near the screen.
+      final list = find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.drag(list, const Offset(0, 5000));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text(text), 200, scrollable: list);
     }
     await tester.ensureVisible(find.text(text));
     await tester.pumpAndSettle();
@@ -285,6 +364,87 @@ void main() {
           text.text.style?.fontFamily,
     };
     expect(families, {'DM Sans'});
+  });
+
+  testWidgets('data is asked only after giving permission', (tester) async {
+    auth.session = true;
+    await open(tester);
+    await tapText(tester, 'Perfil');
+    await tapText(tester, 'Tus datos');
+    expect(find.text('Teléfono'), findsNothing);
+    await tapText(tester, 'Guardar mis datos');
+    expect(privacy.versions, [1]);
+
+    await tester.enterText(find.byType(TextField).first, '1');
+    await tapText(tester, 'Guardar mis datos');
+    expect(find.text('Revisa el teléfono.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, '3001234567');
+    await tapText(tester, 'Guardar mis datos');
+    expect(privacy.saved?.phone, '3001234567');
+
+    // The form closes and what was kept is on the screen.
+    expect(find.text('Datos guardados').hitTestable(), findsOneWidget);
+    expect(find.text('3001234567').hitTestable(), findsOneWidget);
+    expect(find.text('Guardar mis datos'), findsNothing);
+    expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.dark);
+
+    await tapText(tester, 'Editar mis datos');
+    expect(find.text('Datos guardados'), findsNothing);
+    await tapText(tester, 'Volver');
+    expect(find.text('Editar mis datos'), findsOneWidget);
+  });
+
+  testWidgets('everything starts off and deleting asks first', (tester) async {
+    auth.session = true;
+    await open(tester);
+    await tapText(tester, 'Perfil');
+    await tapText(tester, 'Privacidad');
+    for (final item in tester.widgetList<Switch>(find.byType(Switch))) {
+      expect(item.value, isFalse);
+    }
+    await tapText(tester, 'Mostrar mi perfil');
+    expect(privacy.given, isEmpty);
+    await tapText(tester, 'Guardar mis datos');
+    expect(privacy.given, {Purpose.personalData});
+    await tapText(tester, 'Guardar mis datos');
+    await tapText(tester, 'Volver');
+    expect(privacy.given, isNotEmpty);
+    await tapText(tester, 'Guardar mis datos');
+    await tapText(tester, 'Borrar y desactivar');
+    expect(privacy.given, isEmpty);
+    await tapText(tester, 'Leer la política de datos');
+    expect(find.text('Tus derechos'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Perfil'), findsWidgets);
+  });
+
+  testWidgets('the privacy pages fit with text at double size', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    auth.session = true;
+    privacy.given.addAll(Purpose.values);
+    await open(tester);
+    await tester.tap(find.byIcon(Icons.person_outline));
+    await tester.pumpAndSettle();
+    for (final page in ['Tus datos', 'Privacidad']) {
+      await tapText(tester, page);
+      for (var step = 0; step < 12; step++) {
+        await tester.drag(find.byType(ListView), const Offset(0, -500));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
+      expect(
+        find.text(
+          page == 'Tus datos' ? 'Enviar solicitud' : 'Así te ve la comunidad',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+    }
   });
 
   testWidgets('a failed agenda can be tried again', (tester) async {

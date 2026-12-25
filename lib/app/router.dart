@@ -4,24 +4,34 @@ import 'package:go_router/go_router.dart';
 
 import '../features/agenda/presentation/pages/agenda_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
+import '../features/privacy/presentation/pages/own_data_page.dart';
+import '../features/privacy/presentation/pages/policy_page.dart';
+import '../features/privacy/presentation/pages/privacy_page.dart';
 import '../features/profile/presentation/pages/profile_page.dart';
 import '../features/welcome/presentation/pages/welcome_page.dart';
 import 'app_shell.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
-  StatefulShellBranch branch(String path, Widget page) => StatefulShellBranch(
-    routes: [GoRoute(path: path, builder: (_, _) => page)],
-  );
+  GoRoute route(String path, Widget page, [List<GoRoute> below = const []]) =>
+      GoRoute(path: path, builder: (_, _) => page, routes: below);
+  StatefulShellBranch branch(GoRoute route) =>
+      StatefulShellBranch(routes: [route]);
   final router = GoRouter(
     initialLocation: '/inicio',
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),
         branches: [
-          branch('/inicio', const HomePage()),
-          branch('/primeros-pasos', const WelcomePage()),
-          branch('/agenda', const AgendaPage()),
-          branch('/perfil', const ProfilePage()),
+          branch(route('/inicio', const HomePage())),
+          branch(route('/primeros-pasos', const WelcomePage())),
+          branch(route('/agenda', const AgendaPage())),
+          branch(
+            route('/perfil', const ProfilePage(), [
+              route('datos', const OwnDataPage()),
+              route('privacidad', const PrivacyPage()),
+              route('politica', const PolicyPage()),
+            ]),
+          ),
         ],
       ),
     ],
