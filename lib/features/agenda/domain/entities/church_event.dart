@@ -6,6 +6,7 @@ class ChurchEvent {
     this.description,
     this.place,
     this.communityOnly = false,
+    this.cancelled = false,
   });
 
   factory ChurchEvent.fromJson(Map<String, dynamic> json) => ChurchEvent(
@@ -15,6 +16,7 @@ class ChurchEvent {
     description: json['description'] as String?,
     place: json['place'] as String?,
     communityOnly: json['audience'] == 'COMMUNITY',
+    cancelled: json['cancelled'] == true,
   );
 
   final String id;
@@ -23,4 +25,5 @@ class ChurchEvent {
   final String? description;
   final String? place;
   final bool communityOnly;
+  final bool cancelled;
 }

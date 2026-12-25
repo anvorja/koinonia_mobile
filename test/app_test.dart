@@ -76,6 +76,13 @@ class _Events implements EventsRepository {
         place: 'Sede principal',
         description: 'Nos reunimos toda la comunidad.',
       ),
+      ChurchEvent.fromJson(const {
+        'id': 'e9',
+        'title': 'Vigilia',
+        'startsAt': '2099-01-05T02:00:00Z',
+        'audience': 'PUBLIC',
+        'cancelled': true,
+      }),
     ];
   }
 }
@@ -595,6 +602,14 @@ void main() {
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
     }
+  });
+
+  testWidgets('a cancelled event is announced as such', (tester) async {
+    await open(tester);
+    await tester.tap(find.byIcon(Icons.calendar_month_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('Vigilia'), findsOneWidget);
+    expect(find.text('Cancelado'), findsOneWidget);
   });
 
   testWidgets('a failed agenda can be tried again', (tester) async {

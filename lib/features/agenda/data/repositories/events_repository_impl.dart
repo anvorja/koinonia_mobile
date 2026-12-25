@@ -9,7 +9,9 @@ class EventsRepositoryImpl implements EventsRepository {
 
   @override
   Future<List<ChurchEvent>> upcoming() async {
-    final items = await _api.get<List<dynamic>>('/api/v1/events');
+    final items = await _api.get<List<dynamic>>(
+      '/api/v1/events?cancelled=true',
+    );
     return [
       for (final item in items)
         ChurchEvent.fromJson(item as Map<String, dynamic>),
