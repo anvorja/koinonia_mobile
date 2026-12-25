@@ -13,4 +13,11 @@ class ProfileRepositoryImpl implements ProfileRepository {
       'displayName': displayName,
     }),
   );
+
+  @override
+  Future<Account> acceptInvitation(String code) async => Account.fromJson(
+    await _api.post<Map<String, dynamic>>('/api/v1/me/invitation', {
+      'code': code,
+    }),
+  );
 }
