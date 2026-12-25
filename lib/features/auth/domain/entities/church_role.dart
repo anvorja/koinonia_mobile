@@ -1,5 +1,6 @@
 /// Same codes as the server. Roles are given from the web.
 enum ChurchRole {
+  superAdmin('SUPER_ADMIN', 'Superadministrador'),
   pastor('PASTOR', 'Pastor'),
   secretary('SECRETARY', 'Secretaría'),
   careTeam('CARE_TEAM', 'Equipo de protección'),
