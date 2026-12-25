@@ -44,6 +44,18 @@ class _Identity implements IdentityClient {
 }
 
 void main() {
+  test('each provider is asked for the second factor in its own way', () {
+    Map<String, String> ask({required bool cognito, required bool second}) =>
+        OidcIdentityClient.signInParameters(
+          cognito: cognito,
+          secondFactor: second,
+        );
+    expect(ask(cognito: false, second: false), isEmpty);
+    expect(ask(cognito: false, second: true), {'acr_values': '2'});
+    expect(ask(cognito: true, second: false), {'lang': 'es'});
+    expect(ask(cognito: true, second: true), {'lang': 'es', 'prompt': 'login'});
+  });
+
   late _Identity identity;
   setUp(() => identity = _Identity());
   SessionManager manager(_Store store) =>

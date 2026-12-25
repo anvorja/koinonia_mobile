@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_appauth/flutter_appauth.dart';
 
@@ -38,7 +39,10 @@ class OidcIdentityClient implements IdentityClient {
             _redirect,
             issuer: _config.identityIssuer,
             scopes: _scopes,
-            additionalParameters: secondFactor ? {'acr_values': '2'} : null,
+            additionalParameters: signInParameters(
+              cognito: _config.usesCognito,
+              secondFactor: secondFactor,
+            ),
             allowInsecureConnections: _config.allowInsecureIdentity,
           ),
         ),
@@ -89,8 +93,23 @@ class OidcIdentityClient implements IdentityClient {
       postLogoutRedirectUrl: _afterSignOut,
       issuer: _config.identityIssuer,
       allowInsecureConnections: _config.allowInsecureIdentity,
+      additionalParameters: _config.usesCognito
+          ? {'client_id': _config.identityClientId, 'logout_uri': _afterSignOut}
+          : null,
     ),
   );
+
+  /// Cognito always asks for the second factor of who has one, and fails when
+  /// a level is requested for who has none: there, signing in again is enough.
+  @visibleForTesting
+  static Map<String, String> signInParameters({
+    required bool cognito,
+    required bool secondFactor,
+  }) => {
+    if (cognito) 'lang': 'es',
+    if (cognito && secondFactor) 'prompt': 'login',
+    if (!cognito && secondFactor) 'acr_values': '2',
+  };
 
   static SessionTokens _tokens(
     TokenResponse response, {
