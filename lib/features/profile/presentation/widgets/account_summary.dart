@@ -23,10 +23,8 @@ class AccountSummary extends StatelessWidget {
         const SizedBox(height: 16),
         if (account.roles.isNotEmpty) ...[
           Text('Tus roles', style: muted),
-          Text(
-            account.roles.map((role) => role.label).join(', '),
-            style: text.bodyLarge,
-          ),
+          for (final name in account.roleNames)
+            Text(name, style: text.bodyLarge),
           const SizedBox(height: 16),
         ],
         Text('Código de tu cuenta', style: muted),
