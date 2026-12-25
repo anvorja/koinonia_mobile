@@ -15,7 +15,8 @@ abstract interface class PrivacyRepository {
 
   Future<OwnData> ownData();
 
-  Future<void> save(PersonalData data);
+  /// Answers with the data as they were kept.
+  Future<PersonalData?> save(PersonalData data);
 
   Future<void> ask(RequestKind kind, String message);
 }

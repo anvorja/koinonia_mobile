@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -162,7 +163,7 @@ class _Privacy implements PrivacyRepository {
   );
 
   @override
-  Future<void> save(PersonalData data) async {
+  Future<PersonalData?> save(PersonalData data) async {
     if (data.phone == '1') {
       throw const AppFailure(
         status: 422,
@@ -170,7 +171,7 @@ class _Privacy implements PrivacyRepository {
         message: 'Revisa el teléfono.',
       );
     }
-    saved = data;
+    return saved = data;
   }
 
   @override
@@ -380,6 +381,17 @@ void main() {
     await tester.enterText(find.byType(TextField).first, '3001234567');
     await tapText(tester, 'Guardar mis datos');
     expect(privacy.saved?.phone, '3001234567');
+
+    // The form closes and what was kept is on the screen.
+    expect(find.text('Datos guardados').hitTestable(), findsOneWidget);
+    expect(find.text('3001234567').hitTestable(), findsOneWidget);
+    expect(find.text('Guardar mis datos'), findsNothing);
+    expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.dark);
+
+    await tapText(tester, 'Editar mis datos');
+    expect(find.text('Datos guardados'), findsNothing);
+    await tapText(tester, 'Volver');
+    expect(find.text('Editar mis datos'), findsOneWidget);
   });
 
   testWidgets('everything starts off and deleting asks first', (tester) async {

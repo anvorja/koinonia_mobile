@@ -32,16 +32,17 @@ class PrivacyRepositoryImpl implements PrivacyRepository {
       OwnData.fromJson(await _api.get('/api/v1/me/data'));
 
   @override
-  Future<void> save(PersonalData data) =>
-      _api.put<Map<String, dynamic>>('/api/v1/me/data', {
-        'phone': data.phone,
-        'neighborhood': data.neighborhood,
-        'about': data.about,
-        'birthDate': switch (data.birthDate) {
-          final day? => toIsoDay(day),
-          null => null,
-        },
-      });
+  Future<PersonalData?> save(PersonalData data) async => OwnData.fromJson(
+    await _api.put('/api/v1/me/data', {
+      'phone': data.phone,
+      'neighborhood': data.neighborhood,
+      'about': data.about,
+      'birthDate': switch (data.birthDate) {
+        final day? => toIsoDay(day),
+        null => null,
+      },
+    }),
+  ).personal;
 
   @override
   Future<void> ask(RequestKind kind, String message) =>

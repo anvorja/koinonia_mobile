@@ -10,8 +10,9 @@ import '../../domain/entities/privacy.dart';
 import '../providers/privacy_providers.dart';
 import '../widgets/ask_about_data_form.dart';
 import '../widgets/consent_tile.dart';
-import '../widgets/personal_data_form.dart';
+import '../widgets/facts.dart';
 import '../widgets/policy_button.dart';
+import '../widgets/written_data.dart';
 
 class OwnDataPage extends ConsumerWidget {
   const OwnDataPage({super.key});
@@ -41,10 +42,10 @@ class OwnDataPage extends ConsumerWidget {
   }
 
   List<Widget> _content(OwnData data, Privacy privacy) => [
-    const SectionTitle('Lo que escribes tú'),
     if (privacy.isGiven(Purpose.personalData))
-      PersonalDataForm(saved: data.personal)
+      WrittenData(saved: data.personal)
     else ...[
+      const SectionTitle('Lo que escribes tú'),
       const Text(
         'Es opcional. Para guardar tu teléfono, tu barrio o una presentación, '
         'primero danos permiso.',
@@ -95,40 +96,18 @@ class _Record extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final dates = [
       ('Fecha de nacimiento', record.birthDate),
       ('Asiste desde', record.attendingSince),
       ('Miembro desde', record.memberSince),
       ('Bautismo', record.baptizedOn),
     ];
-    final rows = [
-      ('Nombre completo', record.legalName),
-      ('Relación con la iglesia', record.membership),
-      for (final (name, day) in dates)
-        if (day != null) (name, formatDate(day)),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final (name, value) in rows)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: MergeSemantics(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    name,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  Text(value, style: theme.textTheme.bodyLarge),
-                ],
-              ),
-            ),
-          ),
+    return Facts(
+      rows: [
+        ('Nombre completo', record.legalName),
+        ('Relación con la iglesia', record.membership),
+        for (final (name, day) in dates)
+          if (day != null) (name, formatDate(day)),
       ],
     );
   }

@@ -8,9 +8,18 @@ import '../../domain/entities/own_data.dart';
 import '../providers/privacy_providers.dart';
 
 class PersonalDataForm extends ConsumerStatefulWidget {
-  const PersonalDataForm({super.key, required this.saved});
+  const PersonalDataForm({
+    super.key,
+    required this.saved,
+    required this.onSaved,
+    this.onCancel,
+  });
 
   final PersonalData? saved;
+
+  /// Receives the data as the server kept them.
+  final ValueChanged<PersonalData?> onSaved;
+  final VoidCallback? onCancel;
 
   @override
   ConsumerState<PersonalDataForm> createState() => _PersonalDataFormState();
@@ -55,7 +64,6 @@ class _PersonalDataFormState extends ConsumerState<PersonalDataForm> {
 
   Future<void> _save() async {
     if (_busy) return;
-    final messenger = ScaffoldMessenger.of(context);
     final container = ProviderScope.containerOf(context, listen: false);
     FocusScope.of(context).unfocus();
     setState(() {
@@ -63,7 +71,7 @@ class _PersonalDataFormState extends ConsumerState<PersonalDataForm> {
       _error = null;
     });
     try {
-      await ref
+      final kept = await ref
           .read(privacyRepositoryProvider)
           .save(
             PersonalData(
@@ -74,7 +82,7 @@ class _PersonalDataFormState extends ConsumerState<PersonalDataForm> {
             ),
           );
       container.invalidate(ownDataProvider);
-      messenger.showSnackBar(const SnackBar(content: Text('Datos guardados')));
+      if (mounted) widget.onSaved(kept);
     } on AppFailure catch (failure) {
       _error = failure.message;
     } finally {
@@ -118,9 +126,20 @@ class _PersonalDataFormState extends ConsumerState<PersonalDataForm> {
             'Una presentación corta. No pongas aquí teléfonos ni direcciones.',
       ),
       if (_error case final error?) FormError(error),
-      FilledButton(
-        onPressed: _busy ? null : _save,
-        child: Text(_busy ? 'Guardando…' : 'Guardar mis datos'),
+      Wrap(
+        spacing: 12,
+        runSpacing: 12,
+        children: [
+          FilledButton(
+            onPressed: _busy ? null : _save,
+            child: Text(_busy ? 'Guardando…' : 'Guardar mis datos'),
+          ),
+          if (widget.onCancel case final cancel?)
+            OutlinedButton(
+              onPressed: _busy ? null : cancel,
+              child: const Text('Volver'),
+            ),
+        ],
       ),
     ],
   );

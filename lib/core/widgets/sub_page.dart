@@ -17,10 +17,8 @@ class SubPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      backgroundColor: Colors.transparent,
-      scrolledUnderElevation: 0,
-    ),
+    // A transparent bar would make Flutter draw white status icons.
+    appBar: AppBar(scrolledUnderElevation: 0),
     body: PageBody(title: title, description: description, children: children),
   );
 }
