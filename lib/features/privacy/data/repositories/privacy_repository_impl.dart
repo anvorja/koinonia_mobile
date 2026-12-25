@@ -45,6 +45,19 @@ class PrivacyRepositoryImpl implements PrivacyRepository {
   ).personal;
 
   @override
+  Future<OfficialRecord?> updateRecord({
+    required String? neighborhood,
+    required String? occupation,
+    required int version,
+  }) async => OwnData.fromJson(
+    await _api.put('/api/v1/me/record', {
+      'neighborhood': neighborhood,
+      'occupation': occupation,
+      'version': version,
+    }),
+  ).official;
+
+  @override
   Future<void> ask(RequestKind kind, String message) =>
       _api.post<Map<String, dynamic>>('/api/v1/me/data-requests', {
         'kind': kind.code,

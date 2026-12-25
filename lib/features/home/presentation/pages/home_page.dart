@@ -11,6 +11,8 @@ import '../../../auth/domain/entities/account.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../auth/presentation/widgets/second_factor_notice.dart';
 import '../../../auth/presentation/widgets/sign_in_button.dart';
+import '../../../privacy/presentation/providers/privacy_providers.dart';
+import '../../../privacy/presentation/widgets/review_record_notice.dart';
 import '../../../profile/presentation/widgets/profile_name_form.dart';
 
 class HomePage extends ConsumerWidget {
@@ -29,7 +31,9 @@ class HomePage extends ConsumerWidget {
       onRefresh: () async {
         if (auth.hasError) ref.invalidate(authControllerProvider);
         try {
-          ref.invalidate(eventsProvider);
+          ref
+            ..invalidate(reviewPendingProvider)
+            ..invalidate(eventsProvider);
           await ref.read(eventsProvider.future);
         } on Exception {
           // The list itself explains the failure.
@@ -53,6 +57,7 @@ class HomePage extends ConsumerWidget {
           const SecondFactorNotice(),
           const SizedBox(height: 40),
         ],
+        if (account != null) const ReviewRecordNotice(),
         const SectionTitle('Próximos encuentros'),
         const EventList(limit: 3),
         Align(

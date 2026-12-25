@@ -116,6 +116,7 @@ class _Privacy implements PrivacyRepository {
   final given = <Purpose>{};
   final versions = <int?>[];
   PersonalData? saved;
+  OfficialRecord? official;
 
   @override
   Future<Policy> policy() async => Policy(
@@ -159,6 +160,7 @@ class _Privacy implements PrivacyRepository {
   @override
   Future<OwnData> ownData() async => OwnData(
     personal: saved,
+    official: official,
     hiddenReason: 'Nadie de la comunidad puede ver tu perfil.',
   );
 
@@ -172,6 +174,28 @@ class _Privacy implements PrivacyRepository {
       );
     }
     return saved = data;
+  }
+
+  @override
+  Future<OfficialRecord?> updateRecord({
+    required String? neighborhood,
+    required String? occupation,
+    required int version,
+  }) async {
+    if (occupation == 'x') {
+      throw const AppFailure(
+        status: 409,
+        code: 'RECORD_CHANGED',
+        message: 'Otra persona cambió estos datos.',
+      );
+    }
+    return official = OfficialRecord(
+      legalName: 'Ana Prueba',
+      membership: 'Miembro',
+      neighborhood: neighborhood,
+      occupation: occupation,
+      version: version + 1,
+    );
   }
 
   @override
@@ -392,6 +416,39 @@ void main() {
     expect(find.text('Datos guardados'), findsNothing);
     await tapText(tester, 'Volver');
     expect(find.text('Editar mis datos'), findsOneWidget);
+  });
+
+  testWidgets('someone the church registered reviews their data once', (
+    tester,
+  ) async {
+    auth.session = true;
+    privacy.official = const OfficialRecord(
+      legalName: 'Ana Prueba',
+      membership: 'Miembro',
+      neighborhood: 'Belén',
+      age: 36,
+      ageGroup: 'adultez',
+      yearsAsMember: 0,
+      reviewed: false,
+      version: 1,
+    );
+    await open(tester);
+    await tapText(tester, 'Revisar mis datos');
+    expect(find.text('36 años (adultez)'), findsOneWidget);
+    expect(find.text('Menos de un año'), findsOneWidget);
+
+    await tapText(tester, 'Cambiar barrio u ocupación');
+    await tester.enterText(find.byType(TextField).at(1), 'x');
+    await tapText(tester, 'Guardar');
+    expect(find.text('Otra persona cambió estos datos.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).at(1), 'Docente');
+    await tapText(tester, 'Guardar');
+    expect(find.text('Datos guardados').hitTestable(), findsOneWidget);
+    expect(find.text('Docente'), findsOneWidget);
+    expect(find.text('Mis datos están bien'), findsNothing);
+
+    await tapText(tester, 'Inicio');
+    expect(find.text('Revisa tus datos'), findsNothing);
   });
 
   testWidgets('everything starts off and deleting asks first', (tester) async {

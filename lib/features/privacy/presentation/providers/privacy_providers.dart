@@ -23,3 +23,10 @@ final privacyProvider = FutureProvider.autoDispose<Privacy>(
 final ownDataProvider = FutureProvider.autoDispose<OwnData>(
   (ref) => ref.watch(privacyRepositoryProvider).ownData(),
 );
+
+/// The church registered this person and they have not looked at it yet. Apart
+/// from [ownDataProvider], because the home page stays open all the time.
+final reviewPendingProvider = FutureProvider.autoDispose<bool>((ref) async {
+  final own = await ref.watch(privacyRepositoryProvider).ownData();
+  return own.official?.reviewed == false;
+});

@@ -18,5 +18,13 @@ abstract interface class PrivacyRepository {
   /// Answers with the data as they were kept.
   Future<PersonalData?> save(PersonalData data);
 
+  /// Confirms the official record, with what the person knows better. Answers
+  /// with the record as it was kept.
+  Future<OfficialRecord?> updateRecord({
+    required String? neighborhood,
+    required String? occupation,
+    required int version,
+  });
+
   Future<void> ask(RequestKind kind, String message);
 }
