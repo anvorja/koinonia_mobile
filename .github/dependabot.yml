@@ -13,6 +13,8 @@ updates:
       flutter:
         patterns: ["*"]
     ignore:
+      # flutter_localizations, del SDK, exige una versión exacta de intl: sube al actualizar Flutter.
+      - dependency-name: intl
       # Los saltos de versión mayor pueden romper APIs: a mano y con la suite completa.
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
