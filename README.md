@@ -1,3 +1,61 @@
-# koinonia_mobile
+# Koinonía móvil
 
-A new Flutter project.
+App de la comunidad para Android e iOS, hecha con Flutter. La API está en [`koinonia_backend`](https://github.com/anvorja/koinonia_backend).
+
+## Requisitos
+
+- Flutter 3.44.1
+- Un teléfono Android con «Depuración USB» activa. En Xiaomi, activa también «Instalar vía USB»
+- El backend corriendo en el mismo computador: `./scripts/run-local.sh` en `koinonia_backend`
+
+## Ejecutar en el teléfono
+
+```bash
+flutter pub get
+./scripts/run-phone.sh
+```
+
+El script conecta el teléfono con el backend (8080) y con Keycloak (8180) por el cable. Si lo desconectas, la app se queda sin servidor. Con varios dispositivos conectados, elige uno: `./scripts/run-phone.sh -d <id>`.
+
+Los usuarios de prueba, dónde están sus claves y cómo obtener el código del segundo factor están en el [README del backend](https://github.com/anvorja/koinonia_backend#usuarios-de-prueba).
+
+## Configuración
+
+Las direcciones se fijan al compilar. `run-phone.sh` usa `.env` si existe y, si no, `.env.example`:
+
+| Variable | Para qué sirve |
+|---|---|
+| `BACKEND_URL` | Dirección de la API |
+| `IDENTITY_ISSUER` | Proveedor de identidad |
+| `IDENTITY_CLIENT_ID` | Cliente público de la app |
+
+Son direcciones, no secretos: lo que se compila dentro de una app lo puede leer quien la tenga. Fuera de depuración solo se aceptan direcciones `https`.
+
+## Estructura
+
+```text
+lib/
+  app/        navegación y arranque
+  core/       red, errores, fechas, tema y widgets comunes
+  features/   una carpeta por funcionalidad
+    <nombre>/
+      data/           API y almacenamiento
+      domain/         entidades y contratos
+      presentation/   páginas, widgets, controladores y providers
+```
+
+`presentation` no usa `data`, salvo en los providers, y `domain` no usa a ninguna de las dos. Lo verifica `test/architecture_test.dart`.
+
+- **Ingreso:** abre el navegador del sistema con PKCE, así que la app nunca ve la clave. Los tokens se guardan cifrados en el teléfono.
+- **Permisos:** los decide el servidor. La app solo elige qué mostrar.
+- **Tema:** claro, oscuro o el del dispositivo. La elección se guarda solo en ese teléfono.
+
+## Antes de abrir un PR
+
+```bash
+dart format lib test
+flutter analyze
+flutter test
+```
+
+La CI repite estas revisiones, busca secretos y compila el APK de depuración. Las ramas salen de `develop` (`feature/...`) y vuelven con un PR. `intl` se actualiza junto con Flutter, porque el SDK exige una versión exacta.
