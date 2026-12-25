@@ -8,6 +8,13 @@ DateTime toChurchTime(DateTime date) =>
 String formatTime(DateTime date) =>
     DateFormat('h:mm a', 'es_CO').format(toChurchTime(date));
 
+/// A calendar day without hour, such as a birthday: no time zone moves it.
+String formatDate(DateTime day) =>
+    DateFormat("d 'de' MMMM 'de' y", 'es_CO').format(day);
+
+/// The way the server writes a calendar day.
+String toIsoDay(DateTime day) => DateFormat('yyyy-MM-dd', 'en').format(day);
+
 DateTime _dayOf(DateTime date) {
   final local = toChurchTime(date);
   return DateTime.utc(local.year, local.month, local.day);

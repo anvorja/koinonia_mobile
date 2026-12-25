@@ -70,7 +70,9 @@ class _ProfileNameFormState extends ConsumerState<ProfileNameForm> {
           decoration: InputDecoration(
             counterText: '',
             helperMaxLines: 3,
-            helperText: 'Lo ves tú y quienes asignan los roles de la iglesia.',
+            helperText:
+                'Lo ves tú y quienes administran la iglesia. La comunidad, solo '
+                'si lo decides en «Privacidad».',
             errorText: _error,
           ),
         ),

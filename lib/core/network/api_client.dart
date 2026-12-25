@@ -17,6 +17,8 @@ class ApiClient {
   Future<T> patch<T>(String path, Object body) =>
       _send('PATCH', path, body: body);
 
+  Future<T> put<T>(String path, Object body) => _send('PUT', path, body: body);
+
   Future<T> _send<T>(String method, String path, {Object? body}) async {
     final token = await _tokens.current();
     try {

@@ -8,6 +8,7 @@ import '../../../auth/presentation/widgets/sign_in_button.dart';
 import '../widgets/account_summary.dart';
 import '../widgets/appearance_setting.dart';
 import '../widgets/invitation_form.dart';
+import '../widgets/privacy_links.dart';
 import '../widgets/profile_name_form.dart';
 
 class ProfilePage extends ConsumerWidget {
@@ -36,6 +37,8 @@ class ProfilePage extends ConsumerWidget {
         ],
         if (account != null) ...[
           AccountSummary(account: account),
+          const SizedBox(height: 40),
+          const PrivacyLinks(),
           const SizedBox(height: 40),
           if (account.secondFactorNeeded) ...[
             const SecondFactorNotice(),
