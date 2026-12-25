@@ -57,9 +57,9 @@ class SessionManager implements AccessTokens {
     return renewed?.access;
   }
 
-  Future<bool> signIn() async {
+  Future<bool> signIn({bool secondFactor = false}) async {
     await _load();
-    final tokens = await _identity.signIn();
+    final tokens = await _identity.signIn(secondFactor: secondFactor);
     if (tokens == null) return false;
     _generation++;
     await _save(tokens);

@@ -35,8 +35,9 @@ class AuthController extends AsyncNotifier<Account?> {
     }
   }
 
-  Future<void> signIn() async {
-    if (await ref.read(authRepositoryProvider).signIn()) {
+  Future<void> signIn({bool secondFactor = false}) async {
+    final repository = ref.read(authRepositoryProvider);
+    if (await repository.signIn(secondFactor: secondFactor)) {
       ref.read(sessionChangesProvider.notifier).notify();
     }
   }

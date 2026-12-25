@@ -7,8 +7,9 @@ import 'token_store.dart';
 
 /// Everything that depends on the identity provider lives here.
 abstract interface class IdentityClient {
-  /// Null when the person closed the sign in page.
-  Future<SessionTokens?> signIn();
+  /// Null when the person closed the sign in page. With [secondFactor] the
+  /// provider also asks for a code, or helps to set it up.
+  Future<SessionTokens?> signIn({bool secondFactor = false});
 
   /// Null when the provider says the session is over.
   Future<SessionTokens?> refresh(SessionTokens tokens);
@@ -28,7 +29,7 @@ class OidcIdentityClient implements IdentityClient {
   final AppConfig _config;
 
   @override
-  Future<SessionTokens?> signIn() async {
+  Future<SessionTokens?> signIn({bool secondFactor = false}) async {
     try {
       return _tokens(
         await _appAuth.authorizeAndExchangeCode(
@@ -37,6 +38,7 @@ class OidcIdentityClient implements IdentityClient {
             _redirect,
             issuer: _config.identityIssuer,
             scopes: _scopes,
+            additionalParameters: secondFactor ? {'acr_values': '2'} : null,
             allowInsecureConnections: _config.allowInsecureIdentity,
           ),
         ),

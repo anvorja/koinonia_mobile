@@ -9,6 +9,7 @@ import '../../../agenda/presentation/providers/events_providers.dart';
 import '../../../agenda/presentation/widgets/event_list.dart';
 import '../../../auth/domain/entities/account.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../auth/presentation/widgets/second_factor_notice.dart';
 import '../../../auth/presentation/widgets/sign_in_button.dart';
 import '../../../profile/presentation/widgets/profile_name_form.dart';
 
@@ -48,6 +49,10 @@ class HomePage extends ConsumerWidget {
           const _AskName(),
           const SizedBox(height: 40),
         ],
+        if (account case Account(secondFactorNeeded: true)) ...[
+          const SecondFactorNotice(),
+          const SizedBox(height: 40),
+        ],
         const SectionTitle('Próximos encuentros'),
         const EventList(limit: 3),
         Align(
@@ -57,7 +62,10 @@ class HomePage extends ConsumerWidget {
             child: const Text('Ver toda la agenda'),
           ),
         ),
-        if (account case Account(communityAccess: false)) ...[
+        if (account case Account(
+          communityAccess: false,
+          secondFactorNeeded: false,
+        )) ...[
           const SizedBox(height: 40),
           const SectionTitle('Todo a su tiempo'),
           const Text(

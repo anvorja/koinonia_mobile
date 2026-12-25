@@ -1,0 +1,40 @@
+import 'package:flutter/material.dart';
+
+import 'sign_in_button.dart';
+
+/// Shown while the roles of the person wait for a second factor.
+class SecondFactorNotice extends StatelessWidget {
+  const SecondFactorNotice({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              'Confirma que eres tú',
+              style: theme.textTheme.titleLarge,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Tu rol te permite cuidar información de otras personas. Para '
+            'usarlo, confirma tu ingreso con el código de tu app de '
+            'autenticación. Si es la primera vez, te ayudamos a configurarla.',
+          ),
+          const SizedBox(height: 16),
+          const SignInButton(secondFactor: true),
+        ],
+      ),
+    );
+  }
+}

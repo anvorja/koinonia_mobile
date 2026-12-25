@@ -5,9 +5,10 @@ import '../../../../core/error/app_failure.dart';
 import '../controllers/auth_controller.dart';
 
 class SignInButton extends ConsumerStatefulWidget {
-  const SignInButton({super.key, this.style});
+  const SignInButton({super.key, this.style, this.secondFactor = false});
 
   final ButtonStyle? style;
+  final bool secondFactor;
 
   @override
   ConsumerState<SignInButton> createState() => _SignInButtonState();
@@ -20,7 +21,9 @@ class _SignInButtonState extends ConsumerState<SignInButton> {
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy = true);
     try {
-      await ref.read(authControllerProvider.notifier).signIn();
+      await ref
+          .read(authControllerProvider.notifier)
+          .signIn(secondFactor: widget.secondFactor);
     } on AppFailure catch (failure) {
       messenger.showSnackBar(SnackBar(content: Text(failure.message)));
     } finally {
@@ -32,6 +35,6 @@ class _SignInButtonState extends ConsumerState<SignInButton> {
   Widget build(BuildContext context) => FilledButton(
     style: widget.style,
     onPressed: _busy ? null : _signIn,
-    child: const Text('Ingresar'),
+    child: Text(widget.secondFactor ? 'Confirmar con un código' : 'Ingresar'),
   );
 }

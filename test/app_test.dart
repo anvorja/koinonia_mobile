@@ -24,6 +24,14 @@ const _visitor = Account(
   communityAccess: false,
 );
 
+Account _secretary({required bool secondFactorNeeded}) => Account.fromJson({
+  'displayName': 'Ximena',
+  'code': '00000011',
+  'communityAccess': true,
+  'roles': ['SECRETARY'],
+  'secondFactorNeeded': secondFactorNeeded,
+});
+
 class _Auth implements AuthRepository {
   bool session = false;
   Object? failure;
@@ -31,7 +39,11 @@ class _Auth implements AuthRepository {
   @override
   Future<bool> hasSession() async => session;
   @override
-  Future<bool> signIn() async => session = true;
+  Future<bool> signIn({bool secondFactor = false}) async {
+    if (secondFactor) account = _secretary(secondFactorNeeded: false);
+    return session = true;
+  }
+
   @override
   Future<void> signOut() async => session = false;
   @override
@@ -215,6 +227,18 @@ void main() {
     // Hidden pages wait: the agenda is read again when someone looks at it.
     await tapText(tester, 'Inicio');
     expect(events.reads, before + 1);
+  });
+
+  testWidgets('a privileged role asks for the second factor once', (
+    tester,
+  ) async {
+    auth
+      ..session = true
+      ..account = _secretary(secondFactorNeeded: true);
+    await open(tester);
+    await tapText(tester, 'Confirmar con un código');
+    expect(find.text('Confirma que eres tú'), findsNothing);
+    expect(find.text('Hola, Ximena'), findsOneWidget);
   });
 
   testWidgets('a suspended account sees why and can still sign out', (
