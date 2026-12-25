@@ -1,0 +1,53 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/widgets/page_body.dart';
+import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../auth/presentation/widgets/sign_in_button.dart';
+import '../widgets/appearance_setting.dart';
+import '../widgets/profile_name_form.dart';
+
+class ProfilePage extends ConsumerWidget {
+  const ProfilePage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final auth = ref.watch(authControllerProvider);
+    final signedIn = auth.value != null;
+    final visitor = auth.hasValue && !signedIn;
+    return PageBody(
+      title: 'Perfil',
+      children: [
+        if (signedIn) ...[
+          Semantics(
+            header: true,
+            child: Text(
+              'Tu nombre',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          ),
+          const SizedBox(height: 16),
+          const ProfileNameForm(),
+          const SizedBox(height: 40),
+        ],
+        const AppearanceSetting(),
+        const SizedBox(height: 40),
+        if (visitor) ...[
+          const Text('Ingresa para guardar tu nombre y ver lo que es para ti.'),
+          const SizedBox(height: 16),
+          const Align(alignment: Alignment.centerLeft, child: SignInButton()),
+        ],
+        // Also when the account could not be read, such as a suspended one.
+        if (signedIn || auth.hasError)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton(
+              onPressed: () =>
+                  ref.read(authControllerProvider.notifier).signOut(),
+              child: const Text('Cerrar sesión'),
+            ),
+          ),
+      ],
+    );
+  }
+}

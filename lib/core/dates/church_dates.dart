@@ -1,0 +1,31 @@
+import 'package:intl/intl.dart';
+
+/// The agenda is always shown in the church's own time. Colombia is UTC-5 all
+/// year, so no time zone database is needed.
+DateTime toChurchTime(DateTime date) =>
+    date.toUtc().subtract(const Duration(hours: 5));
+
+String formatTime(DateTime date) =>
+    DateFormat('h:mm a', 'es_CO').format(toChurchTime(date));
+
+DateTime _dayOf(DateTime date) {
+  final local = toChurchTime(date);
+  return DateTime.utc(local.year, local.month, local.day);
+}
+
+String formatDay(DateTime date, {DateTime? now}) {
+  final day = _dayOf(date);
+  final distance = day.difference(_dayOf(now ?? DateTime.now())).inDays;
+  if (distance == 0) return 'Hoy';
+  if (distance == 1) return 'Mañana';
+  final text = DateFormat("EEEE, d 'de' MMMM", 'es_CO').format(day);
+  return text[0].toUpperCase() + text.substring(1);
+}
+
+List<List<T>> groupByDay<T>(List<T> items, DateTime Function(T) dateOf) {
+  final groups = <DateTime, List<T>>{};
+  for (final item in items) {
+    groups.putIfAbsent(_dayOf(dateOf(item)), () => []).add(item);
+  }
+  return groups.values.toList();
+}
