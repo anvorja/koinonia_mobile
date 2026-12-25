@@ -1,0 +1,148 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/async_section.dart';
+import '../../../../core/widgets/page_body.dart';
+import '../../../agenda/presentation/providers/events_providers.dart';
+import '../../../agenda/presentation/widgets/event_list.dart';
+import '../../../auth/domain/entities/account.dart';
+import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../auth/presentation/widgets/sign_in_button.dart';
+import '../../../profile/presentation/widgets/profile_name_form.dart';
+
+class HomePage extends ConsumerWidget {
+  const HomePage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final auth = ref.watch(authControllerProvider);
+    final account = auth.value;
+    final name = account?.displayName;
+    return PageBody(
+      title: name == null ? 'Te damos la bienvenida' : 'Hola, $name',
+      description: name == null
+          ? 'Conoce la iglesia y acércate cuando quieras.'
+          : 'Qué bueno encontrarnos de nuevo.',
+      onRefresh: () async {
+        if (auth.hasError) ref.invalidate(authControllerProvider);
+        try {
+          ref.invalidate(eventsProvider);
+          await ref.read(eventsProvider.future);
+        } on Exception {
+          // The list itself explains the failure.
+        }
+      },
+      children: [
+        if (auth.hasError && !auth.isLoading) ...[
+          ErrorNotice(
+            error: auth.error!,
+            onRetry: () => ref.invalidate(authControllerProvider),
+          ),
+          const SizedBox(height: 40),
+        ] else if (auth.hasValue && account == null) ...[
+          const _VisitorWelcome(),
+          const SizedBox(height: 40),
+        ] else if (account != null && name == null) ...[
+          const _AskName(),
+          const SizedBox(height: 40),
+        ],
+        const SectionTitle('Próximos encuentros'),
+        const EventList(limit: 3),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FilledButton.tonal(
+            onPressed: () => context.go('/agenda'),
+            child: const Text('Ver toda la agenda'),
+          ),
+        ),
+        if (account case Account(communityAccess: false)) ...[
+          const SizedBox(height: 40),
+          const SectionTitle('Todo a su tiempo'),
+          const Text(
+            'El directorio de la comunidad se abre cuando la iglesia confirma '
+            'tu identidad. Mientras tanto puedes leer Primeros Pasos y venir a '
+            'los encuentros abiertos.',
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _VisitorWelcome extends StatelessWidget {
+  const _VisitorWelcome();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(24),
+    decoration: BoxDecoration(
+      color: AppTheme.olive,
+      borderRadius: BorderRadius.circular(24),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '¿Es tu primera vez aquí?',
+          style: Theme.of(
+            context,
+          ).textTheme.headlineSmall?.copyWith(color: Colors.white),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Te contamos cómo es una visita, cuándo nos reunimos y en qué '
+          'creemos.',
+          style: TextStyle(color: Color(0xFFDFEBE5)),
+        ),
+        const SizedBox(height: 20),
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppTheme.gold,
+                foregroundColor: AppTheme.ink,
+              ),
+              onPressed: () => context.go('/primeros-pasos'),
+              child: const Text('Conocer la iglesia'),
+            ),
+            SignInButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppTheme.olive,
+                foregroundColor: Colors.white,
+                side: const BorderSide(color: Color(0xFFDFEBE5)),
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+}
+
+class _AskName extends StatelessWidget {
+  const _AskName();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(20),
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.secondaryContainer,
+      borderRadius: BorderRadius.circular(16),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '¿Cómo quieres que te llamemos?',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 16),
+        const ProfileNameForm(),
+      ],
+    ),
+  );
+}

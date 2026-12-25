@@ -1,0 +1,216 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:koinonia_mobile/app/koinonia_app.dart';
+import 'package:koinonia_mobile/core/dates/church_dates.dart';
+import 'package:koinonia_mobile/core/error/app_failure.dart';
+import 'package:koinonia_mobile/features/agenda/domain/entities/church_event.dart';
+import 'package:koinonia_mobile/features/agenda/domain/repositories/events_repository.dart';
+import 'package:koinonia_mobile/features/agenda/presentation/providers/events_providers.dart';
+import 'package:koinonia_mobile/features/auth/domain/entities/account.dart';
+import 'package:koinonia_mobile/features/auth/domain/repositories/auth_repository.dart';
+import 'package:koinonia_mobile/features/auth/presentation/providers/auth_providers.dart';
+import 'package:koinonia_mobile/features/profile/domain/entities/theme_preference.dart';
+import 'package:koinonia_mobile/features/profile/domain/repositories/profile_repository.dart';
+import 'package:koinonia_mobile/features/profile/domain/repositories/theme_repository.dart';
+import 'package:koinonia_mobile/features/profile/presentation/providers/profile_providers.dart';
+
+const _visitor = Account(displayName: null, communityAccess: false);
+
+class _Auth implements AuthRepository {
+  bool session = false;
+  Object? failure;
+  @override
+  Future<bool> hasSession() async => session;
+  @override
+  Future<bool> signIn() async => session = true;
+  @override
+  Future<void> signOut() async => session = false;
+  @override
+  Future<Account> fetchAccount() async {
+    if (failure case final error?) throw error;
+    return _visitor;
+  }
+}
+
+class _Events implements EventsRepository {
+  Object? failure;
+  @override
+  Future<List<ChurchEvent>> upcoming() async {
+    if (failure case final error?) throw error;
+    return [
+      ChurchEvent(
+        id: '1',
+        title: 'Culto de celebración',
+        startsAt: DateTime.utc(2099, 1, 4, 14),
+        place: 'Sede principal',
+        description: 'Nos reunimos toda la comunidad.',
+      ),
+    ];
+  }
+}
+
+class _Profile implements ProfileRepository {
+  @override
+  Future<Account> rename(String displayName) async {
+    if (displayName.isEmpty) {
+      throw const AppFailure(
+        status: 422,
+        code: 'INVALID',
+        message: 'Revisa los datos.',
+        details: {'displayName': 'Escribe tu nombre.'},
+      );
+    }
+    return Account(displayName: displayName, communityAccess: false);
+  }
+}
+
+class _Theme implements ThemeRepository {
+  ThemePreference saved = ThemePreference.system;
+  @override
+  ThemePreference read() => saved;
+  @override
+  Future<void> save(ThemePreference preference) async => saved = preference;
+}
+
+void main() {
+  late _Auth auth;
+  late _Events events;
+  late _Theme theme;
+
+  setUpAll(() => initializeDateFormatting('es_CO'));
+  setUp(() {
+    auth = _Auth();
+    events = _Events();
+    theme = _Theme();
+  });
+
+  Future<void> open(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1220, 2712);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final overrides = <Override>[
+      authRepositoryProvider.overrideWithValue(auth),
+      eventsRepositoryProvider.overrideWithValue(events),
+      profileRepositoryProvider.overrideWithValue(_Profile()),
+      themeRepositoryProvider.overrideWithValue(theme),
+    ];
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: overrides,
+        child: const KoinoniaApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapText(WidgetTester tester, String text) async {
+    await tester.ensureVisible(find.text(text));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(text));
+    await tester.pumpAndSettle();
+  }
+
+  Brightness shown(WidgetTester tester) =>
+      Theme.of(tester.element(find.byType(NavigationBar))).brightness;
+
+  testWidgets('a visitor signs in, chooses a name and signs out', (
+    tester,
+  ) async {
+    await open(tester);
+    await tapText(tester, 'Ingresar');
+    expect(find.text('¿Cómo quieres que te llamemos?'), findsOneWidget);
+
+    await tapText(tester, 'Guardar nombre');
+    expect(find.text('Escribe tu nombre.'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'Ana');
+    await tapText(tester, 'Guardar nombre');
+    expect(find.text('Hola, Ana'), findsOneWidget);
+
+    await tapText(tester, 'Perfil');
+    await tapText(tester, 'Cerrar sesión');
+    expect(find.text('Ingresar'), findsOneWidget);
+  });
+
+  testWidgets('a suspended account sees why and can still sign out', (
+    tester,
+  ) async {
+    auth
+      ..session = true
+      ..failure = const AppFailure(
+        status: 403,
+        code: 'ACCOUNT_NOT_ACTIVE',
+        message: 'Tu cuenta no está activa.',
+      );
+    await open(tester);
+    expect(find.text('Tu cuenta no está activa.'), findsOneWidget);
+    await tapText(tester, 'Perfil');
+    expect(find.text('Cerrar sesión'), findsOneWidget);
+  });
+
+  testWidgets('the theme follows the device until one is chosen', (
+    tester,
+  ) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await open(tester);
+    expect(shown(tester), Brightness.dark);
+    await tapText(tester, 'Perfil');
+    await tapText(tester, 'Claro');
+    expect(shown(tester), Brightness.light);
+    expect(theme.saved, ThemePreference.light);
+    await tapText(tester, 'Usar tema del dispositivo');
+    expect(shown(tester), Brightness.dark);
+  });
+
+  testWidgets('every text uses the app typeface', (tester) async {
+    await open(tester);
+    final families = {
+      for (final text in tester.widgetList<RichText>(
+        find.descendant(
+          of: find.byType(Scaffold),
+          matching: find.byType(RichText),
+        ),
+      ))
+        if (text.text.toPlainText().contains(RegExp('[a-z]')))
+          text.text.style?.fontFamily,
+    };
+    expect(families, {'DM Sans'});
+  });
+
+  testWidgets('a failed agenda can be tried again', (tester) async {
+    events.failure = const AppFailure.offline();
+    await open(tester);
+    expect(find.textContaining('No pudimos conectarnos'), findsOneWidget);
+    events.failure = null;
+    await tapText(tester, 'Intentar de nuevo');
+    expect(find.text('Culto de celebración'), findsOneWidget);
+  });
+
+  testWidgets('every page fits with text at double size', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    auth.session = true;
+    await open(tester);
+    for (final icon in [Icons.calendar_month_outlined, Icons.person_outline]) {
+      await tester.tap(find.byIcon(icon));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  test('days and hours use the church time', () {
+    final lateNight = DateTime.utc(2026, 12, 28, 3); // 27th, 10 p. m.
+    expect(formatDay(lateNight, now: DateTime.utc(2026, 12, 27, 15)), 'Hoy');
+    expect(formatDay(lateNight, now: DateTime.utc(2026, 12, 26, 15)), 'Mañana');
+    expect(
+      formatDay(lateNight, now: DateTime.utc(2026, 12, 1)),
+      'Domingo, 27 de diciembre',
+    );
+    expect(formatTime(lateNight), startsWith('10:00 p'));
+  });
+}
