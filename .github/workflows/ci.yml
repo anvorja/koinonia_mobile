@@ -1,0 +1,68 @@
+name: CI
+
+# CI en cada PR a main o develop. Los rulesets exigen como status checks los jobs "Lint" y "Calidad y build":
+# si se renombra uno, actualizar .github/rulesets/*.json.
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    # El nombre del job es el status check que exigen los rulesets: mantenerlos sincronizados.
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # gitleaks revisa todo el historial
+      - name: Sin secretos en el código ni en el historial (gitleaks)
+        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.44.1
+          cache: true
+      - run: flutter pub get
+      - name: Formato (dart format)
+        run: dart format --output=none --set-exit-if-changed lib test
+      - name: Análisis estático (flutter analyze)
+        run: flutter analyze
+
+  quality:
+    name: Calidad y build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.44.1
+          cache: true
+      - run: flutter pub get
+      - name: Pruebas (flutter test)
+        run: flutter test --coverage
+      # .env.example solo trae direcciones locales, nunca secretos.
+      - name: Build del APK de depuración
+        run: flutter build apk --debug --dart-define-from-file=.env.example
+      - uses: actions/upload-artifact@v7
+        with:
+          name: koinonia-apk-debug
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 7
