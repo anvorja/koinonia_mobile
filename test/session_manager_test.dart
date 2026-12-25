@@ -30,7 +30,7 @@ class _Identity implements IdentityClient {
   int refreshes = 0;
   bool signOutFails = false;
   @override
-  Future<SessionTokens?> signIn() async => null;
+  Future<SessionTokens?> signIn({bool secondFactor = false}) async => null;
   @override
   Future<SessionTokens?> refresh(SessionTokens tokens) {
     refreshes++;

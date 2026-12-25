@@ -13,7 +13,8 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<bool> hasSession() => _session.hasSession();
 
   @override
-  Future<bool> signIn() => _session.signIn();
+  Future<bool> signIn({bool secondFactor = false}) =>
+      _session.signIn(secondFactor: secondFactor);
 
   @override
   Future<void> signOut() => _session.signOut();

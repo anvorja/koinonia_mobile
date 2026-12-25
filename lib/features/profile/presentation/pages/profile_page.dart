@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/widgets/page_body.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../auth/presentation/widgets/second_factor_notice.dart';
 import '../../../auth/presentation/widgets/sign_in_button.dart';
 import '../widgets/account_summary.dart';
 import '../widgets/appearance_setting.dart';
@@ -36,7 +37,10 @@ class ProfilePage extends ConsumerWidget {
         if (account != null) ...[
           AccountSummary(account: account),
           const SizedBox(height: 40),
-          if (!account.communityAccess) ...[
+          if (account.secondFactorNeeded) ...[
+            const SecondFactorNotice(),
+            const SizedBox(height: 40),
+          ] else if (!account.communityAccess) ...[
             const InvitationForm(),
             const SizedBox(height: 40),
           ],
