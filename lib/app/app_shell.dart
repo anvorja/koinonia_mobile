@@ -15,6 +15,8 @@ class AppShell extends StatelessWidget {
           .copyWith(
             statusBarColor: Colors.transparent,
             systemNavigationBarColor: Colors.transparent,
+            // Without this, Android draws its own light scrim over the dark theme.
+            systemNavigationBarContrastEnforced: false,
             // The presets keep light buttons, invisible over a light bar.
             systemNavigationBarIconBrightness: dark
                 ? Brightness.light
