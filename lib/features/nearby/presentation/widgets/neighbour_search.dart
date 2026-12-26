@@ -6,6 +6,7 @@ import '../../domain/entities/nearby.dart';
 import '../providers/nearby_providers.dart';
 import 'area_map.dart';
 import 'map_frame.dart';
+import 'map_legend.dart';
 import 'neighbour_list.dart';
 
 class NeighbourSearch extends ConsumerStatefulWidget {
@@ -82,6 +83,8 @@ class _NeighbourSearchState extends ConsumerState<NeighbourSearch> {
             onReady: onReady,
           ),
         ),
+        const SizedBox(height: 16),
+        const MapLegend(),
         const SizedBox(height: 24),
         if (_selected != null)
           Padding(

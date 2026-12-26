@@ -1379,6 +1379,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('Hay más personas'), findsOneWidget);
+    expect(find.textContaining('no en ese punto exacto'), findsOneWidget);
 
     map!.onSelect!(_Nearby.shared);
     await tester.pumpAndSettle();
