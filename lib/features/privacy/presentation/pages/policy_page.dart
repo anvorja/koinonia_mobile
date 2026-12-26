@@ -12,7 +12,11 @@ class PolicyPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final value = ref.watch(policyProvider);
-    final text = Theme.of(context).textTheme;
+    // Long and legal: smaller than the rest of the app, and it still grows with
+    // the text size of the phone.
+    final small = Theme.of(
+      context,
+    ).textTheme.bodyMedium?.copyWith(fontSize: 13, height: 1.5);
     final policy = value.value;
     return SubPage(
       title: policy?.title ?? 'Política de datos',
@@ -23,10 +27,19 @@ class PolicyPage extends ConsumerWidget {
       children: [
         if (policy != null)
           for (final (title, body) in policy.sections) ...[
-            Semantics(header: true, child: Text(title, style: text.titleLarge)),
-            const SizedBox(height: 8),
-            Text(body, style: text.bodyLarge?.copyWith(height: 1.6)),
-            const SizedBox(height: 28),
+            Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: small?.copyWith(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(body, style: small),
+            const SizedBox(height: 16),
           ]
         else if (value.error case final error? when !value.isLoading)
           ErrorNotice(

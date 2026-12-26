@@ -31,8 +31,7 @@ class AccountSummary extends StatelessWidget {
         Text(account.code, style: text.bodyLarge),
         const SizedBox(height: 4),
         Text(
-          'Sirve para que la iglesia te reconozca si alguien más tiene tu '
-          'nombre.',
+          'Con él la iglesia te reconoce y tu familia puede agregarte.',
           style: muted,
         ),
       ],

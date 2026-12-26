@@ -9,6 +9,7 @@ class PrivacyLinks extends StatelessWidget {
   static const _links = [
     ('Tus datos', 'Lo que la iglesia tiene de ti', '/perfil/datos'),
     ('Tus talentos', 'Lo que sabes hacer', '/perfil/talentos'),
+    ('Familia y hogar', 'Con quién vives y a quién cuidas', '/perfil/familia'),
     ('Privacidad', 'Decide quién ve lo tuyo', '/perfil/privacidad'),
     ('Seguridad', 'Denunciar o bloquear a alguien', '/perfil/seguridad'),
   ];

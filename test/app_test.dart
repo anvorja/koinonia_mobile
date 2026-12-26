@@ -29,6 +29,9 @@ import 'package:koinonia_mobile/features/profile/presentation/widgets/invitation
 import 'package:koinonia_mobile/features/safety/domain/entities/safety_report.dart';
 import 'package:koinonia_mobile/features/safety/domain/repositories/safety_repository.dart';
 import 'package:koinonia_mobile/features/safety/presentation/providers/safety_providers.dart';
+import 'package:koinonia_mobile/features/family/domain/entities/family.dart';
+import 'package:koinonia_mobile/features/family/domain/repositories/family_repository.dart';
+import 'package:koinonia_mobile/features/family/presentation/providers/family_providers.dart';
 import 'package:koinonia_mobile/features/talents/domain/entities/contact.dart';
 import 'package:koinonia_mobile/features/talents/domain/entities/talent.dart';
 import 'package:koinonia_mobile/features/talents/domain/repositories/talents_repository.dart';
@@ -405,6 +408,104 @@ class _Talents implements TalentsRepository {
       all = [_contact(status: ContactStatus.ended)];
 }
 
+class _Family implements FamilyRepository {
+  Family mine = const Family();
+  final sent = <Object?>[];
+
+  static final child = Minor.fromJson(const {
+    'id': 'm1',
+    'kind': 'PARENT',
+    'status': 'CONFIRMED',
+    'legalName': 'Sofía Fernanda Prueba Ejemplo',
+    'birthDate': '2015-03-10',
+    'attendingSince': '2019-02-03',
+  });
+
+  /// Something of everything, with long names.
+  static final full = Family(
+    relatives: const [
+      Relative(
+        id: 'r1',
+        name: 'Paola',
+        kind: TieKind.stepParent,
+        confirmed: false,
+        sent: false,
+      ),
+      Relative(
+        id: 'r2',
+        name: 'Luis Alberto Fernández de la Espriella',
+        kind: TieKind.halfSibling,
+        confirmed: true,
+        sent: true,
+      ),
+    ],
+    home: const Home(
+      name: 'Casa de los Pérez',
+      residents: [
+        Resident(id: 'h1', name: 'Ana', self: true, removable: true),
+        Resident(id: 'h2', name: 'Marta', active: false, removable: true),
+      ],
+    ),
+    invitations: const [
+      HomeInvitation(id: 'i1', home: 'Casa de la abuela', by: 'Paola'),
+    ],
+    minors: [child],
+  );
+
+  @override
+  Future<Family> read() async => mine;
+
+  @override
+  Future<void> propose(String code, TieKind kind) async {
+    if (code != '00000005') {
+      throw const AppFailure(
+        status: 404,
+        code: 'PERSON_NOT_FOUND',
+        message: 'No encontramos a nadie con ese código.',
+      );
+    }
+    sent.add((code, kind));
+  }
+
+  @override
+  Future<void> answerRelative(String id, {required bool accepted}) async {
+    sent.add((id, accepted));
+    mine = const Family();
+  }
+
+  @override
+  Future<void> bring(String minorId) async => sent.add(minorId);
+
+  @override
+  Future<void> openHome(String name) async => mine = Family(
+    home: Home(
+      name: name,
+      residents: const [
+        Resident(id: 'h1', name: 'Ana', self: true, removable: true),
+      ],
+    ),
+  );
+
+  @override
+  Future<void> removeFromHome(String residentId) async => mine = const Family();
+
+  @override
+  Future<void> declareMinor(MinorDraft draft) async => sent.add(draft.toJson());
+
+  @override
+  Future<void> endRelative(String id) async => sent.add(id);
+
+  @override
+  Future<void> invite(String code) async => sent.add(code);
+
+  @override
+  Future<void> answerInvitation(String id, {required bool accepted}) async =>
+      sent.add((id, accepted));
+
+  @override
+  Future<void> withdrawMinor(String id) async => sent.add(id);
+}
+
 Contact _contact({
   ContactStatus status = ContactStatus.pending,
   String? phone,
@@ -436,6 +537,7 @@ void main() {
   late _Declarations declarations;
   late _Safety safety;
   late _Talents talents;
+  late _Family family;
 
   setUpAll(() => initializeDateFormatting('es_CO'));
   setUp(() {
@@ -446,6 +548,7 @@ void main() {
     declarations = _Declarations();
     safety = _Safety();
     talents = _Talents();
+    family = _Family();
   });
 
   Future<void> open(WidgetTester tester) async {
@@ -461,6 +564,7 @@ void main() {
       declarationRepositoryProvider.overrideWithValue(declarations),
       safetyRepositoryProvider.overrideWithValue(safety),
       talentsRepositoryProvider.overrideWithValue(talents),
+      familyRepositoryProvider.overrideWithValue(family),
     ];
     await tester.pumpWidget(
       ProviderScope(
@@ -976,6 +1080,7 @@ void main() {
   });
 
   testWidgets('the talents pages fit with text at double size', (tester) async {
+    family.mine = _Family.full;
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     enterAsMember();
@@ -1002,12 +1107,118 @@ void main() {
       ('/talentos/contactos', 'Terminar contacto'),
       ('/talentos/tuyos', 'Agregar'),
       ('/talentos/personas/p-00000005', 'Pedir contacto'),
+      ('/perfil/familia', 'Agregar menor'),
     ]) {
       GoRouter.of(tester.element(find.byType(NavigationBar))).go(path);
       await tester.pumpAndSettle();
       await tapText(tester, action);
       await scroll();
     }
+  });
+
+  testWidgets('someone confirms who is family from the notice at home', (
+    tester,
+  ) async {
+    enterAsMember();
+    family.mine = Family(relatives: [_Family.full.relatives.first]);
+    await open(tester);
+    expect(
+      find.text('Tienes una solicitud de familia u hogar'),
+      findsOneWidget,
+    );
+    await tapText(tester, 'Ver y responder');
+    expect(
+      find.text('Dice que para ti es: Padrastro o madrastra'),
+      findsOneWidget,
+    );
+    await tapText(tester, 'Confirmar');
+    expect(family.sent, [('r1', true)]);
+    expect(find.text('Paola'), findsNothing);
+  });
+
+  testWidgets('a relative is asked for by code', (tester) async {
+    enterAsMember();
+    await open(tester);
+    await visit(tester, '/perfil/familia');
+    await tapText(tester, 'Agregar familiar');
+    await tapText(tester, 'Pedir que confirme');
+    expect(find.textContaining('Escribe el código'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'nadie');
+    await tapText(tester, 'Elige una opción');
+    await tester.tap(find.text('Cónyuge').last);
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Pedir que confirme');
+    expect(find.textContaining('No encontramos a nadie'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '00000005');
+    await tapText(tester, 'Pedir que confirme');
+    expect(family.sent, [('00000005', TieKind.spouse)]);
+    expect(find.text('Agregar familiar'), findsOneWidget);
+  });
+
+  testWidgets('a home is opened and closed', (tester) async {
+    enterAsMember();
+    await open(tester);
+    await visit(tester, '/perfil/familia');
+    await tapText(tester, 'Crear un hogar');
+    await tester.enterText(find.byType(TextField), 'Casa Ejemplo');
+    await tapText(tester, 'Crear');
+    expect(find.text('Casa Ejemplo'), findsOneWidget);
+    await tapText(tester, 'Salir del hogar');
+    expect(find.textContaining('El hogar se borrará'), findsOneWidget);
+    await tapText(tester, 'Sí, salir');
+    expect(find.text('Tu hogar'), findsOneWidget);
+  });
+
+  testWidgets('a minor needs the authorization and the policy', (tester) async {
+    enterAsMember();
+    await open(tester);
+    await visit(tester, '/perfil/familia');
+    await tapText(tester, 'Agregar menor');
+    await tester.enterText(find.byType(TextField).first, 'Sofía Prueba');
+    await tapText(tester, 'Elige una opción');
+    await tester.tap(find.text('Padre o madre').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byType(TextField).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(TextField).last);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(Dialog),
+            matching: find.byType(TextButton),
+          )
+          .last,
+    );
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Enviar a la iglesia');
+    expect(find.text('Falta tu autorización.'), findsOneWidget);
+    expect(family.sent, isEmpty);
+    await tapText(
+      tester,
+      'Lo represento legalmente y autorizo que la iglesia use sus datos',
+    );
+    await tapText(tester, 'Enviar a la iglesia');
+    expect(family.sent.single, containsPair('kind', 'PARENT'));
+    expect(family.sent.single, containsPair('authorized', true));
+  });
+
+  testWidgets('a confirmed minor can live in the home', (tester) async {
+    enterAsMember();
+    family.mine = _Family.full;
+    await open(tester);
+    await visit(tester, '/perfil/familia');
+    await tapText(tester, 'Agregar a Sofía Fernanda Prueba Ejemplo');
+    expect(family.sent, ['m1']);
+  });
+
+  testWidgets('whoever cannot take part reads what is missing', (tester) async {
+    enterAsMember();
+    family.mine = const Family(needs: FamilyNeed.adult);
+    await open(tester);
+    await visit(tester, '/perfil/familia');
+    expect(find.textContaining('mayores de 18 años'), findsOneWidget);
+    expect(find.text('Agregar familiar'), findsNothing);
   });
 
   testWidgets('a cancelled event is announced as such', (tester) async {
@@ -1021,7 +1232,11 @@ void main() {
   testWidgets('a failed agenda can be tried again', (tester) async {
     events.failure = const AppFailure.offline();
     await open(tester);
-    expect(find.textContaining('No pudimos conectarnos'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('No pudimos conectarnos'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     events.failure = null;
     await tapText(tester, 'Intentar de nuevo');
     expect(find.text('Culto de celebración'), findsOneWidget);

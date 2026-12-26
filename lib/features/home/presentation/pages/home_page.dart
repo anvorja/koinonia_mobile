@@ -14,6 +14,8 @@ import '../../../auth/presentation/widgets/sign_in_button.dart';
 import '../../../privacy/presentation/providers/privacy_providers.dart';
 import '../../../privacy/presentation/widgets/review_record_notice.dart';
 import '../../../profile/presentation/widgets/profile_name_form.dart';
+import '../../../family/presentation/providers/family_providers.dart';
+import '../../../family/presentation/widgets/family_notice.dart';
 import '../../../talents/presentation/providers/talents_providers.dart';
 import '../../../talents/presentation/widgets/contacts_notice.dart';
 import '../../../verification/presentation/providers/declaration_providers.dart';
@@ -42,6 +44,7 @@ class HomePage extends ConsumerWidget {
             ..invalidate(reviewPendingProvider)
             ..invalidate(ownDeclarationProvider)
             ..invalidate(waitingContactsProvider)
+            ..invalidate(waitingFamilyProvider)
             ..invalidate(eventsProvider);
           await ref.read(eventsProvider.future);
         } on Exception {
@@ -67,7 +70,10 @@ class HomePage extends ConsumerWidget {
           const SizedBox(height: 40),
         ],
         if (account != null) const ReviewRecordNotice(),
-        if (account case Account(communityAccess: true)) const ContactsNotice(),
+        if (account case Account(communityAccess: true)) ...[
+          const ContactsNotice(),
+          const FamilyNotice(),
+        ],
         if (account case Account(
           communityAccess: false,
           secondFactorNeeded: false,
@@ -146,6 +152,11 @@ class _VisitorWelcome extends StatelessWidget {
               ),
             ),
           ],
+        ),
+        const SizedBox(height: 16),
+        const Text(
+          SignInButton.codeNotice,
+          style: TextStyle(color: Color(0xFFDFEBE5)),
         ),
       ],
     ),
