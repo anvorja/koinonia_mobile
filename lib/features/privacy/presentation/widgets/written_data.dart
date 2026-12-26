@@ -5,6 +5,7 @@ import '../../../../core/widgets/page_body.dart';
 import '../../domain/entities/own_data.dart';
 import 'facts.dart';
 import 'personal_data_form.dart';
+import 'saved_notice.dart';
 
 /// What the person wrote. Saving closes the form, so it is clear that it was
 /// kept.
@@ -61,32 +62,12 @@ class _WrittenDataState extends State<WrittenData>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final theme = Theme.of(context);
     final rows = _rows;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SectionTitle('Lo que escribes tú'),
-        if (_justSaved) ...[
-          Semantics(
-            liveRegion: true,
-            child: Row(
-              children: [
-                Icon(Icons.check_circle, color: theme.colorScheme.primary),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Datos guardados',
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: theme.colorScheme.primary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-        ],
+        if (_justSaved) const SavedNotice(),
         if (_editing)
           PersonalDataForm(
             saved: _data,

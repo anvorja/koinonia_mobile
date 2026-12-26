@@ -23,7 +23,8 @@ class PersonalData {
   final DateTime? birthDate;
 }
 
-/// What the church confirmed. The person reads it and may ask for changes.
+/// What the church confirmed. The person updates [neighborhood] and
+/// [occupation], and asks for the other changes.
 class OfficialRecord {
   const OfficialRecord({
     required this.legalName,
@@ -31,30 +32,87 @@ class OfficialRecord {
     this.birthDate,
     this.attendingSince,
     this.memberSince,
+    this.baptism,
     this.baptizedOn,
+    this.email,
+    this.neighborhood,
+    this.occupation,
+    this.campus,
+    this.reviewed = true,
+    this.version = 0,
+    this.age,
+    this.ageGroup,
+    this.nextBirthday,
+    this.yearsAttending,
+    this.yearsAsMember,
   });
 
-  factory OfficialRecord.fromJson(Map<String, dynamic> json) => OfficialRecord(
-    legalName: json['legalName'] as String,
-    membership: switch (json['membership']) {
-      'NEWCOMER' => 'Nuevo congregante',
-      'RECOGNIZED' => 'Congregante',
-      'MEMBER' => 'Miembro',
-      'INACTIVE' => 'Inactivo',
-      _ => 'Otra',
-    },
-    birthDate: _day(json['birthDate']),
-    attendingSince: _day(json['attendingSince']),
-    memberSince: _day(json['memberSince']),
-    baptizedOn: _day(json['baptizedOn']),
-  );
+  factory OfficialRecord.fromJson(Map<String, dynamic> json) {
+    final figures = json['figures'] as Map<String, dynamic>? ?? const {};
+    return OfficialRecord(
+      legalName: json['legalName'] as String,
+      membership: switch (json['membership']) {
+        'NEWCOMER' => 'Nuevo congregante',
+        'RECOGNIZED' => 'Congregante',
+        'MEMBER' => 'Miembro',
+        'INACTIVE' => 'Inactivo',
+        _ => 'Otra',
+      },
+      birthDate: _day(json['birthDate']),
+      attendingSince: _day(json['attendingSince']),
+      memberSince: _day(json['memberSince']),
+      baptism: switch (json['baptism']) {
+        'CONFIRMED' => 'Confirmado',
+        'NOT_BAPTIZED' => 'No se ha bautizado',
+        'UNVERIFIED' => 'Sin verificar',
+        _ => null,
+      },
+      baptizedOn: _day(json['baptizedOn']),
+      email: json['email'] as String?,
+      neighborhood: json['neighborhood'] as String?,
+      occupation: json['occupation'] as String?,
+      campus: json['campus'] as String?,
+      reviewed: json['reviewed'] as bool? ?? true,
+      version: json['version'] as int? ?? 0,
+      age: figures['age'] as int?,
+      ageGroup: switch (figures['ageGroup']) {
+        'CHILD' => 'niñez',
+        'TEENAGER' => 'adolescencia',
+        'YOUNG' => 'juventud',
+        'ADULT' => 'adultez',
+        'SENIOR' => 'persona mayor',
+        _ => null,
+      },
+      nextBirthday: _day(figures['nextBirthday']),
+      yearsAttending: figures['yearsAttending'] as int?,
+      yearsAsMember: figures['yearsAsMember'] as int?,
+    );
+  }
 
   final String legalName;
   final String membership;
   final DateTime? birthDate;
   final DateTime? attendingSince;
   final DateTime? memberSince;
+  final String? baptism;
   final DateTime? baptizedOn;
+  final String? email;
+  final String? neighborhood;
+  final String? occupation;
+  final String? campus;
+
+  /// The person already looked at it.
+  final bool reviewed;
+
+  /// Goes back when saving, so nobody replaces a change they did not see.
+  final int version;
+
+  // Calculated by the server each time.
+  final int? age;
+  final String? ageGroup;
+  final DateTime? nextBirthday;
+  final int? yearsAttending;
+  final int? yearsAsMember;
 }
 
 enum RequestKind {

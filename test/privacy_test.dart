@@ -34,6 +34,10 @@ void main() {
         'legalName': 'Ana Prueba',
         'membership': 'MEMBER',
         'memberSince': '2019-08-18',
+        'baptism': 'UNVERIFIED',
+        'reviewed': false,
+        'version': 3,
+        'figures': {'age': 36, 'ageGroup': 'ADULT', 'yearsAsMember': 7},
       },
       'requests': [
         {'kind': 'CORRECTION', 'message': 'Mi fecha', 'status': 'OPEN'},
@@ -51,6 +55,9 @@ void main() {
     expect(data.hiddenReason, isNull);
     expect(data.preview, ['Ana', 'Barrio La Floresta', 'Miembro desde 2019']);
     expect(data.official?.memberSince, DateTime(2019, 8, 18));
+    expect(data.official?.ageGroup, 'adultez');
+    expect(data.official?.reviewed, isFalse);
+    expect(data.official?.version, 3);
     expect(data.requests.single.state, 'En espera de respuesta');
   });
 }

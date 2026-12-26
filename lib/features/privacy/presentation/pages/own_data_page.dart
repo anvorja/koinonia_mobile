@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/dates/church_dates.dart';
 import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../../../core/widgets/sub_page.dart';
@@ -10,7 +9,7 @@ import '../../domain/entities/privacy.dart';
 import '../providers/privacy_providers.dart';
 import '../widgets/ask_about_data_form.dart';
 import '../widgets/consent_tile.dart';
-import '../widgets/facts.dart';
+import '../widgets/own_record.dart';
 import '../widgets/policy_button.dart';
 import '../widgets/written_data.dart';
 
@@ -42,6 +41,13 @@ class OwnDataPage extends ConsumerWidget {
   }
 
   List<Widget> _content(OwnData data, Privacy privacy) => [
+    if (data.official case final record?)
+      OwnRecord(record: record)
+    else ...[
+      const SectionTitle('Lo que lleva la iglesia'),
+      const Text('La iglesia todavía no ha registrado datos oficiales tuyos.'),
+    ],
+    const SizedBox(height: 40),
     if (privacy.isGiven(Purpose.personalData))
       WrittenData(saved: data.personal)
     else ...[
@@ -62,15 +68,9 @@ class OwnDataPage extends ConsumerWidget {
       const PolicyButton(),
     ],
     const SizedBox(height: 40),
-    const SectionTitle('Lo que lleva la iglesia'),
-    if (data.official case final record?)
-      _Record(record: record)
-    else
-      const Text('La iglesia todavía no ha registrado datos oficiales tuyos.'),
-    const SizedBox(height: 40),
     const SectionTitle('Pedir un cambio'),
     const Text(
-      'Los datos oficiales los cambia la iglesia. Te responderá aquí.',
+      'Los demás datos oficiales los cambia la iglesia. Te responderá aquí.',
     ),
     const SizedBox(height: 16),
     const AskAboutDataForm(),
@@ -87,30 +87,6 @@ class OwnDataPage extends ConsumerWidget {
       ),
     ],
   ];
-}
-
-class _Record extends StatelessWidget {
-  const _Record({required this.record});
-
-  final OfficialRecord record;
-
-  @override
-  Widget build(BuildContext context) {
-    final dates = [
-      ('Fecha de nacimiento', record.birthDate),
-      ('Asiste desde', record.attendingSince),
-      ('Miembro desde', record.memberSince),
-      ('Bautismo', record.baptizedOn),
-    ];
-    return Facts(
-      rows: [
-        ('Nombre completo', record.legalName),
-        ('Relación con la iglesia', record.membership),
-        for (final (name, day) in dates)
-          if (day != null) (name, formatDate(day)),
-      ],
-    );
-  }
 }
 
 class _Request extends StatelessWidget {
