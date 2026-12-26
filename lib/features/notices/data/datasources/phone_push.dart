@@ -40,10 +40,14 @@ class FirebasePhonePush implements PhonePush {
       (await _messaging.requestPermission()).authorizationStatus ==
       AuthorizationStatus.authorized;
 
+  // The server sends to tokens. What replaces them, register(), gives another
+  // kind of identifier: both sides have to change together.
   @override
+  // ignore: deprecated_member_use
   Future<String?> token() => _messaging.getToken();
 
   @override
+  // ignore: deprecated_member_use
   Future<void> deleteToken() => _messaging.deleteToken();
 
   @override
