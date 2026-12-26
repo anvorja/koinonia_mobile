@@ -16,24 +16,16 @@ class AccountSummary extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(
-          header: true,
-          child: Text('Tu cuenta', style: text.titleLarge),
+        Text(
+          'Con tu código la iglesia te reconoce y tu familia puede agregarte.',
+          style: muted,
         ),
-        const SizedBox(height: 16),
         if (account.roles.isNotEmpty) ...[
+          const SizedBox(height: 16),
           Text('Tus roles', style: muted),
           for (final name in account.roleNames)
             Text(name, style: text.bodyLarge),
-          const SizedBox(height: 16),
         ],
-        Text('Código de tu cuenta', style: muted),
-        Text(account.code, style: text.bodyLarge),
-        const SizedBox(height: 4),
-        Text(
-          'Con él la iglesia te reconoce y tu familia puede agregarte.',
-          style: muted,
-        ),
       ],
     );
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/error/app_failure.dart';
+import '../../../../core/widgets/labeled_field.dart';
 import '../../../agenda/presentation/providers/events_providers.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../providers/profile_providers.dart';
@@ -63,32 +64,18 @@ class _InvitationFormState extends ConsumerState<InvitationForm> {
           child: Text('¿Tienes una invitación?', style: text.titleLarge),
         ),
         const SizedBox(height: 16),
-        ExcludeSemantics(
-          child: Text('Código de invitación', style: text.labelLarge),
-        ),
-        const SizedBox(height: 8),
-        Semantics(
+        LabeledField(
           label: 'Código de invitación',
-          child: TextField(
-            controller: _code,
-            maxLength: 60,
-            textCapitalization: TextCapitalization.characters,
-            autocorrect: false,
-            enableSuggestions: false,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _send(),
-            decoration: InputDecoration(
-              counterText: '',
-              helperMaxLines: 3,
-              errorMaxLines: 3,
-              helperText:
-                  'Te lo da la iglesia y verifica tu cuenta. Tiene 16 letras '
-                  'y números.',
-              errorText: _error,
-            ),
-          ),
+          controller: _code,
+          maxLength: 60,
+          capitalization: TextCapitalization.characters,
+          autocorrect: false,
+          onSubmitted: (_) => _send(),
+          error: _error,
+          help:
+              'Te lo da la iglesia y verifica tu cuenta. Tiene 16 letras y '
+              'números.',
         ),
-        const SizedBox(height: 16),
         FilledButton(
           onPressed: _busy ? null : _send,
           child: Text(_busy ? 'Revisando…' : 'Usar invitación'),

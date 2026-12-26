@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/error/app_failure.dart';
+import '../../../../core/widgets/labeled_field.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../providers/profile_providers.dart';
 
 class ProfileNameForm extends ConsumerStatefulWidget {
-  const ProfileNameForm({super.key});
+  const ProfileNameForm({super.key, this.onSaved});
+
+  final VoidCallback? onSaved;
 
   @override
   ConsumerState<ProfileNameForm> createState() => _ProfileNameFormState();
@@ -39,6 +42,7 @@ class _ProfileNameFormState extends ConsumerState<ProfileNameForm> {
           .read(profileRepositoryProvider)
           .rename(_name.text);
       auth.replace(account);
+      if (mounted) widget.onSaved?.call();
       messenger.showSnackBar(const SnackBar(content: Text('Nombre guardado')));
     } on AppFailure catch (failure) {
       _error = failure.details['displayName'] ?? failure.message;
@@ -51,33 +55,18 @@ class _ProfileNameFormState extends ConsumerState<ProfileNameForm> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      ExcludeSemantics(
-        child: Text(
-          'Nombre visible',
-          style: Theme.of(context).textTheme.labelLarge,
-        ),
-      ),
-      const SizedBox(height: 8),
-      Semantics(
+      LabeledField(
         label: 'Nombre visible',
-        child: TextField(
-          controller: _name,
-          maxLength: 60,
-          textCapitalization: TextCapitalization.words,
-          textInputAction: TextInputAction.done,
-          autofillHints: const [AutofillHints.nickname],
-          onSubmitted: (_) => _save(),
-          decoration: InputDecoration(
-            counterText: '',
-            helperMaxLines: 3,
-            helperText:
-                'Lo ves tú y quienes administran la iglesia. La comunidad, solo '
-                'si lo decides en «Privacidad».',
-            errorText: _error,
-          ),
-        ),
+        controller: _name,
+        maxLength: 60,
+        capitalization: TextCapitalization.words,
+        autofillHints: const [AutofillHints.nickname],
+        onSubmitted: (_) => _save(),
+        error: _error,
+        help:
+            'Lo ves tú y quienes administran la iglesia. La comunidad, solo '
+            'si lo decides en «Privacidad».',
       ),
-      const SizedBox(height: 16),
       FilledButton(
         onPressed: _busy ? null : _save,
         child: Text(_busy ? 'Guardando…' : 'Guardar nombre'),

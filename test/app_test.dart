@@ -751,7 +751,7 @@ void main() {
     await open(tester);
     await tapText(tester, 'Perfil');
     expect(find.text('Pastor, Equipo de protección'), findsOneWidget);
-    expect(find.text('00000010'), findsOneWidget);
+    expect(find.text('Código 00000010'), findsOneWidget);
   });
 
   testWidgets('an invitation verifies the account and refreshes the agenda', (
@@ -1183,6 +1183,33 @@ void main() {
     expect(find.text('+573001234567'), findsNothing);
     await tapText(tester, 'Inicio');
     expect(find.text('Una persona quiere hablar contigo'), findsNothing);
+  });
+
+  testWidgets('an area is explored from its card', (tester) async {
+    enterAsMember();
+    await open(tester);
+    await visit(tester, '/talentos');
+    await tapText(tester, 'Música');
+    expect(talents.searches.last.$1.category, TalentCategory.music);
+    await tapText(tester, 'Ver todo');
+    expect(talents.searches.last.$1, noFilters);
+  });
+
+  testWidgets('the name of the profile is changed when asked to', (
+    tester,
+  ) async {
+    enterAsMember();
+    await open(tester);
+    await visit(tester, '/perfil');
+    expect(find.text('Guardar nombre'), findsNothing);
+    await tester.tap(find.byTooltip('Cambiar tu nombre'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Olga');
+    await tapText(tester, 'Guardar nombre');
+    await tester.drag(find.byType(ListView).first, const Offset(0, 600));
+    await tester.pumpAndSettle();
+    expect(find.text('Guardar nombre'), findsNothing);
+    expect(find.text('Olga'), findsOneWidget);
   });
 
   testWidgets('a person writes, proves and deletes a talent', (tester) async {

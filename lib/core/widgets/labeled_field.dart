@@ -14,6 +14,9 @@ class LabeledField extends StatelessWidget {
     this.autofillHints,
     this.onTap,
     this.onClear,
+    this.error,
+    this.onSubmitted,
+    this.autocorrect = true,
   });
 
   final String label;
@@ -30,6 +33,9 @@ class LabeledField extends StatelessWidget {
 
   /// Leaves the value empty again.
   final VoidCallback? onClear;
+  final String? error;
+  final ValueChanged<String>? onSubmitted;
+  final bool autocorrect;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -37,17 +43,20 @@ class LabeledField extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ExcludeSemantics(
-          child: Text(label, style: Theme.of(context).textTheme.labelLarge),
-        ),
-        const SizedBox(height: 8),
+        FieldLabel(label),
         Semantics(
           label: label,
           child: TextField(
             controller: controller,
+            style: fieldStyle(context),
             maxLength: maxLength,
-            minLines: maxLines == 1 ? null : 3,
+            // It starts with one line and grows with the text.
+            minLines: maxLines == 1 ? null : 1,
             maxLines: maxLines,
+            autocorrect: autocorrect,
+            enableSuggestions: autocorrect,
+            onSubmitted: onSubmitted,
+            textInputAction: onSubmitted == null ? null : TextInputAction.done,
             keyboardType: keyboardType,
             textCapitalization: capitalization,
             autofillHints: autofillHints,
@@ -56,6 +65,11 @@ class LabeledField extends StatelessWidget {
             decoration: InputDecoration(
               counterText: '',
               helperText: help,
+              errorText: error,
+              suffixIconConstraints: const BoxConstraints(
+                minWidth: 48,
+                minHeight: 40,
+              ),
               suffixIcon: switch ((onTap, onClear)) {
                 (null, _) => null,
                 (_, null) => const Icon(Icons.calendar_month_outlined),
@@ -72,6 +86,31 @@ class LabeledField extends StatelessWidget {
     ),
   );
 }
+
+/// What the field is for, small and always visible.
+class FieldLabel extends StatelessWidget {
+  const FieldLabel(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return ExcludeSemantics(
+      child: Text(
+        text,
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+}
+
+/// What the person writes stands out more than its label.
+TextStyle? fieldStyle(BuildContext context) => Theme.of(
+  context,
+).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500);
 
 /// Why the last attempt to save failed.
 class FormError extends StatelessWidget {

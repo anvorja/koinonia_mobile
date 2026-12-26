@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/page_body.dart';
+import '../../../../core/widgets/section_link.dart';
 import '../../../agenda/presentation/providers/events_providers.dart';
 import '../../../agenda/presentation/widgets/event_list.dart';
 import '../../../auth/domain/entities/account.dart';
@@ -32,6 +33,7 @@ class HomePage extends ConsumerWidget {
     final account = auth.value;
     final name = account?.displayName;
     return PageBody(
+      greeting: true,
       title: name == null ? 'Te damos la bienvenida' : 'Hola, $name',
       description: name == null
           ? 'Conoce la iglesia y acércate cuando quieras.'
@@ -60,17 +62,17 @@ class HomePage extends ConsumerWidget {
             error: auth.error!,
             onRetry: () => ref.invalidate(authControllerProvider),
           ),
-          const SizedBox(height: 40),
+          const SizedBox(height: 28),
         ] else if (auth.hasValue && account == null) ...[
           const _VisitorWelcome(),
-          const SizedBox(height: 40),
+          const SizedBox(height: 28),
         ] else if (account != null && name == null) ...[
           const _AskName(),
-          const SizedBox(height: 40),
+          const SizedBox(height: 28),
         ],
         if (account case Account(secondFactorNeeded: true)) ...[
           const SecondFactorNotice(),
-          const SizedBox(height: 40),
+          const SizedBox(height: 28),
         ],
         if (account != null) const ReviewRecordNotice(),
         if (account case Account(communityAccess: true)) ...[
@@ -83,36 +85,29 @@ class HomePage extends ConsumerWidget {
           secondFactorNeeded: false,
         ))
           const VerificationNotice(),
-        const SectionTitle('Próximos encuentros'),
-        const EventList(limit: 3),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: FilledButton.tonal(
-            onPressed: () => context.go('/agenda'),
-            child: const Text('Ver toda la agenda'),
-          ),
+        SectionLink(
+          title: 'Próximos encuentros',
+          onTap: () => context.go('/agenda'),
         ),
+        const SizedBox(height: 8),
+        const EventList(limit: 3),
         if (account case Account(communityAccess: true)) ...[
-          const SizedBox(height: 40),
-          const SectionTitle('Cerca de Ti'),
-          const Text(
-            'Mira quién de la comunidad vive en tu cuadra o en tu barrio. En '
-            'el mapa nadie ve la casa de nadie.',
-          ),
           const SizedBox(height: 16),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: FilledButton.tonal(
-              onPressed: () => context.go('/inicio/cerca'),
-              child: const Text('Ver quién vive cerca'),
-            ),
+          const Divider(),
+          const SizedBox(height: 12),
+          SectionLink(
+            title: 'Cerca de Ti',
+            text:
+                'Mira quién de la comunidad vive en tu cuadra o en tu barrio. '
+                'En el mapa nadie ve la casa de nadie.',
+            onTap: () => context.go('/inicio/cerca'),
           ),
         ],
         if (account case Account(
           communityAccess: false,
           secondFactorNeeded: false,
         )) ...[
-          const SizedBox(height: 40),
+          const SizedBox(height: 28),
           const SectionTitle('Todo a su tiempo'),
           const Text(
             'El directorio de la comunidad se abre cuando la iglesia confirma '

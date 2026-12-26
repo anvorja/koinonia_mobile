@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../domain/entities/talent.dart';
 import '../providers/talents_providers.dart';
+import '../widgets/category_carousel.dart';
 import '../widgets/found_talents.dart';
 import '../widgets/talent_filters.dart';
 
@@ -17,6 +18,16 @@ class TalentsPage extends ConsumerStatefulWidget {
 
 class _TalentsPageState extends ConsumerState<TalentsPage> {
   TalentFilters _filters = noFilters;
+
+  void _explore(TalentCategory category) => setState(
+    () => _filters = (
+      text: '',
+      category: category,
+      kind: null,
+      terms: null,
+      neighborhood: '',
+    ),
+  );
 
   @override
   Widget build(BuildContext context) => PageBody(
@@ -39,11 +50,22 @@ class _TalentsPageState extends ConsumerState<TalentsPage> {
           ),
         ],
       ),
-      const SizedBox(height: 32),
+      const SizedBox(height: 24),
       TalentFilterForm(
         onSearch: (filters) => setState(() => _filters = filters),
       ),
-      const SizedBox(height: 32),
+      const SizedBox(height: 28),
+      const SectionTitle('Explora por área'),
+      CategoryCarousel(onChosen: _explore),
+      const SizedBox(height: 28),
+      SectionTitle(_filters.category?.label ?? 'Lo que ofrecen'),
+      if (_filters != noFilters) ...[
+        OutlinedButton(
+          onPressed: () => setState(() => _filters = noFilters),
+          child: const Text('Ver todo'),
+        ),
+        const SizedBox(height: 12),
+      ],
       FoundTalents(key: ValueKey(_filters), filters: _filters),
       const SizedBox(height: 24),
       Text(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/widgets/link_row.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../auth/presentation/widgets/second_factor_notice.dart';
@@ -10,7 +11,7 @@ import '../widgets/account_summary.dart';
 import '../widgets/appearance_setting.dart';
 import '../widgets/invitation_form.dart';
 import '../widgets/privacy_links.dart';
-import '../widgets/profile_name_form.dart';
+import '../widgets/own_name.dart';
 
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
@@ -24,52 +25,36 @@ class ProfilePage extends ConsumerWidget {
     return PageBody(
       title: 'Perfil',
       children: [
-        if (signedIn) ...[
-          Semantics(
-            header: true,
-            child: Text(
-              'Tu nombre',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-          ),
-          const SizedBox(height: 16),
-          const ProfileNameForm(),
-          const SizedBox(height: 40),
-        ],
         if (account != null) ...[
+          OwnName(account: account),
+          const SizedBox(height: 12),
           AccountSummary(account: account),
-          const SizedBox(height: 40),
+          const SizedBox(height: 28),
           const PrivacyLinks(),
-          const SizedBox(height: 40),
+          const SizedBox(height: 28),
           if (account.secondFactorNeeded) ...[
             const SecondFactorNotice(),
-            const SizedBox(height: 40),
+            const SizedBox(height: 28),
           ] else if (!account.communityAccess) ...[
             const InvitationForm(),
-            const SizedBox(height: 40),
+            const SizedBox(height: 28),
           ],
         ],
         if (signedIn) ...[
-          Semantics(
-            header: true,
-            child: Text('Ayuda', style: Theme.of(context).textTheme.titleLarge),
+          Panel(
+            children: [
+              LinkRow(
+                icon: Icons.help_outline,
+                title: 'Manual de usuario',
+                text: 'Paso a paso, lo que puedes hacer',
+                onTap: () => context.push('/perfil/manual'),
+              ),
+            ],
           ),
-          const SizedBox(height: 16),
-          const Text(
-            'Paso a paso, lo que puedes hacer con tu cuenta y tus roles.',
-          ),
-          const SizedBox(height: 16),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: OutlinedButton(
-              onPressed: () => context.push('/perfil/manual'),
-              child: const Text('Manual de usuario'),
-            ),
-          ),
-          const SizedBox(height: 40),
+          const SizedBox(height: 28),
         ],
         const AppearanceSetting(),
-        const SizedBox(height: 40),
+        const SizedBox(height: 28),
         if (visitor) ...[
           const Text('Ingresa para guardar tu nombre y ver lo que es para ti.'),
           const SizedBox(height: 16),
@@ -79,13 +64,15 @@ class ProfilePage extends ConsumerWidget {
         ],
         // Also when the account could not be read, such as a suspended one.
         if (signedIn || auth.hasError)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: OutlinedButton(
-              onPressed: () =>
-                  ref.read(authControllerProvider.notifier).signOut(),
-              child: const Text('Cerrar sesión'),
-            ),
+          Panel(
+            children: [
+              LinkRow(
+                icon: Icons.logout,
+                title: 'Cerrar sesión',
+                onTap: () =>
+                    ref.read(authControllerProvider.notifier).signOut(),
+              ),
+            ],
           ),
       ],
     );
