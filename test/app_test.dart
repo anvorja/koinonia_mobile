@@ -44,6 +44,9 @@ import 'package:koinonia_mobile/features/notices/domain/repositories/notices_rep
 import 'package:koinonia_mobile/features/notices/presentation/providers/notices_providers.dart';
 import 'package:koinonia_mobile/features/notices/domain/repositories/push_repository.dart';
 import 'package:koinonia_mobile/features/notices/presentation/providers/push_providers.dart';
+import 'package:koinonia_mobile/features/prayer/domain/entities/prayer.dart';
+import 'package:koinonia_mobile/features/prayer/domain/repositories/prayer_repository.dart';
+import 'package:koinonia_mobile/features/prayer/presentation/providers/prayer_providers.dart';
 import 'package:koinonia_mobile/features/talents/domain/entities/contact.dart';
 import 'package:koinonia_mobile/features/talents/domain/entities/talent.dart';
 import 'package:koinonia_mobile/features/talents/domain/repositories/talents_repository.dart';
@@ -312,6 +315,57 @@ class _Safety implements SafetyRepository {
 
   @override
   Future<void> unblock(String accountId) async => apart.remove(accountId);
+}
+
+class _Prayers implements PrayerRepository {
+  List<OwnPrayer> mine = [];
+  bool reminded = false;
+  final kept = <String>{};
+  final flagged = <String>[];
+
+  @override
+  Future<PrayerBoard> board() async => PrayerBoard(
+    prayers: [
+      SharedPrayer(
+        id: 'p1',
+        text: 'Por mi trabajo',
+        saved: kept.contains('p1'),
+      ),
+    ],
+    reminded: reminded,
+  );
+
+  @override
+  Future<void> keep(String id, {required bool saved}) async =>
+      saved ? kept.add(id) : kept.remove(id);
+
+  @override
+  Future<void> flag(String id) async => flagged.add(id);
+
+  @override
+  Future<void> remind({required bool wanted}) async => reminded = wanted;
+
+  @override
+  Future<List<OwnPrayer>> own() async => mine;
+
+  @override
+  Future<void> save(PrayerDraft draft, {OwnPrayer? before}) async => mine = [
+    OwnPrayer(
+      id: 'm1',
+      about: draft,
+      status: PrayerStatus.open,
+      version: (before?.version ?? 0) + 1,
+    ),
+  ];
+
+  @override
+  Future<void> renew(OwnPrayer prayer) async {}
+
+  @override
+  Future<void> end(OwnPrayer prayer) async {}
+
+  @override
+  Future<void> delete(String id) async => mine = [];
 }
 
 class _Talents implements TalentsRepository {
@@ -670,6 +724,7 @@ void main() {
   late _Privacy privacy;
   late _Declarations declarations;
   late _Safety safety;
+  late _Prayers prayers;
   late _Talents talents;
   late _Family family;
   late _Nearby nearby;
@@ -684,6 +739,7 @@ void main() {
     privacy = _Privacy();
     declarations = _Declarations();
     safety = _Safety();
+    prayers = _Prayers();
     talents = _Talents();
     family = _Family();
     nearby = _Nearby();
@@ -703,6 +759,7 @@ void main() {
       privacyRepositoryProvider.overrideWithValue(privacy),
       declarationRepositoryProvider.overrideWithValue(declarations),
       safetyRepositoryProvider.overrideWithValue(safety),
+      prayerRepositoryProvider.overrideWithValue(prayers),
       talentsRepositoryProvider.overrideWithValue(talents),
       familyRepositoryProvider.overrideWithValue(family),
       nearbyRepositoryProvider.overrideWithValue(nearby),
@@ -1215,6 +1272,54 @@ void main() {
     expect(find.text('+573001234567'), findsNothing);
     await tapText(tester, 'Inicio');
     expect(find.text('Una persona quiere hablar contigo'), findsNothing);
+  });
+
+  testWidgets('a prayer request is kept in a private list', (tester) async {
+    enterAsMember();
+    await open(tester);
+    await visit(tester, '/inicio/oracion');
+    expect(find.text('Alguien de la comunidad'), findsOneWidget);
+    await tapText(tester, 'Guardar en mi lista');
+    expect(prayers.kept, {'p1'});
+    await tapText(tester, 'Mi lista');
+    expect(find.text('Por mi trabajo'), findsOneWidget);
+    await tapText(tester, 'En mi lista');
+    expect(find.textContaining('Tu lista está vacía'), findsOneWidget);
+    await tapText(tester, 'Todas');
+    await tapText(tester, 'Pedir revisión');
+    expect(prayers.flagged, isEmpty);
+    await tapText(tester, 'Sí, pedir revisión');
+    expect(prayers.flagged, ['p1']);
+    await tapText(tester, 'Recordarme los lunes');
+    expect(prayers.reminded, isTrue);
+  });
+
+  testWidgets('a request is written once someone is chosen to read it', (
+    tester,
+  ) async {
+    enterAsMember();
+    await open(tester);
+    await visit(tester, '/inicio/oracion/mias');
+    await tapText(tester, 'Escribir una petición');
+    await tester.enterText(find.byType(TextField), 'Por mi salud');
+    await tapText(tester, 'Guardar');
+    expect(find.text('Elige quién puede leerla.'), findsOneWidget);
+    await tapText(tester, 'Elige una opción');
+    await tester.tap(find.text('Los pastores').last);
+    await tester.pumpAndSettle();
+    await tapText(tester, 'No mostrar mi nombre');
+    await tapText(tester, 'Guardar');
+    expect(prayers.mine.single.about.toJson(), {
+      'audience': 'PASTORS',
+      'anonymous': true,
+      'text': 'Por mi salud',
+      'thanks': '',
+    });
+    expect(find.text('Los pastores aún no la leen'), findsOneWidget);
+    await tapText(tester, 'Borrar');
+    expect(prayers.mine, hasLength(1));
+    await tapText(tester, 'Sí, borrar');
+    expect(find.text('Todavía no has escrito ninguna.'), findsOneWidget);
   });
 
   testWidgets('an area is explored from its card', (tester) async {
