@@ -66,21 +66,21 @@ abstract final class AppTheme {
     );
     final text = TextTheme(
       headlineLarge: style(24, FontWeight.w700, 1.25),
-      headlineSmall: style(20, FontWeight.w700, 1.3),
+      headlineSmall: style(18, FontWeight.w600, 1.35),
       titleLarge: style(18, FontWeight.w600, 1.35),
       titleMedium: style(16, FontWeight.w600, 1.4),
-      bodyLarge: style(16, FontWeight.w400, 1.5),
-      bodyMedium: style(16, FontWeight.w400, 1.5),
-      bodySmall: style(14, FontWeight.w400, 1.45),
-      labelLarge: style(16, FontWeight.w600, 1.25),
-      labelMedium: style(14, FontWeight.w500, 1.2),
+      bodyLarge: style(15, FontWeight.w400, 1.5),
+      bodyMedium: style(14, FontWeight.w400, 1.5),
+      bodySmall: style(13, FontWeight.w400, 1.45),
+      labelLarge: style(15, FontWeight.w600, 1.3),
+      labelMedium: style(13, FontWeight.w500, 1.2),
     );
     // Flutter keeps 48 for the finger around what is seen.
     const buttonSize = Size(64, 40);
     const buttonPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 8);
-    OutlineInputBorder border(Color color, [double width = 1]) =>
-        OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+    // Only a line below the text, without a box.
+    UnderlineInputBorder border(Color color, [double width = 1]) =>
+        UnderlineInputBorder(
           borderSide: BorderSide(color: color, width: width),
         );
     return ThemeData(
@@ -112,12 +112,9 @@ abstract final class AppTheme {
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: colors.surfaceContainerLowest,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
-        ),
+        filled: false,
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(vertical: 11),
         enabledBorder: border(colors.outline),
         focusedBorder: border(colors.primary, 2),
         errorBorder: border(colors.error),

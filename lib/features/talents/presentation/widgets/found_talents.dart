@@ -105,7 +105,7 @@ class _Item extends StatelessWidget {
     return InkWell(
       onTap: () => context.push('/talentos/personas/${item.accountId}'),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 18, 12, 18),
+        padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
         child: Row(
           children: [
             Expanded(

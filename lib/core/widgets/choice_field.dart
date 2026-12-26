@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'labeled_field.dart';
+
 /// One answer among many, with its label always visible above it.
 class ChoiceField<T> extends StatelessWidget {
   const ChoiceField({
@@ -19,23 +21,22 @@ class ChoiceField<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
+    final text = fieldStyle(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ExcludeSemantics(child: Text(label, style: text.labelLarge)),
-          const SizedBox(height: 8),
+          FieldLabel(label),
           Semantics(
             label: label,
             child: DropdownButtonFormField<T>(
               initialValue: value,
               isExpanded: true,
               itemHeight: null,
-              style: text.bodyLarge,
+              style: text,
               borderRadius: BorderRadius.circular(12),
-              hint: Text(hint, style: text.bodyLarge),
+              hint: Text(hint, style: text),
               items: [
                 for (final MapEntry(:key, value: name) in options.entries)
                   DropdownMenuItem(

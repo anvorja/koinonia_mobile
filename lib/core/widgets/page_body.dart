@@ -7,12 +7,16 @@ class PageBody extends StatelessWidget {
     required this.title,
     this.description,
     this.onRefresh,
+    this.greeting = false,
     required this.children,
   });
 
   final String title;
   final String? description;
   final Future<void> Function()? onRefresh;
+
+  /// The title greets instead of naming the page, so it stays small.
+  final bool greeting;
   final List<Widget> children;
 
   @override
@@ -20,14 +24,19 @@ class PageBody extends StatelessWidget {
     final theme = Theme.of(context);
     final list = ListView(
       physics: onRefresh == null ? null : const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(20, 28, 20, 40),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
       children: [
         Semantics(
           header: true,
-          child: Text(title, style: theme.textTheme.headlineLarge),
+          child: Text(
+            title,
+            style: greeting
+                ? theme.textTheme.titleLarge
+                : theme.textTheme.headlineLarge,
+          ),
         ),
         if (description != null) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           Text(
             description!,
             style: theme.textTheme.bodyLarge?.copyWith(
@@ -35,7 +44,7 @@ class PageBody extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(height: 32),
+        const SizedBox(height: 24),
         ...children,
       ],
     );
@@ -55,7 +64,7 @@ class SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 16),
+    padding: const EdgeInsets.only(bottom: 12),
     child: Semantics(
       header: true,
       child: Text(text, style: Theme.of(context).textTheme.headlineSmall),
@@ -78,7 +87,7 @@ class Panel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (index, child) in children.indexed) ...[
-          if (index > 0) const Divider(indent: 20, endIndent: 20),
+          if (index > 0) const Divider(indent: 16, endIndent: 16),
           child,
         ],
       ],

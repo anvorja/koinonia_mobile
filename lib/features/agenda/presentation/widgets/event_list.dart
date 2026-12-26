@@ -28,14 +28,15 @@ class EventList extends ConsumerWidget {
               header: true,
               child: Text(
                 formatDay(day.first.startsAt),
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSecondaryContainer,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w500,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             Panel(children: [for (final event in day) _EventRow(event)]),
-            const SizedBox(height: 28),
+            const SizedBox(height: 20),
           ],
         ],
       );
@@ -82,7 +83,7 @@ class _EventRow extends StatelessWidget {
         if (event.place case final place?) Text(place, style: secondary),
         if (event.description case final description?) ...[
           const SizedBox(height: 4),
-          Text(description),
+          Text(description, style: secondary),
         ],
         if (event.communityOnly) ...[
           const SizedBox(height: 4),
@@ -99,7 +100,7 @@ class _EventRow extends StatelessWidget {
     final largeText = MediaQuery.textScalerOf(context).scale(16) > 21;
     return MergeSemantics(
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         child: largeText
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -109,7 +110,7 @@ class _EventRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(
-                    width: 100,
+                    width: 88,
                     child: Padding(
                       padding: const EdgeInsets.only(top: 2),
                       child: time,

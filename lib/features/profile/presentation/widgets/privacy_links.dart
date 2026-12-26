@@ -1,18 +1,49 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/widgets/link_row.dart';
 import '../../../../core/widgets/page_body.dart';
 
 class PrivacyLinks extends StatelessWidget {
   const PrivacyLinks({super.key});
 
   static const _links = [
-    ('Tus datos', 'Lo que la iglesia tiene de ti', '/perfil/datos'),
-    ('Tus talentos', 'Lo que sabes hacer', '/perfil/talentos'),
-    ('Familia y hogar', 'Con quién vives y a quién cuidas', '/perfil/familia'),
-    ('Visitas', 'Que la iglesia vaya a tu casa', '/perfil/visitas'),
-    ('Privacidad', 'Decide quién ve lo tuyo', '/perfil/privacidad'),
-    ('Seguridad', 'Denunciar o bloquear a alguien', '/perfil/seguridad'),
+    (
+      Icons.badge_outlined,
+      'Tus datos',
+      'Lo que la iglesia tiene de ti',
+      '/perfil/datos',
+    ),
+    (
+      Icons.handshake_outlined,
+      'Tus talentos',
+      'Lo que sabes hacer',
+      '/perfil/talentos',
+    ),
+    (
+      Icons.group_outlined,
+      'Familia y hogar',
+      'Con quién vives y a quién cuidas',
+      '/perfil/familia',
+    ),
+    (
+      Icons.door_front_door_outlined,
+      'Visitas',
+      'Que la iglesia vaya a tu casa',
+      '/perfil/visitas',
+    ),
+    (
+      Icons.visibility_outlined,
+      'Privacidad',
+      'Decide quién ve lo tuyo',
+      '/perfil/privacidad',
+    ),
+    (
+      Icons.shield_outlined,
+      'Seguridad',
+      'Denunciar o bloquear a alguien',
+      '/perfil/seguridad',
+    ),
   ];
 
   @override
@@ -28,20 +59,14 @@ class PrivacyLinks extends StatelessWidget {
             style: theme.textTheme.titleLarge,
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         Panel(
           children: [
-            for (final (title, text, path) in _links)
-              ListTile(
-                title: Text(title, style: theme.textTheme.titleMedium),
-                subtitle: Text(
-                  text,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                contentPadding: const EdgeInsets.fromLTRB(20, 6, 12, 6),
+            for (final (icon, title, text, path) in _links)
+              LinkRow(
+                icon: icon,
+                title: title,
+                text: text,
                 onTap: () => context.push(path),
               ),
           ],

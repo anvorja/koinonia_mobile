@@ -14,21 +14,21 @@ class ContactsNotice extends ConsumerWidget {
     if (waiting == 0) return const SizedBox.shrink();
     final theme = Theme.of(context);
     return Container(
-      margin: const EdgeInsets.only(bottom: 40),
-      padding: const EdgeInsets.all(20),
+      margin: const EdgeInsets.only(bottom: 28),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: theme.colorScheme.secondaryContainer,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 16,
+        spacing: 8,
         children: [
           Text(
             waiting == 1
                 ? 'Una persona quiere hablar contigo'
                 : '$waiting personas quieren hablar contigo',
-            style: theme.textTheme.titleLarge,
+            style: theme.textTheme.titleMedium,
           ),
           FilledButton(
             onPressed: () => context.go('/talentos/contactos'),
