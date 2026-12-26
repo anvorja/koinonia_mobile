@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/error/app_failure.dart';
+import '../../../talents/presentation/providers/talents_providers.dart';
 import '../../../verification/presentation/providers/declaration_providers.dart';
 import '../../domain/entities/privacy.dart';
 import '../providers/privacy_providers.dart';
@@ -49,7 +50,10 @@ class _ConsentTileState extends ConsumerState<ConsentTile> {
       container
         ..invalidate(privacyProvider)
         ..invalidate(ownDataProvider)
-        ..invalidate(ownDeclarationProvider);
+        ..invalidate(ownDeclarationProvider)
+        ..invalidate(ownTalentsProvider)
+        ..invalidate(contactsProvider)
+        ..invalidate(waitingContactsProvider);
       if (mounted) setState(() => _busy = false);
     }
   }
@@ -60,9 +64,9 @@ class _ConsentTileState extends ConsumerState<ConsentTile> {
       title: const Text('¿Borrar lo que escribiste?'),
       content: const Text(
         'Borraremos el teléfono, el barrio, la fecha de nacimiento y la '
-        'presentación, y tu solicitud de verificación si espera respuesta. Se '
-        'apagarán los demás permisos. Los datos oficiales de la iglesia no '
-        'cambian.',
+        'presentación, tus talentos y tus contactos, y tu solicitud de '
+        'verificación si espera respuesta. Se apagarán los demás permisos. Los '
+        'datos oficiales de la iglesia no cambian.',
       ),
       actions: [
         TextButton(

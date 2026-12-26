@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/error/app_failure.dart';
+import '../../../talents/presentation/providers/talents_providers.dart';
 import '../../domain/entities/safety_report.dart';
 import '../providers/safety_providers.dart';
 
@@ -26,7 +27,10 @@ class _BlockedTileState extends ConsumerState<BlockedTile> {
       await ref.read(safetyRepositoryProvider).unblock(id);
       container
         ..invalidate(blockedProvider)
-        ..invalidate(communityPersonProvider(id));
+        ..invalidate(communityPersonProvider(id))
+        ..invalidate(contactsProvider)
+        ..invalidate(waitingContactsProvider)
+        ..invalidate(talentSearchProvider);
     } on AppFailure catch (failure) {
       messenger.showSnackBar(SnackBar(content: Text(failure.message)));
     } finally {

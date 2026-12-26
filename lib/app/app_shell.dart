@@ -1,14 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-class AppShell extends StatelessWidget {
+import '../features/auth/presentation/controllers/auth_controller.dart';
+
+class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.shell});
+
+  static const _talents = 3;
 
   final StatefulNavigationShell shell;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final member =
+        ref.watch(authControllerProvider).value?.communityAccess == true;
+    // The community appears once the church has verified the account.
+    final branches = [
+      0,
+      1,
+      2,
+      if (member || shell.currentIndex == _talents) _talents,
+      4,
+    ];
     final dark = Theme.of(context).brightness == Brightness.dark;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
@@ -25,19 +40,19 @@ class AppShell extends StatelessWidget {
       child: Scaffold(
         body: shell,
         bottomNavigationBar: NavigationBar(
-          selectedIndex: shell.currentIndex,
+          selectedIndex: branches.indexOf(shell.currentIndex),
           onDestinationSelected: (index) => shell.goBranch(
-            index,
-            initialLocation: index == shell.currentIndex,
+            branches[index],
+            initialLocation: branches[index] == shell.currentIndex,
           ),
-          destinations: const [
-            NavigationDestination(
+          destinations: [
+            const NavigationDestination(
               icon: Icon(Icons.home_outlined),
               selectedIcon: Icon(Icons.home),
               label: 'Inicio',
             ),
             // On narrow phones the name takes two lines, centered.
-            DefaultTextStyle(
+            const DefaultTextStyle(
               style: TextStyle(),
               textAlign: TextAlign.center,
               child: NavigationDestination(
@@ -46,12 +61,18 @@ class AppShell extends StatelessWidget {
                 label: 'Primeros Pasos',
               ),
             ),
-            NavigationDestination(
+            const NavigationDestination(
               icon: Icon(Icons.calendar_month_outlined),
               selectedIcon: Icon(Icons.calendar_month),
               label: 'Agenda',
             ),
-            NavigationDestination(
+            if (branches.contains(_talents))
+              const NavigationDestination(
+                icon: Icon(Icons.handshake_outlined),
+                selectedIcon: Icon(Icons.handshake),
+                label: 'Talentos',
+              ),
+            const NavigationDestination(
               icon: Icon(Icons.person_outline),
               selectedIcon: Icon(Icons.person),
               label: 'Perfil',

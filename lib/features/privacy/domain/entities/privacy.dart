@@ -27,6 +27,12 @@ enum Purpose {
     'Mostrar mi membresía y mi bautismo',
     'Solo lo que confirmó la iglesia: si eres miembro, desde qué año y si te '
         'bautizaste.',
+  ),
+  communityTalents(
+    'COMMUNITY_TALENTS',
+    'Mostrar mis talentos',
+    'Las personas verificadas encuentran lo que escribes en «Tus talentos» y '
+        'pueden pedirte contacto. Tu teléfono no se muestra.',
   );
 
   const Purpose(this.code, this.title, this.text);

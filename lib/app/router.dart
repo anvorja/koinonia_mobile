@@ -11,6 +11,10 @@ import '../features/profile/presentation/pages/profile_page.dart';
 import '../features/safety/presentation/pages/community_person_page.dart';
 import '../features/safety/presentation/pages/new_report_page.dart';
 import '../features/safety/presentation/pages/safety_page.dart';
+import '../features/talents/presentation/pages/contacts_page.dart';
+import '../features/talents/presentation/pages/own_talents_page.dart';
+import '../features/talents/presentation/pages/talents_page.dart';
+import '../features/talents/presentation/widgets/members_only.dart';
 import '../features/verification/presentation/pages/verification_page.dart';
 import '../features/welcome/presentation/pages/welcome_page.dart';
 import 'app_shell.dart';
@@ -30,6 +34,18 @@ final routerProvider = Provider<GoRouter>((ref) {
           branch(route('/primeros-pasos', const WelcomePage())),
           branch(route('/agenda', const AgendaPage())),
           branch(
+            route('/talentos', const MembersOnly(child: TalentsPage()), [
+              route('contactos', const MembersOnly(child: ContactsPage())),
+              route('tuyos', const MembersOnly(child: OwnTalentsPage())),
+              GoRoute(
+                path: 'personas/:id',
+                builder: (_, state) => MembersOnly(
+                  child: CommunityPersonPage(id: state.pathParameters['id']!),
+                ),
+              ),
+            ]),
+          ),
+          branch(
             route('/perfil', const ProfilePage(), [
               route('datos', const OwnDataPage()),
               route('privacidad', const PrivacyPage()),
@@ -40,6 +56,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                       NewReportPage(personId: state.uri.queryParameters['de']),
                 ),
               ]),
+              route('talentos', const OwnTalentsPage()),
               GoRoute(
                 path: 'personas/:id',
                 builder: (_, state) =>

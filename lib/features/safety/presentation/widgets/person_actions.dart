@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/error/app_failure.dart';
 import '../../../../core/widgets/labeled_field.dart';
 import '../../../privacy/domain/entities/community_person.dart';
+import '../../../talents/presentation/providers/talents_providers.dart';
 import '../providers/safety_providers.dart';
 
 /// Reports or blocks a person. Blocking explains itself before doing it.
@@ -33,7 +34,11 @@ class _PersonActionsState extends ConsumerState<PersonActions> {
     });
     try {
       await ref.read(safetyRepositoryProvider).block(person.accountId);
-      container.invalidate(blockedProvider);
+      container
+        ..invalidate(blockedProvider)
+        ..invalidate(contactsProvider)
+        ..invalidate(waitingContactsProvider)
+        ..invalidate(talentSearchProvider);
       messenger.showSnackBar(
         SnackBar(content: Text('Bloqueaste a ${person.name}')),
       );
@@ -78,7 +83,7 @@ class _PersonActionsState extends ConsumerState<PersonActions> {
                 ]
               : [
                   OutlinedButton(
-                    onPressed: () => context.push(
+                    onPressed: () => context.go(
                       '/perfil/seguridad/denunciar?de=${person.accountId}',
                     ),
                     child: const Text('Denunciar'),
