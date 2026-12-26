@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../../../core/widgets/sub_page.dart';
@@ -36,8 +37,8 @@ class ManualPage extends ConsumerWidget {
                   ),
                   // The panel already draws the lines.
                   shape: const Border(),
-                  tilePadding: const EdgeInsets.symmetric(horizontal: 20),
-                  childrenPadding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+                  tilePadding: AppTheme.rowPadding,
+                  childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
                   expandedCrossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     for (final topic in chapter.topics) ...[

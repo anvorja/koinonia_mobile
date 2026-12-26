@@ -41,7 +41,6 @@ class ChoicePanel<T extends Object> extends StatelessWidget {
                     value: key,
                     title: Text(label, style: theme.textTheme.bodyLarge),
                     controlAffinity: ListTileControlAffinity.trailing,
-                    contentPadding: const EdgeInsets.fromLTRB(20, 4, 12, 4),
                   ),
               ],
             ),

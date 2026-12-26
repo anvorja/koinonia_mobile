@@ -107,7 +107,6 @@ class _NoticeRow extends StatelessWidget {
       _ => (Icons.notifications_outlined, null),
     };
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       titleAlignment: ListTileTitleAlignment.top,
       leading: CircleAvatar(
         radius: 20,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../../../core/widgets/sub_page.dart';
@@ -49,7 +50,7 @@ class CommunityPersonPage extends ConsumerWidget {
         Panel(
           children: [
             Padding(
-              padding: const EdgeInsets.all(20),
+              padding: AppTheme.blockPadding,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 8,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/dates/church_dates.dart';
 import '../../../../core/widgets/confirm_button.dart';
 import '../../domain/entities/family.dart';
@@ -42,7 +43,7 @@ class _MinorTile extends StatelessWidget {
     final Minor(:id, :legalName, :status) = minor;
     final confirmed = status == MinorStatus.confirmed;
     return Padding(
-      padding: const EdgeInsets.all(20),
+      padding: AppTheme.blockPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 6,

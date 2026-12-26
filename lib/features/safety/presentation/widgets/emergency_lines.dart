@@ -16,7 +16,7 @@ class EmergencyLines extends StatelessWidget {
     final color = theme.colorScheme.onSecondaryContainer;
     return Container(
       margin: const EdgeInsets.only(bottom: 32),
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: theme.colorScheme.secondaryContainer,
         borderRadius: BorderRadius.circular(16),

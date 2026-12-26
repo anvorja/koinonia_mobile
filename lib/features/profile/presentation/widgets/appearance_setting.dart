@@ -51,7 +51,6 @@ class AppearanceSetting extends ConsumerWidget {
                   title: Text(label, style: theme.textTheme.bodyLarge),
                   secondary: Icon(icon),
                   controlAffinity: ListTileControlAffinity.trailing,
-                  contentPadding: const EdgeInsets.fromLTRB(20, 4, 12, 4),
                 ),
             ],
           ),

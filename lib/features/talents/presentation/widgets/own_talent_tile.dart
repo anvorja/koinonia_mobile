@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/confirm_button.dart';
 import '../../domain/entities/talent.dart';
 import '../providers/talents_providers.dart';
@@ -35,7 +36,7 @@ class _OwnTalentTileState extends ConsumerState<OwnTalentTile> {
     final about = talent.about;
     final repository = ref.watch(talentsRepositoryProvider);
     return Padding(
-      padding: const EdgeInsets.all(20),
+      padding: AppTheme.blockPadding,
       child: _editing
           ? TalentForm(
               talent: talent,

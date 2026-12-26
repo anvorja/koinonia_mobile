@@ -6,6 +6,15 @@ abstract final class AppTheme {
   static const olive = Color(0xFF1F5A48);
   static const ink = Color(0xFF17251F);
 
+  /// Around the text of a row, in line with the dividers of the panels.
+  static const rowPadding = EdgeInsets.symmetric(horizontal: 16);
+
+  /// Around what is not a row but goes inside a panel.
+  static const blockPadding = EdgeInsets.symmetric(
+    horizontal: 16,
+    vertical: 14,
+  );
+
   static final light = _build(
     const ColorScheme(
       brightness: Brightness.light,
@@ -88,6 +97,12 @@ abstract final class AppTheme {
       fontFamily: 'DM Sans',
       textTheme: text,
       scaffoldBackgroundColor: colors.surface,
+      // 48 is what a finger needs. Rows add no height of their own on top.
+      listTileTheme: const ListTileThemeData(
+        minTileHeight: 48,
+        minVerticalPadding: 10,
+        contentPadding: rowPadding,
+      ),
       dividerTheme: DividerThemeData(
         color: colors.outlineVariant,
         space: 1,

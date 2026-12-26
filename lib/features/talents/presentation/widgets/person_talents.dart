@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../../privacy/domain/entities/community_person.dart';
 import '../providers/talents_providers.dart';
@@ -29,7 +30,7 @@ class PersonTalents extends ConsumerWidget {
             for (final talent in talents)
               Padding(
                 key: ValueKey(talent.id),
-                padding: const EdgeInsets.all(20),
+                padding: AppTheme.blockPadding,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 16,

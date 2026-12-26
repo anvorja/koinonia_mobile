@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/attempt.dart';
 import '../../../../core/widgets/choice_field.dart';
 import '../../../../core/widgets/confirm_button.dart';
@@ -44,7 +45,7 @@ class _RelativeTile extends StatelessWidget {
     final theme = Theme.of(context);
     final Relative(:id, :name, :kind, :confirmed, :waitsForMe) = relative;
     return Padding(
-      padding: const EdgeInsets.all(20),
+      padding: AppTheme.blockPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 6,

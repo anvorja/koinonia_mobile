@@ -66,7 +66,6 @@ class _AskAboutDataFormState extends ConsumerState<AskAboutDataForm> {
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
                 controlAffinity: ListTileControlAffinity.trailing,
-                contentPadding: const EdgeInsets.fromLTRB(20, 4, 12, 4),
               ),
           ],
         ),

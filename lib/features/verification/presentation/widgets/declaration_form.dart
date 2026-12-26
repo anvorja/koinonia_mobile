@@ -195,7 +195,6 @@ class _Options<T> extends StatelessWidget {
                     value: option,
                     title: Text(text, style: theme.textTheme.bodyLarge),
                     controlAffinity: ListTileControlAffinity.trailing,
-                    contentPadding: const EdgeInsets.fromLTRB(20, 4, 12, 4),
                   ),
               ],
             ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/attempt.dart';
 import '../../../../core/widgets/confirm_button.dart';
 import '../../../../core/widgets/labeled_field.dart';
@@ -72,7 +73,7 @@ class _InvitationTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(20),
+    padding: AppTheme.blockPadding,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 12,
@@ -128,7 +129,7 @@ class _ResidentTile extends StatelessWidget {
       ),
     };
     return Padding(
-      padding: const EdgeInsets.all(20),
+      padding: AppTheme.blockPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 6,
