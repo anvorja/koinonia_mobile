@@ -63,7 +63,22 @@ class _EventRow extends StatelessWidget {
     final details = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(event.title, style: theme.textTheme.titleMedium),
+        if (event.cancelled)
+          Text(
+            'Cancelado',
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: theme.colorScheme.error,
+            ),
+          ),
+        Text(
+          event.title,
+          style: event.cancelled
+              ? theme.textTheme.titleMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  decoration: TextDecoration.lineThrough,
+                )
+              : theme.textTheme.titleMedium,
+        ),
         if (event.place case final place?) Text(place, style: secondary),
         if (event.description case final description?) ...[
           const SizedBox(height: 4),

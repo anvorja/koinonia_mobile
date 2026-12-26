@@ -17,6 +17,8 @@ flutter pub get
 
 El script conecta el teléfono con el backend (8080) y con Keycloak (8180) por el cable. Si lo desconectas, la app se queda sin servidor. Con varios dispositivos conectados, elige uno: `./scripts/run-phone.sh -d <id>`.
 
+Para usar la API publicada en AWS, sin backend en el computador: `./scripts/run-phone.sh --aws`. Así la app sigue funcionando sin el cable. Lee `.env.aws`, que crea `scripts/conectar-local.sh` de `koinonia_infra`.
+
 Los usuarios de prueba, dónde están sus claves y cómo obtener el código del segundo factor están en el [README del backend](https://github.com/anvorja/koinonia_backend#usuarios-de-prueba).
 
 ## Configuración

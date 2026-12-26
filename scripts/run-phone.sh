@@ -8,6 +8,8 @@
 # El backend debe estar corriendo: ../koinonia_backend/scripts/run-local.sh
 # Con --cognito usa el ingreso de AWS en lugar de Keycloak; el backend también
 # debe iniciarse con --cognito.
+# Con --aws usa la API publicada: no necesita el backend de este PC, y la app
+# sigue funcionando sin el cable.
 # `adb reverse` hace que el localhost del teléfono sea el de este PC.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -28,5 +30,9 @@ if [[ "${1:-}" == "--cognito" ]]; then
   shift
   CONFIG=.env.cognito
   [[ -f "$CONFIG" ]] || { echo "Falta $CONFIG. Créalo con ../koinonia_infra/scripts/levantar-todo.sh" >&2; exit 1; }
+elif [[ "${1:-}" == "--aws" ]]; then
+  shift
+  CONFIG=.env.aws
+  [[ -f "$CONFIG" ]] || { echo "Falta $CONFIG. Créalo con ../koinonia_infra/scripts/conectar-local.sh" >&2; exit 1; }
 fi
 exec flutter run --dart-define-from-file="$CONFIG" "$@"
