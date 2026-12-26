@@ -126,7 +126,7 @@ class _WhereState extends State<_Where> with Attempt {
         if (error case final error?) FormError(error),
         Wrap(
           spacing: 12,
-          runSpacing: 12,
+          runSpacing: 4,
           children: [
             ValueListenableBuilder(
               valueListenable: _written,

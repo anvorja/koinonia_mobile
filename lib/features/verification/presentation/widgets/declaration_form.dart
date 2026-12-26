@@ -141,7 +141,7 @@ class _DeclarationFormState extends ConsumerState<DeclarationForm>
         if (_error case final error?) FormError(error),
         Wrap(
           spacing: 12,
-          runSpacing: 12,
+          runSpacing: 4,
           children: [
             FilledButton(
               onPressed: _busy ? null : _send,

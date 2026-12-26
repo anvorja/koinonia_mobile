@@ -154,7 +154,7 @@ class _VisitorWelcome extends StatelessWidget {
         const SizedBox(height: 20),
         Wrap(
           spacing: 12,
-          runSpacing: 12,
+          runSpacing: 4,
           children: [
             FilledButton(
               style: FilledButton.styleFrom(
