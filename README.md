@@ -38,6 +38,18 @@ Son direcciones, no secretos: lo que se compila dentro de una app lo puede leer 
 
 «Cerca de Ti» dibuja el mapa con `maplibre_gl` y los mismos archivos que la web (`/mapas`), servidos desde nuestro sitio. La app no pide permiso de ubicación. Para verlo con el backend local, descarga el mapa con `koinonia_infra/scripts/mapa.sh` y deja la web corriendo con `pnpm dev`.
 
+## Reparto al piloto
+
+Cada rama `release/*` compila la app firmada, contra el servidor de AWS, y Firebase App Distribution la envía al grupo `piloto` (`.github/workflows/cd.yml`). Antes de crear la rama, escribe en `NOVEDADES.md` lo que cambió: es lo que leen quienes la reciben.
+
+```bash
+scripts/firma.sh crear                    # una sola vez: crea la firma en ~/koinonia-firma
+scripts/firma.sh github                   # guarda en GitHub la firma, google-services.json y .env.aws
+scripts/firma.sh reparto <archivo.json>   # guarda en GitHub la clave que reparte la app
+```
+
+Guarda una copia de `~/koinonia-firma` en un lugar seguro, fuera de este computador. Sin esa firma no se puede actualizar la app ya instalada, y quien la tenga puede publicar en nombre de Koinonía.
+
 ## Estructura
 
 ```text
