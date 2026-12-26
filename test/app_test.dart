@@ -39,6 +39,9 @@ import 'package:koinonia_mobile/features/nearby/domain/entities/nearby.dart';
 import 'package:koinonia_mobile/features/nearby/domain/repositories/nearby_repository.dart';
 import 'package:koinonia_mobile/features/nearby/presentation/providers/nearby_providers.dart';
 import 'package:koinonia_mobile/features/nearby/presentation/widgets/area_map.dart';
+import 'package:koinonia_mobile/features/notices/domain/entities/notice.dart';
+import 'package:koinonia_mobile/features/notices/domain/repositories/notices_repository.dart';
+import 'package:koinonia_mobile/features/notices/presentation/providers/notices_providers.dart';
 import 'package:koinonia_mobile/features/talents/domain/entities/contact.dart';
 import 'package:koinonia_mobile/features/talents/domain/entities/talent.dart';
 import 'package:koinonia_mobile/features/talents/domain/repositories/talents_repository.dart';
@@ -633,6 +636,14 @@ class _Visits implements VisitsRepository {
   Future<void> finish(String visitId) async => waiting = [];
 }
 
+class _Notices implements NoticesRepository {
+  @override
+  Future<Inbox> inbox() async => Inbox.empty;
+
+  @override
+  Future<void> markRead(DateTime until) async {}
+}
+
 void main() {
   late _Auth auth;
   late _Events events;
@@ -677,6 +688,7 @@ void main() {
       familyRepositoryProvider.overrideWithValue(family),
       nearbyRepositoryProvider.overrideWithValue(nearby),
       visitsRepositoryProvider.overrideWithValue(visits),
+      noticesRepositoryProvider.overrideWithValue(_Notices()),
       areaMapProvider.overrideWithValue((view) {
         map = view;
         return const SizedBox.expand();

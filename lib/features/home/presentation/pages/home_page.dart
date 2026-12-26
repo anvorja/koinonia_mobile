@@ -17,6 +17,8 @@ import '../../../privacy/presentation/widgets/review_record_notice.dart';
 import '../../../profile/presentation/widgets/profile_name_form.dart';
 import '../../../family/presentation/providers/family_providers.dart';
 import '../../../family/presentation/widgets/family_notice.dart';
+import '../../../notices/presentation/providers/notices_providers.dart';
+import '../../../notices/presentation/widgets/notice_bell.dart';
 import '../../../talents/presentation/providers/talents_providers.dart';
 import '../../../talents/presentation/widgets/contacts_notice.dart';
 import '../../../verification/presentation/providers/declaration_providers.dart';
@@ -34,6 +36,7 @@ class HomePage extends ConsumerWidget {
     final name = account?.displayName;
     return PageBody(
       greeting: true,
+      action: account == null ? null : const NoticeBell(),
       title: name == null ? 'Te damos la bienvenida' : 'Hola, $name',
       description: name == null
           ? 'Conoce la iglesia y acércate cuando quieras.'
@@ -50,6 +53,7 @@ class HomePage extends ConsumerWidget {
             ..invalidate(waitingContactsProvider)
             ..invalidate(waitingFamilyProvider)
             ..invalidate(assignedVisitsProvider)
+            ..invalidate(inboxProvider)
             ..invalidate(eventsProvider);
           await ref.read(eventsProvider.future);
         } on Exception {

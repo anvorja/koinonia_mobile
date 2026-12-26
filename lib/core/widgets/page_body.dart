@@ -8,6 +8,7 @@ class PageBody extends StatelessWidget {
     this.description,
     this.onRefresh,
     this.greeting = false,
+    this.action,
     required this.children,
   });
 
@@ -17,24 +18,36 @@ class PageBody extends StatelessWidget {
 
   /// The title greets instead of naming the page, so it stays small.
   final bool greeting;
+
+  /// At the right of the title.
+  final Widget? action;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final heading = Semantics(
+      header: true,
+      child: Text(
+        title,
+        style: greeting
+            ? theme.textTheme.titleLarge
+            : theme.textTheme.headlineLarge,
+      ),
+    );
     final list = ListView(
       physics: onRefresh == null ? null : const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
       children: [
-        Semantics(
-          header: true,
-          child: Text(
-            title,
-            style: greeting
-                ? theme.textTheme.titleLarge
-                : theme.textTheme.headlineLarge,
-          ),
-        ),
+        if (action case final action?)
+          Row(
+            children: [
+              Expanded(child: heading),
+              action,
+            ],
+          )
+        else
+          heading,
         if (description != null) ...[
           const SizedBox(height: 4),
           Text(
