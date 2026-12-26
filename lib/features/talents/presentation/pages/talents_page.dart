@@ -27,7 +27,7 @@ class _TalentsPageState extends ConsumerState<TalentsPage> {
     children: [
       Wrap(
         spacing: 12,
-        runSpacing: 12,
+        runSpacing: 4,
         children: [
           OutlinedButton(
             onPressed: () => context.push('/talentos/contactos'),

@@ -120,7 +120,7 @@ class _TalentFormState extends ConsumerState<TalentForm>
         if (error case final error?) FormError(error),
         Wrap(
           spacing: 12,
-          runSpacing: 12,
+          runSpacing: 4,
           children: [
             FilledButton(
               onPressed: busy ? null : _save,

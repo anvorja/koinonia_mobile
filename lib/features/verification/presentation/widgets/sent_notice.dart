@@ -89,7 +89,7 @@ class _SentNoticeState extends ConsumerState<SentNotice> {
           if (_error case final error?) FormError(error),
           Wrap(
             spacing: 12,
-            runSpacing: 12,
+            runSpacing: 4,
             children: [
               OutlinedButton(
                 onPressed: _busy ? null : widget.onEdit,

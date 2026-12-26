@@ -96,7 +96,7 @@ class _TalentFilterFormState extends State<TalentFilterForm>
         ],
         Wrap(
           spacing: 12,
-          runSpacing: 12,
+          runSpacing: 4,
           children: [
             FilledButton(onPressed: _search, child: const Text('Buscar')),
             if (!_open)

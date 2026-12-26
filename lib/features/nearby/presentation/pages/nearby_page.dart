@@ -89,7 +89,7 @@ class _NearbyPageState extends ConsumerState<NearbyPage> {
       const SizedBox(height: 16),
       Wrap(
         spacing: 12,
-        runSpacing: 12,
+        runSpacing: 4,
         children: [
           OutlinedButton(
             onPressed: () => _move(true),

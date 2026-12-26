@@ -75,8 +75,9 @@ abstract final class AppTheme {
       labelLarge: style(16, FontWeight.w600, 1.25),
       labelMedium: style(14, FontWeight.w500, 1.2),
     );
-    const buttonSize = Size(64, 48);
-    const buttonPadding = EdgeInsets.symmetric(horizontal: 22, vertical: 12);
+    // Flutter keeps 48 for the finger around what is seen.
+    const buttonSize = Size(64, 40);
+    const buttonPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 8);
     OutlineInputBorder border(Color color, [double width = 1]) =>
         OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -95,6 +96,7 @@ abstract final class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: buttonSize,
+          tapTargetSize: MaterialTapTargetSize.padded,
           padding: buttonPadding,
           textStyle: text.labelLarge,
         ),
@@ -102,6 +104,7 @@ abstract final class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: buttonSize,
+          tapTargetSize: MaterialTapTargetSize.padded,
           padding: buttonPadding,
           textStyle: text.labelLarge,
           foregroundColor: colors.onSurface,

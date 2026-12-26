@@ -40,7 +40,7 @@ class _NeighbourSearchState extends ConsumerState<NeighbourSearch> {
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
-          runSpacing: 8,
+          runSpacing: 0,
           children: [
             for (final each in Closeness.values)
               ChoiceChip(
@@ -58,7 +58,7 @@ class _NeighbourSearchState extends ConsumerState<NeighbourSearch> {
                 ),
                 labelPadding: const EdgeInsets.symmetric(
                   horizontal: 8,
-                  vertical: 6,
+                  vertical: 2,
                 ),
                 onSelected: (_) => setState(() {
                   _within = each;

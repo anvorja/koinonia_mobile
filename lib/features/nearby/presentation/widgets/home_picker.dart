@@ -97,7 +97,7 @@ class _HomePickerState extends State<HomePicker> with Attempt {
         if (error case final error?) FormError(error),
         Wrap(
           spacing: 12,
-          runSpacing: 12,
+          runSpacing: 4,
           children: [
             FilledButton(
               onPressed: busy || !_near ? null : _save,

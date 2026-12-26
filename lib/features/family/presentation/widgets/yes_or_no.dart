@@ -32,7 +32,7 @@ class _YesOrNoState extends State<YesOrNo> with Attempt {
     children: [
       Wrap(
         spacing: 12,
-        runSpacing: 12,
+        runSpacing: 4,
         children: [
           FilledButton(
             onPressed: busy ? null : () => _send(true),

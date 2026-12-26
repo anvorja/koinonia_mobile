@@ -58,7 +58,7 @@ class _AnswerContactState extends ConsumerState<AnswerContact> with Attempt {
     if (accepted == null) {
       return Wrap(
         spacing: 12,
-        runSpacing: 12,
+        runSpacing: 4,
         children: [
           FilledButton(
             onPressed: () => _choose(true),
@@ -101,7 +101,7 @@ class _AnswerContactState extends ConsumerState<AnswerContact> with Attempt {
         if (error case final error?) FormError(error),
         Wrap(
           spacing: 12,
-          runSpacing: 12,
+          runSpacing: 4,
           children: [
             FilledButton(
               onPressed: busy ? null : () => _send(accepted),

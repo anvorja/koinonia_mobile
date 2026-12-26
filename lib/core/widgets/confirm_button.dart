@@ -40,7 +40,7 @@ class _ConfirmButtonState extends State<ConfirmButton> with Attempt {
             if (error case final error?) FormError(error),
             Wrap(
               spacing: 12,
-              runSpacing: 12,
+              runSpacing: 4,
               children: [
                 FilledButton(
                   onPressed: busy ? null : _confirm,

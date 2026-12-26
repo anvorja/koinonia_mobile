@@ -59,7 +59,7 @@ class _OwnTalentTileState extends ConsumerState<OwnTalentTile> {
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 12,
-                  runSpacing: 12,
+                  runSpacing: 4,
                   children: [
                     OutlinedButton(
                       onPressed: () => setState(() => _editing = true),
