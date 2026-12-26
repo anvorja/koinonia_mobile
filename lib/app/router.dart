@@ -6,6 +6,7 @@ import '../features/agenda/presentation/pages/agenda_page.dart';
 import '../features/family/presentation/pages/family_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/manual/presentation/pages/manual_page.dart';
+import '../features/nearby/presentation/pages/nearby_page.dart';
 import '../features/privacy/presentation/pages/own_data_page.dart';
 import '../features/privacy/presentation/pages/policy_page.dart';
 import '../features/privacy/presentation/pages/privacy_page.dart';
@@ -18,6 +19,7 @@ import '../features/talents/presentation/pages/own_talents_page.dart';
 import '../features/talents/presentation/pages/talents_page.dart';
 import '../features/talents/presentation/widgets/members_only.dart';
 import '../features/verification/presentation/pages/verification_page.dart';
+import '../features/visits/presentation/pages/visits_page.dart';
 import '../features/welcome/presentation/pages/welcome_page.dart';
 import 'app_shell.dart';
 
@@ -32,7 +34,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),
         branches: [
-          branch(route('/inicio', const HomePage())),
+          branch(
+            route('/inicio', const HomePage(), [
+              route('cerca', const NearbyPage(), [
+                GoRoute(
+                  path: 'personas/:id',
+                  builder: (_, state) => MembersOnly(
+                    child: CommunityPersonPage(id: state.pathParameters['id']!),
+                  ),
+                ),
+              ]),
+            ]),
+          ),
           branch(route('/primeros-pasos', const WelcomePage())),
           branch(route('/agenda', const AgendaPage())),
           branch(
@@ -60,6 +73,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               ]),
               route('talentos', const OwnTalentsPage()),
               route('familia', const FamilyPage()),
+              route('visitas', const VisitsPage()),
               route('manual', const ManualPage()),
               GoRoute(
                 path: 'personas/:id',

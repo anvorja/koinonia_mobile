@@ -33,6 +33,13 @@ enum Purpose {
     'Mostrar mis talentos',
     'Las personas verificadas encuentran lo que escribes en «Tus talentos» y '
         'pueden pedirte contacto. Tu teléfono no se muestra.',
+  ),
+  communityNearby(
+    'COMMUNITY_NEARBY',
+    'Aparecer en Cerca de Ti',
+    'Las personas verificadas que viven cerca ven tu nombre y un punto '
+        'aproximado en el mapa, movido unos 40 metros, a veces más y a veces '
+        'menos. Nunca tu casa ni tu dirección.',
   );
 
   const Purpose(this.code, this.title, this.text);

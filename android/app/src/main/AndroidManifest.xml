@@ -1,5 +1,13 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- The library of the map asks for these. The app never uses the location
+         of the phone, as the data policy says, so they are taken out. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" tools:node="remove"/>
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" tools:node="remove"/>
+    <uses-feature android:name="android.hardware.location" tools:node="remove"/>
+    <uses-feature android:name="android.hardware.wifi" tools:node="remove"/>
     <!-- Nothing is copied to other devices: the session keys and the chosen
          appearance belong to this phone only. -->
     <application

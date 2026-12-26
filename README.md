@@ -30,8 +30,13 @@ Las direcciones se fijan al compilar. `run-phone.sh` usa `.env` si existe y, si 
 | `BACKEND_URL` | Dirección de la API |
 | `IDENTITY_ISSUER` | Proveedor de identidad |
 | `IDENTITY_CLIENT_ID` | Cliente público de la app |
+| `MAP_URL` | Sitio con los archivos del mapa. Si falta, es `BACKEND_URL`, como en AWS |
 
 Son direcciones, no secretos: lo que se compila dentro de una app lo puede leer quien la tenga. Fuera de depuración solo se aceptan direcciones `https`.
+
+### Mapa
+
+«Cerca de Ti» dibuja el mapa con `maplibre_gl` y los mismos archivos que la web (`/mapas`), servidos desde nuestro sitio. La app no pide permiso de ubicación. Para verlo con el backend local, descarga el mapa con `koinonia_infra/scripts/mapa.sh` y deja la web corriendo con `pnpm dev`.
 
 ## Estructura
 

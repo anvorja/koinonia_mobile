@@ -8,6 +8,7 @@ class PersonalData {
   const PersonalData({
     this.phone,
     this.neighborhood,
+    this.address,
     this.about,
     this.birthDate,
   });
@@ -15,12 +16,16 @@ class PersonalData {
   factory PersonalData.fromJson(Map<String, dynamic> json) => PersonalData(
     phone: json['phone'] as String?,
     neighborhood: json['neighborhood'] as String?,
+    address: json['address'] as String?,
     about: json['about'] as String?,
     birthDate: _day(json['birthDate']),
   );
 
   final String? phone;
   final String? neighborhood;
+
+  /// Only for visits. The community never receives it.
+  final String? address;
   final String? about;
   final DateTime? birthDate;
 }
@@ -38,6 +43,7 @@ class OfficialRecord {
     this.baptizedOn,
     this.email,
     this.neighborhood,
+    this.address,
     this.occupation,
     this.campus,
     this.reviewed = true,
@@ -72,6 +78,7 @@ class OfficialRecord {
       baptizedOn: _day(json['baptizedOn']),
       email: json['email'] as String?,
       neighborhood: json['neighborhood'] as String?,
+      address: json['address'] as String?,
       occupation: json['occupation'] as String?,
       campus: json['campus'] as String?,
       reviewed: json['reviewed'] as bool? ?? true,
@@ -100,6 +107,7 @@ class OfficialRecord {
   final DateTime? baptizedOn;
   final String? email;
   final String? neighborhood;
+  final String? address;
   final String? occupation;
   final String? campus;
 

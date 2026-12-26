@@ -35,6 +35,10 @@ import 'package:koinonia_mobile/features/safety/presentation/providers/safety_pr
 import 'package:koinonia_mobile/features/family/domain/entities/family.dart';
 import 'package:koinonia_mobile/features/family/domain/repositories/family_repository.dart';
 import 'package:koinonia_mobile/features/family/presentation/providers/family_providers.dart';
+import 'package:koinonia_mobile/features/nearby/domain/entities/nearby.dart';
+import 'package:koinonia_mobile/features/nearby/domain/repositories/nearby_repository.dart';
+import 'package:koinonia_mobile/features/nearby/presentation/providers/nearby_providers.dart';
+import 'package:koinonia_mobile/features/nearby/presentation/widgets/area_map.dart';
 import 'package:koinonia_mobile/features/talents/domain/entities/contact.dart';
 import 'package:koinonia_mobile/features/talents/domain/entities/talent.dart';
 import 'package:koinonia_mobile/features/talents/domain/repositories/talents_repository.dart';
@@ -42,6 +46,10 @@ import 'package:koinonia_mobile/features/talents/presentation/providers/talents_
 import 'package:koinonia_mobile/features/verification/domain/entities/declaration.dart';
 import 'package:koinonia_mobile/features/verification/domain/repositories/declaration_repository.dart';
 import 'package:koinonia_mobile/features/verification/presentation/providers/declaration_providers.dart';
+
+import 'package:koinonia_mobile/features/visits/domain/entities/visit.dart';
+import 'package:koinonia_mobile/features/visits/domain/repositories/visits_repository.dart';
+import 'package:koinonia_mobile/features/visits/presentation/providers/visits_providers.dart';
 
 const _visitor = Account(
   displayName: null,
@@ -544,6 +552,87 @@ class _Theme implements ThemeRepository {
   Future<void> save(ThemePreference preference) async => saved = preference;
 }
 
+class _Nearby implements NearbyRepository {
+  OwnNearby mine = const OwnNearby(need: NearbyNeed.home);
+  final marked = <Place>[];
+  final searches = <Closeness>[];
+
+  static const shared = Place(3.4001, -76.5001);
+
+  @override
+  Future<OwnNearby> own() async => mine;
+
+  @override
+  Future<void> markHome(Place home) async {
+    marked.add(home);
+    mine = OwnNearby(home: home);
+  }
+
+  @override
+  Future<void> forgetHome() async =>
+      mine = const OwnNearby(need: NearbyNeed.home);
+
+  @override
+  Future<Neighbours> search(Closeness within) async {
+    searches.add(within);
+    if (within == Closeness.steps) return const Neighbours();
+    return const Neighbours(
+      found: [
+        Neighbour(
+          accountId: 'p1',
+          name: 'Paola',
+          neighborhood: 'Ingenio',
+          point: shared,
+          closeness: Closeness.steps,
+        ),
+        Neighbour(
+          accountId: 'p2',
+          name: 'Luis',
+          point: shared,
+          closeness: Closeness.steps,
+        ),
+        Neighbour(
+          accountId: 'p3',
+          name: 'Rosa',
+          point: Place(3.404, -76.504),
+          closeness: Closeness.oneKm,
+        ),
+      ],
+      more: true,
+    );
+  }
+
+  @override
+  Future<String> mapStyle({required bool dark}) async => '{}';
+}
+
+class _Visits implements VisitsRepository {
+  OwnVisit? mine;
+  List<AssignedVisit> waiting = [];
+  final readings = <String>[];
+
+  @override
+  Future<OwnVisit?> own() async => mine;
+
+  @override
+  Future<void> ask() async => mine = const OwnVisit(assigned: false);
+
+  @override
+  Future<void> withdraw() async => mine = null;
+
+  @override
+  Future<List<AssignedVisit>> assigned() async => waiting;
+
+  @override
+  Future<HomeAddress> address(String visitId) async {
+    readings.add(visitId);
+    return const HomeAddress(address: 'Calle 1 # 2-3');
+  }
+
+  @override
+  Future<void> finish(String visitId) async => waiting = [];
+}
+
 void main() {
   late _Auth auth;
   late _Events events;
@@ -553,6 +642,9 @@ void main() {
   late _Safety safety;
   late _Talents talents;
   late _Family family;
+  late _Nearby nearby;
+  late _Visits visits;
+  AreaMapView? map;
 
   setUpAll(() => initializeDateFormatting('es_CO'));
   setUp(() {
@@ -564,6 +656,9 @@ void main() {
     safety = _Safety();
     talents = _Talents();
     family = _Family();
+    nearby = _Nearby();
+    visits = _Visits();
+    map = null;
   });
 
   Future<void> open(WidgetTester tester) async {
@@ -580,6 +675,12 @@ void main() {
       safetyRepositoryProvider.overrideWithValue(safety),
       talentsRepositoryProvider.overrideWithValue(talents),
       familyRepositoryProvider.overrideWithValue(family),
+      nearbyRepositoryProvider.overrideWithValue(nearby),
+      visitsRepositoryProvider.overrideWithValue(visits),
+      areaMapProvider.overrideWithValue((view) {
+        map = view;
+        return const SizedBox.expand();
+      }),
       manualRepositoryProvider.overrideWithValue(_Manual()),
     ];
     await tester.pumpWidget(
@@ -605,8 +706,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(find.text(text), 200, scrollable: list);
     }
-    await tester.ensureVisible(find.text(text));
-    await tester.pumpAndSettle();
+    // Twice: a list learns how long it is while it scrolls.
+    for (var time = 0; time < 2; time++) {
+      await tester.ensureVisible(find.text(text));
+      await tester.pumpAndSettle();
+    }
     await tester.tap(find.text(text));
     await tester.pumpAndSettle();
   }
@@ -688,6 +792,8 @@ void main() {
     await open(tester);
     await tapText(tester, 'Confirmar con un código');
     expect(find.text('Confirma que eres tú'), findsNothing);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 900));
+    await tester.pumpAndSettle();
     expect(find.text('Hola, Ximena'), findsOneWidget);
   });
 
@@ -913,7 +1019,7 @@ void main() {
     await tester.pumpAndSettle();
     for (final page in ['Tus datos', 'Privacidad']) {
       await tapText(tester, page);
-      for (var step = 0; step < 12; step++) {
+      for (var step = 0; step < 16; step++) {
         await tester.drag(find.byType(ListView), const Offset(0, -500));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
@@ -994,7 +1100,7 @@ void main() {
       '/perfil/seguridad/denunciar?de=p-00000005',
     ]) {
       await visit(tester, path);
-      for (var step = 0; step < 12; step++) {
+      for (var step = 0; step < 16; step++) {
         await tester.drag(find.byType(ListView), const Offset(0, -500));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
@@ -1249,6 +1355,115 @@ void main() {
     await visit(tester, '/perfil/familia');
     expect(find.textContaining('mayores de 18 años'), findsOneWidget);
     expect(find.text('Agregar familiar'), findsNothing);
+  });
+
+  testWidgets('the home is marked near and people appear by distance', (
+    tester,
+  ) async {
+    enterAsMember();
+    await open(tester);
+    await visit(tester, '/inicio/cerca');
+    // From far away nobody can tell their street.
+    await tapText(tester, 'Vivo aquí');
+    expect(nearby.marked, isEmpty);
+    map!.onMove!(const Place(3.4, -76.5), 17);
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Vivo aquí');
+    expect(nearby.marked, [const Place(3.4, -76.5)]);
+
+    expect(nearby.searches, [Closeness.oneKm]);
+    expect(map!.home, const Place(3.4, -76.5));
+    expect(map!.found, hasLength(3));
+    expect(
+      find.text('A unos pasos: tu cuadra, edificio o unidad'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Hay más personas'), findsOneWidget);
+
+    map!.onSelect!(_Nearby.shared);
+    await tester.pumpAndSettle();
+    expect(find.text('Paola'), findsOneWidget);
+    expect(find.text('Luis'), findsOneWidget);
+    expect(find.text('Rosa'), findsNothing);
+    await tapText(tester, 'Ver a todos');
+    expect(find.text('Rosa'), findsOneWidget);
+
+    await tapText(tester, 'Mi cuadra');
+    expect(find.textContaining('Nadie aparece'), findsOneWidget);
+    await tapText(tester, 'Quitar mi casa');
+    await tapText(tester, 'Sí, quitar');
+    expect(find.text('Vivo aquí'), findsOneWidget);
+  });
+
+  testWidgets('whoever does not appear does not see others', (tester) async {
+    enterAsMember();
+    nearby.mine = const OwnNearby(
+      need: NearbyNeed.appear,
+      home: Place(3.4, -76.5),
+    );
+    await open(tester);
+    await visit(tester, '/inicio/cerca');
+    expect(find.textContaining('nadie la ve'), findsOneWidget);
+    expect(nearby.searches, isEmpty);
+    expect(map, isNull);
+  });
+
+  testWidgets('a visit is asked for and withdrawn', (tester) async {
+    enterAsMember();
+    await open(tester);
+    await visit(tester, '/perfil/visitas');
+    await tapText(tester, 'Quiero que me visiten');
+    expect(find.textContaining('Recibimos tu solicitud'), findsOneWidget);
+    await tapText(tester, 'Ya no la necesito');
+    await tapText(tester, 'Sí, cancelar');
+    expect(find.text('Quiero que me visiten'), findsOneWidget);
+  });
+
+  testWidgets('an address is read only when asked for', (tester) async {
+    auth
+      ..session = true
+      ..account = _secretary(secondFactorNeeded: false);
+    visits.waiting = [
+      AssignedVisit(
+        id: 'v1',
+        name: 'Olga',
+        askedAt: DateTime.utc(2026, 12, 24, 15),
+      ),
+    ];
+    await open(tester);
+    await tapText(tester, 'Ver las visitas');
+    expect(visits.readings, isEmpty);
+    expect(find.text('Calle 1 # 2-3'), findsNothing);
+    await tapText(tester, 'Ver la dirección');
+    expect(visits.readings, ['v1']);
+    expect(find.text('Calle 1 # 2-3'), findsOneWidget);
+    expect(find.textContaining('No ha autorizado'), findsOneWidget);
+    await tapText(tester, 'Ya la visité');
+    await tapText(tester, 'Sí, ya la visité');
+    expect(find.text('Calle 1 # 2-3'), findsNothing);
+    expect(find.text('Personas que vas a visitar'), findsNothing);
+  });
+
+  testWidgets('the map and the visits fit with text at double size', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    enterAsMember();
+    nearby.mine = const OwnNearby(home: Place(3.4, -76.5));
+    await open(tester);
+    for (final path in ['/inicio/cerca', '/perfil/visitas']) {
+      await visit(tester, path);
+      for (var step = 0; step < 8; step++) {
+        await tester.drag(
+          find.byType(ListView).last,
+          const Offset(0, -400),
+          warnIfMissed: false,
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
+    }
   });
 
   testWidgets('a cancelled event is announced as such', (tester) async {

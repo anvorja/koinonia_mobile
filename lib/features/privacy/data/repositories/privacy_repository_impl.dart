@@ -36,6 +36,7 @@ class PrivacyRepositoryImpl implements PrivacyRepository {
     await _api.put('/api/v1/me/data', {
       'phone': data.phone,
       'neighborhood': data.neighborhood,
+      'address': data.address,
       'about': data.about,
       'birthDate': switch (data.birthDate) {
         final day? => toIsoDay(day),
