@@ -8,6 +8,7 @@ import '../features/privacy/presentation/pages/own_data_page.dart';
 import '../features/privacy/presentation/pages/policy_page.dart';
 import '../features/privacy/presentation/pages/privacy_page.dart';
 import '../features/profile/presentation/pages/profile_page.dart';
+import '../features/verification/presentation/pages/verification_page.dart';
 import '../features/welcome/presentation/pages/welcome_page.dart';
 import 'app_shell.dart';
 
@@ -29,6 +30,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             route('/perfil', const ProfilePage(), [
               route('datos', const OwnDataPage()),
               route('privacidad', const PrivacyPage()),
+              route('verificacion', const VerificationPage()),
               route('politica', const PolicyPage()),
             ]),
           ),

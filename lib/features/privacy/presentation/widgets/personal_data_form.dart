@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/dates/church_dates.dart';
 import '../../../../core/error/app_failure.dart';
+import '../../../../core/widgets/date_field.dart';
 import '../../../../core/widgets/labeled_field.dart';
 import '../../domain/entities/own_data.dart';
 import '../providers/privacy_providers.dart';
@@ -30,36 +30,15 @@ class _PersonalDataFormState extends ConsumerState<PersonalDataForm> {
   late final _place = TextEditingController(text: widget.saved?.neighborhood);
   late final _about = TextEditingController(text: widget.saved?.about);
   late DateTime? _birthDate = widget.saved?.birthDate;
-  late final _birthText = TextEditingController(text: _birthLabel);
   bool _busy = false;
   String? _error;
 
-  String get _birthLabel => switch (_birthDate) {
-    final day? => formatDate(day),
-    null => '',
-  };
-
   @override
   void dispose() {
-    for (final controller in [_phone, _place, _about, _birthText]) {
+    for (final controller in [_phone, _place, _about]) {
       controller.dispose();
     }
     super.dispose();
-  }
-
-  Future<void> _chooseBirthDate() async {
-    final today = DateTime.now();
-    final chosen = await showDatePicker(
-      context: context,
-      initialDate: _birthDate ?? DateTime(today.year - 30),
-      firstDate: DateTime(today.year - 119),
-      lastDate: today,
-      initialDatePickerMode: DatePickerMode.year,
-      helpText: 'Fecha de nacimiento',
-    );
-    if (chosen == null || !mounted) return;
-    setState(() => _birthDate = chosen);
-    _birthText.text = _birthLabel;
   }
 
   Future<void> _save() async {
@@ -109,10 +88,10 @@ class _PersonalDataFormState extends ConsumerState<PersonalDataForm> {
         capitalization: TextCapitalization.words,
         help: 'Solo el barrio, sin la dirección.',
       ),
-      LabeledField(
+      DateField(
         label: 'Fecha de nacimiento',
-        controller: _birthText,
-        onTap: _chooseBirthDate,
+        value: _birthDate,
+        onChanged: (day) => setState(() => _birthDate = day),
         help:
             'Sirve para confirmar que eres mayor de edad. Nunca se muestra a la '
             'comunidad.',

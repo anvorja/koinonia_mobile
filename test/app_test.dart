@@ -22,6 +22,9 @@ import 'package:koinonia_mobile/features/profile/domain/repositories/profile_rep
 import 'package:koinonia_mobile/features/profile/domain/repositories/theme_repository.dart';
 import 'package:koinonia_mobile/features/profile/presentation/providers/profile_providers.dart';
 import 'package:koinonia_mobile/features/profile/presentation/widgets/invitation_form.dart';
+import 'package:koinonia_mobile/features/verification/domain/entities/declaration.dart';
+import 'package:koinonia_mobile/features/verification/domain/repositories/declaration_repository.dart';
+import 'package:koinonia_mobile/features/verification/presentation/providers/declaration_providers.dart';
 
 const _visitor = Account(
   displayName: null,
@@ -202,6 +205,29 @@ class _Privacy implements PrivacyRepository {
   Future<void> ask(RequestKind kind, String message) async {}
 }
 
+class _Declarations implements DeclarationRepository {
+  SentDeclaration? sent;
+  @override
+  Future<SentDeclaration?> own() async => sent;
+  @override
+  Future<void> send(Declaration declaration) async {
+    if (declaration.birthDate == null) {
+      throw const AppFailure(
+        status: 422,
+        code: 'INVALID_DATA',
+        message: 'Escribe tu fecha de nacimiento.',
+      );
+    }
+    sent = SentDeclaration(
+      content: declaration,
+      sentOn: DateTime.utc(2026, 12, 25),
+    );
+  }
+
+  @override
+  Future<void> withdraw() async => sent = null;
+}
+
 class _Theme implements ThemeRepository {
   ThemePreference saved = ThemePreference.system;
   @override
@@ -215,6 +241,7 @@ void main() {
   late _Events events;
   late _Theme theme;
   late _Privacy privacy;
+  late _Declarations declarations;
 
   setUpAll(() => initializeDateFormatting('es_CO'));
   setUp(() {
@@ -222,6 +249,7 @@ void main() {
     events = _Events();
     theme = _Theme();
     privacy = _Privacy();
+    declarations = _Declarations();
   });
 
   Future<void> open(WidgetTester tester) async {
@@ -234,6 +262,7 @@ void main() {
       profileRepositoryProvider.overrideWithValue(_Profile()),
       themeRepositoryProvider.overrideWithValue(theme),
       privacyRepositoryProvider.overrideWithValue(privacy),
+      declarationRepositoryProvider.overrideWithValue(declarations),
     ];
     await tester.pumpWidget(
       ProviderScope(
@@ -449,6 +478,70 @@ void main() {
 
     await tapText(tester, 'Inicio');
     expect(find.text('Revisa tus datos'), findsNothing);
+  });
+
+  testWidgets('a person asks the church to verify the account', (tester) async {
+    auth.session = true;
+    await open(tester);
+    await tapText(tester, 'Pedir la verificación');
+    expect(find.text('Enviar a la iglesia'), findsNothing);
+    await tapText(tester, 'Guardar mis datos');
+
+    await tester.enterText(find.byType(TextField).first, 'Ana Prueba');
+    await tapText(tester, 'Soy miembro');
+    await tapText(tester, 'Enviar a la iglesia');
+    expect(find.text('Escribe tu fecha de nacimiento.'), findsOneWidget);
+
+    await tester.ensureVisible(find.byType(TextField).at(1));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(TextField).at(1));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1996'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('15'));
+    await tester.tap(find.text('ACEPTAR'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Enviar a la iglesia');
+    expect(find.text('Recibimos tus datos').hitTestable(), findsOneWidget);
+    expect(declarations.sent?.content.legalName, 'Ana Prueba');
+    expect(declarations.sent?.content.relation, Relation.member);
+
+    await tapText(tester, 'Corregir mis datos');
+    await tapText(tester, 'Volver');
+    await tapText(tester, 'Retirar la solicitud');
+    await tapText(tester, 'Borrar y retirar');
+    expect(declarations.sent, isNull);
+    expect(find.text('Enviar a la iglesia'), findsOneWidget);
+  });
+
+  testWidgets('a rejected request is answered and fits at double size', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    auth.session = true;
+    privacy.given.add(Purpose.personalData);
+    declarations.sent = SentDeclaration(
+      content: Declaration(
+        legalName: 'Ana Prueba',
+        birthDate: DateTime(1990, 4, 5),
+        attendingSince: DateTime(2020),
+      ),
+      sentOn: DateTime.utc(2026, 12, 25),
+      rejected: true,
+      answer: 'Acércate a la oficina con tu documento.',
+    );
+    await open(tester);
+    await tapText(tester, 'Leer la respuesta');
+    expect(find.textContaining('Acércate a la oficina'), findsOneWidget);
+    await tester.ensureVisible(find.byTooltip('Borrar la fecha'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Borrar la fecha'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Enviar a la iglesia');
+    expect(declarations.sent?.rejected, isFalse);
+    expect(declarations.sent?.content.attendingSince, isNull);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('everything starts off and deleting asks first', (tester) async {

@@ -19,6 +19,9 @@ class ApiClient {
 
   Future<T> put<T>(String path, Object body) => _send('PUT', path, body: body);
 
+  /// The server answers without content.
+  Future<void> delete(String path) => _send<Object?>('DELETE', path);
+
   Future<T> _send<T>(String method, String path, {Object? body}) async {
     final token = await _tokens.current();
     try {

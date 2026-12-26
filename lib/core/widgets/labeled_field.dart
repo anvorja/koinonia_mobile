@@ -13,6 +13,7 @@ class LabeledField extends StatelessWidget {
     this.capitalization = TextCapitalization.sentences,
     this.autofillHints,
     this.onTap,
+    this.onClear,
   });
 
   final String label;
@@ -26,6 +27,9 @@ class LabeledField extends StatelessWidget {
 
   /// The value is chosen elsewhere, such as in a calendar.
   final VoidCallback? onTap;
+
+  /// Leaves the value empty again.
+  final VoidCallback? onClear;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -52,9 +56,15 @@ class LabeledField extends StatelessWidget {
             decoration: InputDecoration(
               counterText: '',
               helperText: help,
-              suffixIcon: onTap == null
-                  ? null
-                  : const Icon(Icons.calendar_month_outlined),
+              suffixIcon: switch ((onTap, onClear)) {
+                (null, _) => null,
+                (_, null) => const Icon(Icons.calendar_month_outlined),
+                (_, final clear?) => IconButton(
+                  onPressed: clear,
+                  tooltip: 'Borrar la fecha',
+                  icon: const Icon(Icons.close),
+                ),
+              },
             ),
           ),
         ),

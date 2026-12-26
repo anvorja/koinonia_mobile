@@ -14,6 +14,8 @@ import '../../../auth/presentation/widgets/sign_in_button.dart';
 import '../../../privacy/presentation/providers/privacy_providers.dart';
 import '../../../privacy/presentation/widgets/review_record_notice.dart';
 import '../../../profile/presentation/widgets/profile_name_form.dart';
+import '../../../verification/presentation/providers/declaration_providers.dart';
+import '../../../verification/presentation/widgets/verification_notice.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -29,10 +31,14 @@ class HomePage extends ConsumerWidget {
           ? 'Conoce la iglesia y acércate cuando quieras.'
           : 'Qué bueno encontrarnos de nuevo.',
       onRefresh: () async {
-        if (auth.hasError) ref.invalidate(authControllerProvider);
+        // The office may have verified the account in the meantime.
+        if (auth.hasError || account?.communityAccess == false) {
+          ref.invalidate(authControllerProvider);
+        }
         try {
           ref
             ..invalidate(reviewPendingProvider)
+            ..invalidate(ownDeclarationProvider)
             ..invalidate(eventsProvider);
           await ref.read(eventsProvider.future);
         } on Exception {
@@ -58,6 +64,11 @@ class HomePage extends ConsumerWidget {
           const SizedBox(height: 40),
         ],
         if (account != null) const ReviewRecordNotice(),
+        if (account case Account(
+          communityAccess: false,
+          secondFactorNeeded: false,
+        ))
+          const VerificationNotice(),
         const SectionTitle('Próximos encuentros'),
         const EventList(limit: 3),
         Align(
