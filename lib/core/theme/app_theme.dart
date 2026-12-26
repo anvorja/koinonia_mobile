@@ -65,10 +65,10 @@ abstract final class AppTheme {
       color: colors.onSurface,
     );
     final text = TextTheme(
-      headlineLarge: style(30, FontWeight.w700, 1.2),
-      headlineSmall: style(24, FontWeight.w700, 1.25),
-      titleLarge: style(20, FontWeight.w600, 1.3),
-      titleMedium: style(18, FontWeight.w600, 1.35),
+      headlineLarge: style(24, FontWeight.w700, 1.25),
+      headlineSmall: style(20, FontWeight.w700, 1.3),
+      titleLarge: style(18, FontWeight.w600, 1.35),
+      titleMedium: style(16, FontWeight.w600, 1.4),
       bodyLarge: style(16, FontWeight.w400, 1.5),
       bodyMedium: style(16, FontWeight.w400, 1.5),
       bodySmall: style(14, FontWeight.w400, 1.45),
