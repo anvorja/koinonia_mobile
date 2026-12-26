@@ -16,6 +16,19 @@
         android:label="Koinonía"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- Google receives nothing until the person turns the notices on. -->
+        <meta-data
+            android:name="firebase_messaging_auto_init_enabled"
+            android:value="false" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="avisos" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notice" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/launcher_background" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

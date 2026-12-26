@@ -4,6 +4,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// The file of the Firebase project stays out of the repository. Without it the app
+// builds all the same, and only the notices of the phone are missing.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "com.koinonia.app"
     compileSdk = flutter.compileSdkVersion

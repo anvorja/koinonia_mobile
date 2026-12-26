@@ -42,6 +42,8 @@ import 'package:koinonia_mobile/features/nearby/presentation/widgets/area_map.da
 import 'package:koinonia_mobile/features/notices/domain/entities/notice.dart';
 import 'package:koinonia_mobile/features/notices/domain/repositories/notices_repository.dart';
 import 'package:koinonia_mobile/features/notices/presentation/providers/notices_providers.dart';
+import 'package:koinonia_mobile/features/notices/domain/repositories/push_repository.dart';
+import 'package:koinonia_mobile/features/notices/presentation/providers/push_providers.dart';
 import 'package:koinonia_mobile/features/talents/domain/entities/contact.dart';
 import 'package:koinonia_mobile/features/talents/domain/entities/talent.dart';
 import 'package:koinonia_mobile/features/talents/domain/repositories/talents_repository.dart';
@@ -644,6 +646,23 @@ class _Notices implements NoticesRepository {
   Future<void> markRead(DateTime until) async {}
 }
 
+class _NoPush implements PushRepository {
+  @override
+  Future<bool> isAvailable() async => false;
+  @override
+  bool get isOn => false;
+  @override
+  Future<bool> turnOn() async => false;
+  @override
+  Future<void> turnOff() async {}
+  @override
+  Future<void> refresh() async {}
+  @override
+  Stream<void> get arrivals => const Stream.empty();
+  @override
+  Stream<void> get openings => const Stream.empty();
+}
+
 void main() {
   late _Auth auth;
   late _Events events;
@@ -689,6 +708,7 @@ void main() {
       nearbyRepositoryProvider.overrideWithValue(nearby),
       visitsRepositoryProvider.overrideWithValue(visits),
       noticesRepositoryProvider.overrideWithValue(_Notices()),
+      pushRepositoryProvider.overrideWithValue(_NoPush()),
       areaMapProvider.overrideWithValue((view) {
         map = view;
         return const SizedBox.expand();
