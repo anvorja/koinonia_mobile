@@ -1,0 +1,80 @@
+name: Reparto al piloto
+# Cada rama release/* compila la app firmada, contra el servidor de AWS, y Firebase App Distribution la
+# envía solo a las personas del grupo «piloto». El repositorio es público, así que el APK no se guarda aquí.
+on:
+  push:
+    branches: ["release/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  distribute:
+    name: Firmar y repartir
+    # Una ejecución manual desde otra rama no reparte código sin terminar.
+    if: startsWith(github.ref, 'refs/heads/release/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.44.1
+          cache: true
+      - run: flutter pub get
+      - name: Pruebas (flutter test)
+        run: flutter test
+      - name: Firma y configuración, desde los secretos
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          GOOGLE_SERVICES_BASE64: ${{ secrets.GOOGLE_SERVICES_BASE64 }}
+          APP_ENV: ${{ secrets.APP_ENV }}
+        run: |
+          umask 077
+          for each in KEYSTORE_BASE64 KEYSTORE_PASSWORD GOOGLE_SERVICES_BASE64 APP_ENV; do
+            [ -n "${!each}" ] || { echo "::error::Falta el secreto $each. Ver scripts/firma.sh"; exit 1; }
+          done
+          base64 -d <<<"$KEYSTORE_BASE64" >"$RUNNER_TEMP/koinonia.jks"
+          base64 -d <<<"$GOOGLE_SERVICES_BASE64" >android/app/google-services.json
+          printf '%s\n' "$APP_ENV" >"$RUNNER_TEMP/app.env"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=koinonia\nkeyPassword=%s\n' \
+            "$RUNNER_TEMP/koinonia.jks" "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" >android/key.properties
+      - name: Build del APK firmado
+        # El número sube en cada ejecución: Android instala la versión nueva encima de la anterior.
+        run: |
+          flutter build apk --release --build-number=$((100 + GITHUB_RUN_NUMBER)) \
+            --dart-define-from-file="$RUNNER_TEMP/app.env"
+      - name: Comprobar que no lleva la firma de depuración
+        run: |
+          tool=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner
+          certs=$("$tool" verify --print-certs build/app/outputs/flutter-apk/app-release.apk)
+          grep -q 'CN=Koinonia' <<<"$certs" || { echo "::error::El APK no lleva la firma de Koinonía"; exit 1; }
+      - name: Enviar al grupo piloto
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_APP_ID: ${{ vars.FIREBASE_APP_ID }}
+        run: |
+          umask 077
+          [ -n "$FIREBASE_SERVICE_ACCOUNT" ] && [ -n "$FIREBASE_APP_ID" ] \
+            || { echo "::error::Falta FIREBASE_SERVICE_ACCOUNT o FIREBASE_APP_ID. Ver scripts/firma.sh"; exit 1; }
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" >"$RUNNER_TEMP/firebase.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase.json"
+          npx --yes firebase-tools@15.32.1 appdistribution:distribute \
+            build/app/outputs/flutter-apk/app-release.apk --app "$FIREBASE_APP_ID" --groups piloto \
+            --release-notes-file NOVEDADES.md
+      - name: Borrar la firma y las claves
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP"/koinonia.jks "$RUNNER_TEMP"/app.env "$RUNNER_TEMP"/firebase.json \
+            android/key.properties android/app/google-services.json
