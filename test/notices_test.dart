@@ -1,0 +1,152 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:koinonia_mobile/core/error/app_failure.dart';
+import 'package:koinonia_mobile/features/auth/domain/entities/account.dart';
+import 'package:koinonia_mobile/features/auth/domain/repositories/auth_repository.dart';
+import 'package:koinonia_mobile/features/auth/presentation/providers/auth_providers.dart';
+import 'package:koinonia_mobile/features/notices/domain/entities/notice.dart';
+import 'package:koinonia_mobile/features/notices/domain/repositories/notices_repository.dart';
+import 'package:koinonia_mobile/features/notices/presentation/pages/notices_page.dart';
+import 'package:koinonia_mobile/features/notices/presentation/providers/notices_providers.dart';
+import 'package:koinonia_mobile/features/notices/presentation/widgets/notice_bell.dart';
+
+class _Auth implements AuthRepository {
+  _Auth({required this.session});
+
+  final bool session;
+
+  @override
+  Future<bool> hasSession() async => session;
+  @override
+  Future<bool> signIn({bool secondFactor = false}) async => true;
+  @override
+  Future<void> signOut() async {}
+  @override
+  Future<Account> fetchAccount() async => const Account(
+    displayName: 'Ana',
+    code: '4AB37C9D',
+    communityAccess: true,
+  );
+}
+
+class _Notices implements NoticesRepository {
+  Object? failure;
+  int reads = 0;
+  DateTime? readUntil;
+  List<Map<String, Object?>> stored = [
+    _notice('2', 'URGENT_REPORT', 'Denuncia urgente', '2026-12-26T15:00:00Z'),
+    _notice('1', 'SOMETHING_NEW', 'Algo nuevo', '2026-12-25T15:00:00Z'),
+  ];
+
+  static Map<String, Object?> _notice(
+    String id,
+    String kind,
+    String title,
+    String at,
+  ) => {
+    'id': id,
+    'kind': kind,
+    'title': title,
+    'text': 'Texto del aviso.',
+    'createdAt': at,
+    'read': id == '1',
+  };
+
+  @override
+  Future<Inbox> inbox() async {
+    reads++;
+    if (failure case final error?) throw error;
+    return Inbox.fromJson({
+      'unread': stored.where((each) => each['read'] == false).length,
+      'notices': stored,
+    });
+  }
+
+  @override
+  Future<void> markRead(DateTime until) async {
+    readUntil = until;
+    stored = [
+      for (final each in stored) {...each, 'read': true},
+    ];
+  }
+}
+
+void main() {
+  late _Notices notices;
+
+  setUpAll(() => initializeDateFormatting('es_CO'));
+  setUp(() => notices = _Notices());
+
+  Future<void> show(WidgetTester tester, Widget page, {bool session = true}) =>
+      tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          overrides: [
+            authRepositoryProvider.overrideWithValue(_Auth(session: session)),
+            noticesRepositoryProvider.overrideWithValue(notices),
+          ],
+          child: MaterialApp(home: page),
+        ),
+      );
+
+  testWidgets('the bell counts what is not read and asks again on return', (
+    tester,
+  ) async {
+    await show(tester, const Scaffold(body: NoticeBell()));
+    await tester.pumpAndSettle();
+    expect(find.text('1'), findsOneWidget);
+    expect(find.byTooltip('Avisos, 1 sin leer'), findsOneWidget);
+
+    notices.stored = [];
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Avisos'), findsOneWidget);
+  });
+
+  testWidgets('opening the list reads it, and the new ones stay marked', (
+    tester,
+  ) async {
+    await show(tester, const NoticesPage());
+    await tester.pumpAndSettle();
+    expect(find.text('Denuncia urgente'), findsOneWidget);
+    expect(find.text('Algo nuevo'), findsOneWidget);
+    expect(find.textContaining('desde la web'), findsOneWidget);
+    expect(notices.readUntil, DateTime.utc(2026, 12, 26, 15));
+    expect(notices.reads, 2);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Semantics && widget.properties.label == 'Nuevo',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('without a session nothing is asked, and a failure can heal', (
+    tester,
+  ) async {
+    await show(tester, const NoticesPage(), session: false);
+    await tester.pumpAndSettle();
+    expect(notices.reads, 0);
+    expect(find.textContaining('No tienes avisos'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    notices.failure = const AppFailure.offline();
+    await show(tester, const NoticesPage());
+    await tester.pumpAndSettle();
+    notices.failure = null;
+    await tester.tap(find.text('Intentar de nuevo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Denuncia urgente'), findsOneWidget);
+  });
+}

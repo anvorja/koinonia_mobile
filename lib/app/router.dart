@@ -7,6 +7,7 @@ import '../features/family/presentation/pages/family_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/manual/presentation/pages/manual_page.dart';
 import '../features/nearby/presentation/pages/nearby_page.dart';
+import '../features/notices/presentation/pages/notices_page.dart';
 import '../features/privacy/presentation/pages/own_data_page.dart';
 import '../features/privacy/presentation/pages/policy_page.dart';
 import '../features/privacy/presentation/pages/privacy_page.dart';
@@ -36,6 +37,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         branches: [
           branch(
             route('/inicio', const HomePage(), [
+              route('avisos', const NoticesPage()),
               route('cerca', const NearbyPage(), [
                 GoRoute(
                   path: 'personas/:id',

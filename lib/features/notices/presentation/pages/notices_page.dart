@@ -1,0 +1,151 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/dates/church_dates.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/async_section.dart';
+import '../../../../core/widgets/page_body.dart';
+import '../../../../core/widgets/sub_page.dart';
+import '../../domain/entities/notice.dart';
+import '../providers/notices_providers.dart';
+
+/// Opening the list reads it. The new ones stay marked until it closes.
+class NoticesPage extends ConsumerStatefulWidget {
+  const NoticesPage({super.key});
+
+  @override
+  ConsumerState<NoticesPage> createState() => _NoticesPageState();
+}
+
+class _NoticesPageState extends ConsumerState<NoticesPage> {
+  final _new = <String>{};
+  DateTime? _readUntil;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual(
+      inboxProvider,
+      (_, inbox) => _read(inbox.value),
+      fireImmediately: true,
+    );
+  }
+
+  Future<void> _read(Inbox? inbox) async {
+    if (inbox == null || inbox.unread == 0) return;
+    final newest = inbox.notices.first.sentAt;
+    if (newest == _readUntil) return;
+    _readUntil = newest;
+    _new.addAll([
+      for (final notice in inbox.notices)
+        if (!notice.read) notice.id,
+    ]);
+    try {
+      await ref.read(noticesRepositoryProvider).markRead(newest);
+      if (mounted) ref.invalidate(inboxProvider);
+    } on Exception {
+      // They stay unread, and the next visit tries again.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final inbox = ref.watch(inboxProvider);
+    return SubPage(
+      title: 'Avisos',
+      onRefresh: () async {
+        ref.invalidate(inboxProvider);
+        try {
+          await ref.read(inboxProvider.future);
+        } on Exception {
+          // The list itself explains the failure.
+        }
+      },
+      children: [
+        AsyncSection(
+          value: inbox.whenData((inbox) => inbox.notices),
+          empty: 'No tienes avisos. Aquí verás lo que espera tu respuesta.',
+          onRetry: () => ref.invalidate(inboxProvider),
+          builder: (notices) => Panel(
+            children: [
+              for (final notice in notices)
+                _NoticeRow(
+                  notice,
+                  isNew: !notice.read || _new.contains(notice.id),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _NoticeRow extends StatelessWidget {
+  const _NoticeRow(this.notice, {required this.isNew});
+
+  final Notice notice;
+  final bool isNew;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final quiet = theme.textTheme.bodyMedium?.copyWith(
+      color: colors.onSurfaceVariant,
+    );
+    final (icon, path) = switch (notice.kind) {
+      'URGENT_REPORT' => (Icons.shield_outlined, null),
+      'CONTACT_ASKED' ||
+      'CONTACT_ANSWERED' => (Icons.handshake_outlined, '/talentos/contactos'),
+      'FAMILY_ASKED' ||
+      'HOME_INVITED' => (Icons.home_outlined, '/perfil/familia'),
+      'VISIT_ASSIGNED' => (Icons.place_outlined, '/perfil/visitas'),
+      _ => (Icons.notifications_outlined, null),
+    };
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      titleAlignment: ListTileTitleAlignment.top,
+      leading: CircleAvatar(
+        radius: 20,
+        backgroundColor: colors.secondaryContainer,
+        foregroundColor: colors.onSecondaryContainer,
+        child: Icon(icon, size: 20),
+      ),
+      title: Row(
+        spacing: 8,
+        children: [
+          Flexible(
+            child: Text(notice.title, style: theme.textTheme.titleMedium),
+          ),
+          if (isNew)
+            Semantics(
+              label: 'Nuevo',
+              child: const CircleAvatar(
+                radius: 4,
+                backgroundColor: AppTheme.gold,
+              ),
+            ),
+        ],
+      ),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(notice.text, style: quiet),
+          // The office is only on the web.
+          if (notice.kind == 'URGENT_REPORT')
+            Text('Se atiende desde la web, en «Denuncias».', style: quiet),
+          const SizedBox(height: 2),
+          Text(
+            '${formatDay(notice.sentAt)}, ${formatTime(notice.sentAt)}',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+      onTap: path == null ? null : () => context.go(path),
+    );
+  }
+}
