@@ -23,6 +23,7 @@ fi
 
 "$ADB" reverse tcp:8080 tcp:8080 >/dev/null # backend
 "$ADB" reverse tcp:8180 tcp:8180 >/dev/null # Keycloak
+"$ADB" reverse tcp:5173 tcp:5173 >/dev/null # web, por el mapa
 
 CONFIG=.env
 [[ -f "$CONFIG" ]] || CONFIG=.env.example

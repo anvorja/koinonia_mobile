@@ -183,6 +183,7 @@ List<(String, String)> _rows(OfficialRecord record) => [
     ('Sede', record.campus),
     ('Correo', record.email),
     ('Barrio', record.neighborhood),
+    ('Dirección', record.address),
     ('Ocupación', record.occupation),
   ])
     if (value != null && value.isNotEmpty) (name, value),

@@ -37,4 +37,17 @@ void main() {
       }
     }
   });
+
+  test('la app no pide la ubicación del teléfono', () {
+    final manifest = File(
+      'android/app/src/main/AndroidManifest.xml',
+    ).readAsStringSync();
+    // La librería del mapa la pide por su cuenta: aquí se le quita.
+    for (final kind in ['FINE', 'COARSE']) {
+      expect(
+        manifest,
+        contains('ACCESS_${kind}_LOCATION" tools:node="remove"'),
+      );
+    }
+  });
 }

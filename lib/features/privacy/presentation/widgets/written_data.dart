@@ -38,6 +38,7 @@ class _WrittenDataState extends State<WrittenData>
     for (final (name, value) in [
       ('Teléfono', _data?.phone),
       ('Barrio', _data?.neighborhood),
+      ('Dirección', _data?.address),
       (
         'Fecha de nacimiento',
         switch (_data?.birthDate) {

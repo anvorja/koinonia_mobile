@@ -20,6 +20,8 @@ import '../../../talents/presentation/providers/talents_providers.dart';
 import '../../../talents/presentation/widgets/contacts_notice.dart';
 import '../../../verification/presentation/providers/declaration_providers.dart';
 import '../../../verification/presentation/widgets/verification_notice.dart';
+import '../../../visits/presentation/providers/visits_providers.dart';
+import '../../../visits/presentation/widgets/assigned_visits_notice.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -45,6 +47,7 @@ class HomePage extends ConsumerWidget {
             ..invalidate(ownDeclarationProvider)
             ..invalidate(waitingContactsProvider)
             ..invalidate(waitingFamilyProvider)
+            ..invalidate(assignedVisitsProvider)
             ..invalidate(eventsProvider);
           await ref.read(eventsProvider.future);
         } on Exception {
@@ -71,6 +74,7 @@ class HomePage extends ConsumerWidget {
         ],
         if (account != null) const ReviewRecordNotice(),
         if (account case Account(communityAccess: true)) ...[
+          const AssignedVisitsNotice(),
           const ContactsNotice(),
           const FamilyNotice(),
         ],
@@ -88,6 +92,22 @@ class HomePage extends ConsumerWidget {
             child: const Text('Ver toda la agenda'),
           ),
         ),
+        if (account case Account(communityAccess: true)) ...[
+          const SizedBox(height: 40),
+          const SectionTitle('Cerca de Ti'),
+          const Text(
+            'Mira quién de la comunidad vive en tu cuadra o en tu barrio. En '
+            'el mapa nadie ve la casa de nadie.',
+          ),
+          const SizedBox(height: 16),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FilledButton.tonal(
+              onPressed: () => context.go('/inicio/cerca'),
+              child: const Text('Ver quién vive cerca'),
+            ),
+          ),
+        ],
         if (account case Account(
           communityAccess: false,
           secondFactorNeeded: false,

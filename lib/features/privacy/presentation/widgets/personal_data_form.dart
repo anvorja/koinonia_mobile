@@ -5,6 +5,7 @@ import '../../../../core/error/app_failure.dart';
 import '../../../../core/widgets/date_field.dart';
 import '../../../../core/widgets/labeled_field.dart';
 import '../../../family/presentation/providers/family_providers.dart';
+import '../../../nearby/presentation/providers/nearby_providers.dart';
 import '../../domain/entities/own_data.dart';
 import '../providers/privacy_providers.dart';
 
@@ -29,6 +30,7 @@ class PersonalDataForm extends ConsumerStatefulWidget {
 class _PersonalDataFormState extends ConsumerState<PersonalDataForm> {
   late final _phone = TextEditingController(text: widget.saved?.phone);
   late final _place = TextEditingController(text: widget.saved?.neighborhood);
+  late final _address = TextEditingController(text: widget.saved?.address);
   late final _about = TextEditingController(text: widget.saved?.about);
   late DateTime? _birthDate = widget.saved?.birthDate;
   bool _busy = false;
@@ -36,7 +38,7 @@ class _PersonalDataFormState extends ConsumerState<PersonalDataForm> {
 
   @override
   void dispose() {
-    for (final controller in [_phone, _place, _about]) {
+    for (final controller in [_phone, _place, _address, _about]) {
       controller.dispose();
     }
     super.dispose();
@@ -57,14 +59,17 @@ class _PersonalDataFormState extends ConsumerState<PersonalDataForm> {
             PersonalData(
               phone: _phone.text,
               neighborhood: _place.text,
+              address: _address.text,
               about: _about.text,
               birthDate: _birthDate,
             ),
           );
-      // The birth date decides who takes part in a family.
+      // The birth date decides who takes part in a family and in the map.
       container
         ..invalidate(ownDataProvider)
-        ..invalidate(familyProvider);
+        ..invalidate(familyProvider)
+        ..invalidate(ownNearbyProvider)
+        ..invalidate(neighboursProvider);
       if (mounted) widget.onSaved(kept);
     } on AppFailure catch (failure) {
       _error = failure.message;
@@ -91,6 +96,15 @@ class _PersonalDataFormState extends ConsumerState<PersonalDataForm> {
         maxLength: 80,
         capitalization: TextCapitalization.words,
         help: 'Solo el barrio, sin la dirección.',
+      ),
+      LabeledField(
+        label: 'Dirección',
+        controller: _address,
+        maxLength: 160,
+        autofillHints: const [AutofillHints.fullStreetAddress],
+        help:
+            'Solo para que la iglesia pueda visitarte. La comunidad nunca la '
+            've.',
       ),
       DateField(
         label: 'Fecha de nacimiento',
