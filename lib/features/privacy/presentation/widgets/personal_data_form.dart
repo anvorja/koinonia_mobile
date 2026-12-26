@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/error/app_failure.dart';
 import '../../../../core/widgets/date_field.dart';
 import '../../../../core/widgets/labeled_field.dart';
+import '../../../family/presentation/providers/family_providers.dart';
 import '../../domain/entities/own_data.dart';
 import '../providers/privacy_providers.dart';
 
@@ -60,7 +61,10 @@ class _PersonalDataFormState extends ConsumerState<PersonalDataForm> {
               birthDate: _birthDate,
             ),
           );
-      container.invalidate(ownDataProvider);
+      // The birth date decides who takes part in a family.
+      container
+        ..invalidate(ownDataProvider)
+        ..invalidate(familyProvider);
       if (mounted) widget.onSaved(kept);
     } on AppFailure catch (failure) {
       _error = failure.message;

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/error/app_failure.dart';
 import '../../../../core/widgets/labeled_field.dart';
 import '../../../privacy/domain/entities/community_person.dart';
+import '../../../family/presentation/providers/family_providers.dart';
 import '../../../talents/presentation/providers/talents_providers.dart';
 import '../providers/safety_providers.dart';
 
@@ -38,6 +39,8 @@ class _PersonActionsState extends ConsumerState<PersonActions> {
         ..invalidate(blockedProvider)
         ..invalidate(contactsProvider)
         ..invalidate(waitingContactsProvider)
+        ..invalidate(familyProvider)
+        ..invalidate(waitingFamilyProvider)
         ..invalidate(talentSearchProvider);
       messenger.showSnackBar(
         SnackBar(content: Text('Bloqueaste a ${person.name}')),

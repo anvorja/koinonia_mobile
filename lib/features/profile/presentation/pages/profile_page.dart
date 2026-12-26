@@ -54,6 +54,8 @@ class ProfilePage extends ConsumerWidget {
           const Text('Ingresa para guardar tu nombre y ver lo que es para ti.'),
           const SizedBox(height: 16),
           const Align(alignment: Alignment.centerLeft, child: SignInButton()),
+          const SizedBox(height: 16),
+          const Text(SignInButton.codeNotice),
         ],
         // Also when the account could not be read, such as a suspended one.
         if (signedIn || auth.hasError)

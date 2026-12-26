@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/agenda/presentation/pages/agenda_page.dart';
+import '../features/family/presentation/pages/family_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/privacy/presentation/pages/own_data_page.dart';
 import '../features/privacy/presentation/pages/policy_page.dart';
@@ -57,6 +58,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 ),
               ]),
               route('talentos', const OwnTalentsPage()),
+              route('familia', const FamilyPage()),
               GoRoute(
                 path: 'personas/:id',
                 builder: (_, state) =>

@@ -7,6 +7,12 @@ import '../controllers/auth_controller.dart';
 class SignInButton extends ConsumerStatefulWidget {
   const SignInButton({super.key, this.style, this.secondFactor = false});
 
+  /// The page that asks for the code belongs to the identity provider and does
+  /// not say when it sends another one.
+  static const codeNotice =
+      'Al crear tu cuenta te llega un código por correo. Si pides otro, espera '
+      'un minuto y usa el último.';
+
   final ButtonStyle? style;
   final bool secondFactor;
 
