@@ -70,9 +70,12 @@ jobs:
             || { echo "::error::Falta FIREBASE_SERVICE_ACCOUNT o FIREBASE_APP_ID. Ver scripts/firma.sh"; exit 1; }
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" >"$RUNNER_TEMP/firebase.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase.json"
+          # Sin esto, un fallo del envío quedaría tapado por el filtro.
+          set -o pipefail
+          # Firebase escribe enlaces para descargar la app, y este registro es público.
           npx --yes firebase-tools@15.32.1 appdistribution:distribute \
             build/app/outputs/flutter-apk/app-release.apk --app "$FIREBASE_APP_ID" --groups piloto \
-            --release-notes-file NOVEDADES.md
+            --release-notes-file NOVEDADES.md 2>&1 | sed -E 's#https?://[^[:space:]]+#[enlace oculto]#g'
       - name: Borrar la firma y las claves
         if: always()
         run: |
