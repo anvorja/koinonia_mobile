@@ -6,6 +6,8 @@
 # «Instalar vía USB».
 #
 # El backend debe estar corriendo: ../koinonia_backend/scripts/run-local.sh
+# Con --cognito usa el ingreso de AWS en lugar de Keycloak; el backend también
+# debe iniciarse con --cognito.
 # `adb reverse` hace que el localhost del teléfono sea el de este PC.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -22,4 +24,9 @@ fi
 
 CONFIG=.env
 [[ -f "$CONFIG" ]] || CONFIG=.env.example
+if [[ "${1:-}" == "--cognito" ]]; then
+  shift
+  CONFIG=.env.cognito
+  [[ -f "$CONFIG" ]] || { echo "Falta $CONFIG. Créalo con ../koinonia_infra/scripts/levantar-todo.sh" >&2; exit 1; }
+fi
 exec flutter run --dart-define-from-file="$CONFIG" "$@"

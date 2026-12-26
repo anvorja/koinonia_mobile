@@ -29,7 +29,8 @@ class SecondFactorNotice extends StatelessWidget {
           const Text(
             'Tu rol te permite cuidar información de otras personas. Para '
             'usarlo, confirma tu ingreso con el código de tu app de '
-            'autenticación. Si es la primera vez, te ayudamos a configurarla.',
+            'autenticación. Si todavía no la configuraste, hazlo primero en la '
+            'página web, desde tu perfil.',
           ),
           const SizedBox(height: 16),
           const SignInButton(secondFactor: true),

@@ -33,6 +33,10 @@ class AppConfig {
   final String identityIssuer;
   final String identityClientId;
 
+  /// Cognito and Keycloak ask for the same things with other names.
+  bool get usesCognito =>
+      Uri.parse(identityIssuer).host.startsWith('cognito-idp.');
+
   bool get allowInsecureIdentity =>
       kDebugMode && identityIssuer.startsWith('http://');
 }
