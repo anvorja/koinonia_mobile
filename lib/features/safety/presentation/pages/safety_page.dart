@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/dates/church_dates.dart';
 import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/page_body.dart';
@@ -68,7 +69,7 @@ class _Report extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.all(20),
+      padding: AppTheme.blockPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 6,

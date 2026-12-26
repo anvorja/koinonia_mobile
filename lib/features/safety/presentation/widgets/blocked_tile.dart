@@ -43,7 +43,7 @@ class _BlockedTileState extends ConsumerState<BlockedTile> {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 12, 12, 12),
+    padding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
     child: Wrap(
       alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,

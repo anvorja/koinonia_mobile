@@ -39,8 +39,7 @@ class _NeighbourSearchState extends ConsumerState<NeighbourSearch> {
         Text('Hasta qué distancia', style: theme.textTheme.labelLarge),
         const SizedBox(height: 8),
         Wrap(
-          spacing: 8,
-          runSpacing: 0,
+          spacing: 6,
           children: [
             for (final each in Closeness.values)
               ChoiceChip(
@@ -53,13 +52,11 @@ class _NeighbourSearchState extends ConsumerState<NeighbourSearch> {
                 ),
                 backgroundColor: colors.surface,
                 selectedColor: colors.primary,
-                labelStyle: theme.textTheme.labelLarge?.copyWith(
+                labelStyle: theme.textTheme.labelMedium?.copyWith(
                   color: each == _within ? colors.onPrimary : colors.onSurface,
                 ),
-                labelPadding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 2,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                labelPadding: const EdgeInsets.symmetric(horizontal: 4),
                 onSelected: (_) => setState(() {
                   _within = each;
                   _selected = null;

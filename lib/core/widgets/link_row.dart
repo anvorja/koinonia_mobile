@@ -31,7 +31,6 @@ class LinkRow extends StatelessWidget {
         ),
       },
       trailing: Icon(Icons.chevron_right, size: 22, color: quiet),
-      contentPadding: const EdgeInsets.fromLTRB(16, 2, 12, 2),
       onTap: onTap,
     );
   }

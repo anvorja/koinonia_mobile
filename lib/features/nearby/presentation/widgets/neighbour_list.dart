@@ -43,7 +43,6 @@ class NeighbourList extends StatelessWidget {
                       null => null,
                     },
                     trailing: const Icon(Icons.chevron_right),
-                    contentPadding: const EdgeInsets.fromLTRB(20, 6, 12, 6),
                     onTap: () => context.push(
                       '/inicio/cerca/personas/${each.accountId}',
                     ),

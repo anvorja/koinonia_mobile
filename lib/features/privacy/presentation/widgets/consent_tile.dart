@@ -106,7 +106,6 @@ class _ConsentTileState extends ConsumerState<ConsentTile> {
     return SwitchListTile(
       value: choice.given,
       onChanged: canChange && !_busy ? _change : null,
-      contentPadding: const EdgeInsets.fromLTRB(20, 12, 12, 12),
       title: Text(
         choice.purpose.title,
         style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),

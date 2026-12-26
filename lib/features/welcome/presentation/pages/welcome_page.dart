@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../providers/welcome_providers.dart';
@@ -27,11 +28,8 @@ class WelcomePage extends ConsumerWidget {
                 ExpansionTile(
                   shape: const Border(),
                   collapsedShape: const Border(),
-                  tilePadding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 8,
-                  ),
-                  childrenPadding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                  tilePadding: AppTheme.rowPadding,
+                  childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   expandedCrossAxisAlignment: CrossAxisAlignment.start,
                   title: Text(
                     content.title,
