@@ -1409,15 +1409,34 @@ void main() {
     expect(map, isNull);
   });
 
-  testWidgets('a visit is asked for and withdrawn', (tester) async {
+  testWidgets('a visit is asked for with the address in the same place', (
+    tester,
+  ) async {
     enterAsMember();
+    privacy.saved = const PersonalData(phone: '3001234567', about: 'Hola');
     await open(tester);
     await visit(tester, '/perfil/visitas');
+    // First the permission, then the address.
+    expect(find.text('Quiero que me visiten'), findsNothing);
+    await tapText(tester, 'Guardar mis datos');
+    await tapText(tester, 'Quiero que me visiten');
+    expect(visits.mine, isNull);
+    await tester.enterText(find.byType(TextField), 'Calle 1 # 2-3');
+    await tester.pumpAndSettle();
     await tapText(tester, 'Quiero que me visiten');
     expect(find.textContaining('Recibimos tu solicitud'), findsOneWidget);
+    expect(privacy.saved?.address, 'Calle 1 # 2-3');
+    expect(privacy.saved?.phone, '3001234567');
+    expect(privacy.saved?.about, 'Hola');
+
     await tapText(tester, 'Ya no la necesito');
     await tapText(tester, 'Sí, cancelar');
-    expect(find.text('Quiero que me visiten'), findsOneWidget);
+    expect(find.text('Calle 1 # 2-3'), findsOneWidget);
+    await tapText(tester, 'Cambiar dirección');
+    await tester.enterText(find.byType(TextField), 'Calle 4 # 5-6');
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Quiero que me visiten');
+    expect(privacy.saved?.address, 'Calle 4 # 5-6');
   });
 
   testWidgets('an address is read only when asked for', (tester) async {
