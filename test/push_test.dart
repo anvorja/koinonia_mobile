@@ -20,6 +20,10 @@ class _Phone implements PhonePush {
   bool available = true;
   bool allowed = true;
   int deleted = 0;
+
+  /// Null when Firebase does not repeat the one it already gave.
+  String? next = 'phone';
+  final _identifiers = StreamController<String>.broadcast();
   final arriving = StreamController<void>.broadcast();
   final opening = StreamController<void>.broadcast();
 
@@ -28,9 +32,14 @@ class _Phone implements PhonePush {
   @override
   Future<bool> askPermission() async => allowed;
   @override
-  Future<String?> token() async => 'phone';
+  Future<void> register() async {
+    if (next case final identifier?) _identifiers.add(identifier);
+  }
+
   @override
-  Future<void> deleteToken() async => deleted++;
+  Future<void> unregister() async => deleted++;
+  @override
+  Stream<String> get identifiers => _identifiers.stream;
   @override
   Stream<void> get arrivals => arriving.stream;
   @override
@@ -42,6 +51,11 @@ class _Preferences implements SharedPreferencesWithCache {
 
   @override
   bool? getBool(String key) => _values[key] as bool?;
+  @override
+  String? getString(String key) => _values[key] as String?;
+  @override
+  Future<void> setString(String key, String value) async =>
+      _values[key] = value;
   @override
   Future<void> setBool(String key, bool value) async => _values[key] = value;
   @override
@@ -114,6 +128,28 @@ void main() {
     expect(api.calls.last, _off);
     expect(phone.deleted, 1);
     expect(push.isOn, isFalse);
+  });
+
+  testWidgets('a phone that Firebase already knew keeps its identifier', (
+    tester,
+  ) async {
+    phone.next = null;
+    final failed = expectLater(push.turnOn(), throwsA(isA<TimeoutException>()));
+    await tester.pump(const Duration(seconds: 9));
+    await failed;
+    expect(push.isOn, isFalse);
+
+    phone.next = 'phone';
+    await push.turnOn();
+    phone.next = null;
+    final again = push.refresh();
+    await tester.pump(const Duration(seconds: 9));
+    await again;
+    expect(api.calls, [_on, _on]);
+
+    phone.next = 'other';
+    await push.refresh();
+    expect(api.calls.last, 'PUT /api/v1/me/device {token: other}');
   });
 
   test('without permission or without the server they stay off', () async {

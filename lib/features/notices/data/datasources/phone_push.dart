@@ -7,9 +7,14 @@ abstract interface class PhonePush {
 
   Future<bool> askPermission();
 
-  Future<String?> token();
+  /// Firebase answers in [identifiers]. Without this it knows nothing of the
+  /// phone, and it has to be repeated every time the app opens.
+  Future<void> register();
 
-  Future<void> deleteToken();
+  Future<void> unregister();
+
+  /// Listen before [register]. Only after [start] said yes.
+  Stream<String> get identifiers;
 
   Stream<void> get arrivals;
 
@@ -40,15 +45,14 @@ class FirebasePhonePush implements PhonePush {
       (await _messaging.requestPermission()).authorizationStatus ==
       AuthorizationStatus.authorized;
 
-  // The server sends to tokens. What replaces them, register(), gives another
-  // kind of identifier: both sides have to change together.
   @override
-  // ignore: deprecated_member_use
-  Future<String?> token() => _messaging.getToken();
+  Future<void> register() => _messaging.register();
 
   @override
-  // ignore: deprecated_member_use
-  Future<void> deleteToken() => _messaging.deleteToken();
+  Future<void> unregister() => _messaging.unregister();
+
+  @override
+  Stream<String> get identifiers => _messaging.onRegistered;
 
   @override
   Stream<void> get arrivals async* {
