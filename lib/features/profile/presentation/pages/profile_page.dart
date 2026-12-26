@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/widgets/page_body.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
@@ -47,6 +48,25 @@ class ProfilePage extends ConsumerWidget {
             const InvitationForm(),
             const SizedBox(height: 40),
           ],
+        ],
+        if (signedIn) ...[
+          Semantics(
+            header: true,
+            child: Text('Ayuda', style: Theme.of(context).textTheme.titleLarge),
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'Paso a paso, lo que puedes hacer con tu cuenta y tus roles.',
+          ),
+          const SizedBox(height: 16),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton(
+              onPressed: () => context.push('/perfil/manual'),
+              child: const Text('Manual de usuario'),
+            ),
+          ),
+          const SizedBox(height: 40),
         ],
         const AppearanceSetting(),
         const SizedBox(height: 40),
