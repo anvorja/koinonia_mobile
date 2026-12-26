@@ -29,6 +29,10 @@ import 'package:koinonia_mobile/features/profile/presentation/widgets/invitation
 import 'package:koinonia_mobile/features/safety/domain/entities/safety_report.dart';
 import 'package:koinonia_mobile/features/safety/domain/repositories/safety_repository.dart';
 import 'package:koinonia_mobile/features/safety/presentation/providers/safety_providers.dart';
+import 'package:koinonia_mobile/features/talents/domain/entities/contact.dart';
+import 'package:koinonia_mobile/features/talents/domain/entities/talent.dart';
+import 'package:koinonia_mobile/features/talents/domain/repositories/talents_repository.dart';
+import 'package:koinonia_mobile/features/talents/presentation/providers/talents_providers.dart';
 import 'package:koinonia_mobile/features/verification/domain/entities/declaration.dart';
 import 'package:koinonia_mobile/features/verification/domain/repositories/declaration_repository.dart';
 import 'package:koinonia_mobile/features/verification/presentation/providers/declaration_providers.dart';
@@ -291,6 +295,131 @@ class _Safety implements SafetyRepository {
   Future<void> unblock(String accountId) async => apart.remove(accountId);
 }
 
+class _Talents implements TalentsRepository {
+  OwnTalents mine = const OwnTalents(shown: false, talents: []);
+  List<Contact> all = [];
+  final searches = <(TalentFilters, String?)>[];
+  final asked = <(String, String, bool)>[];
+  final answered = <(String, bool, bool)>[];
+
+  static const plumber = TalentDraft(
+    kind: TalentKind.trade,
+    category: TalentCategory.homeRepair,
+    title: 'Plomería',
+    terms: Terms.paid,
+  );
+
+  @override
+  Future<OwnTalents> own() async => mine;
+
+  @override
+  Future<void> save(TalentDraft draft, {OwnTalent? before}) async {
+    if (draft.title.isEmpty) {
+      throw const AppFailure(
+        status: 422,
+        code: 'INVALID_TALENT',
+        message: 'Nombre: escribe al menos 3 caracteres.',
+      );
+    }
+    mine = OwnTalents(
+      shown: true,
+      talents: [OwnTalent(id: 't1', about: draft, version: 1)],
+    );
+  }
+
+  @override
+  Future<void> delete(String id) async =>
+      mine = const OwnTalents(shown: false, talents: []);
+
+  @override
+  Future<void> askReview(String id) async => mine = OwnTalents(
+    shown: true,
+    talents: [
+      OwnTalent(
+        id: id,
+        about: mine.talents.single.about,
+        version: 2,
+        review: Review.asked,
+      ),
+    ],
+  );
+
+  @override
+  Future<TalentPage> search(TalentFilters filters, String? after) async {
+    searches.add((filters, after));
+    return TalentPage(
+      found: [
+        if (filters.text != 'nada')
+          FoundTalent(
+            talent: Talent(
+              id: after ?? 't0',
+              about: plumber,
+              verified: after != null,
+            ),
+            accountId: 'p-00000005',
+            name: 'Paola',
+            neighborhood: 'Ingenio',
+          ),
+      ],
+      next: after == null && filters == noFilters ? 't1' : null,
+    );
+  }
+
+  @override
+  Future<List<Talent>> ofPerson(String accountId) async => const [
+    Talent(id: 't1', about: plumber),
+  ];
+
+  @override
+  Future<List<Contact>> contacts() async => all;
+
+  @override
+  Future<void> ask({
+    required String talentId,
+    required String message,
+    required bool sharePhone,
+  }) async {
+    if (message.isEmpty) {
+      throw const AppFailure(
+        status: 422,
+        code: 'INVALID_TALENT',
+        message: 'Mensaje: escribe al menos 10 caracteres.',
+      );
+    }
+    asked.add((talentId, message, sharePhone));
+  }
+
+  @override
+  Future<void> answer(
+    String contactId, {
+    required bool accepted,
+    required String text,
+    required bool sharePhone,
+  }) async {
+    answered.add((contactId, accepted, sharePhone));
+    all = [_contact(status: ContactStatus.accepted, phone: '+573001234567')];
+  }
+
+  @override
+  Future<void> end(String contactId) async =>
+      all = [_contact(status: ContactStatus.ended)];
+}
+
+Contact _contact({
+  ContactStatus status = ContactStatus.pending,
+  String? phone,
+}) => Contact(
+  id: 'c1',
+  sent: false,
+  name: 'Paola',
+  talent: 'Guitarra',
+  message: '¿Me enseñas a tocar?',
+  status: status,
+  askedAt: DateTime.utc(2026, 12, 25, 15),
+  accountId: 'p-00000005',
+  phone: phone,
+);
+
 class _Theme implements ThemeRepository {
   ThemePreference saved = ThemePreference.system;
   @override
@@ -306,6 +435,7 @@ void main() {
   late _Privacy privacy;
   late _Declarations declarations;
   late _Safety safety;
+  late _Talents talents;
 
   setUpAll(() => initializeDateFormatting('es_CO'));
   setUp(() {
@@ -315,6 +445,7 @@ void main() {
     privacy = _Privacy();
     declarations = _Declarations();
     safety = _Safety();
+    talents = _Talents();
   });
 
   Future<void> open(WidgetTester tester) async {
@@ -329,6 +460,7 @@ void main() {
       privacyRepositoryProvider.overrideWithValue(privacy),
       declarationRepositoryProvider.overrideWithValue(declarations),
       safetyRepositoryProvider.overrideWithValue(safety),
+      talentsRepositoryProvider.overrideWithValue(talents),
     ];
     await tester.pumpWidget(
       ProviderScope(
@@ -709,6 +841,10 @@ void main() {
     auth.session = true;
     await open(tester);
     await visit(tester, '/perfil/personas/p-4ab37c9d');
+    expect(find.text('Plomería'), findsOneWidget);
+    expect(find.text('Pedir contacto'), findsNothing);
+    await tester.drag(find.byType(ListView), const Offset(0, -600));
+    await tester.pumpAndSettle();
     expect(find.textContaining('Así te ve la comunidad'), findsOneWidget);
     expect(find.text('Denunciar'), findsNothing);
   });
@@ -731,6 +867,146 @@ void main() {
       }
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
+    }
+  });
+
+  void enterAsMember() => auth
+    ..session = true
+    ..account = const Account(
+      displayName: 'Ana',
+      code: '4AB37C9D',
+      communityAccess: true,
+    );
+
+  testWidgets('talents appear once the church verified the account', (
+    tester,
+  ) async {
+    auth.session = true;
+    await open(tester);
+    expect(find.text('Talentos'), findsNothing);
+    await visit(tester, '/talentos/contactos');
+    expect(find.textContaining('cuando la iglesia verifica'), findsOneWidget);
+    expect(talents.searches, isEmpty);
+  });
+
+  testWidgets('a talent is found and its owner is asked for contact', (
+    tester,
+  ) async {
+    enterAsMember();
+    await open(tester);
+    await tapText(tester, 'Talentos');
+    expect(find.textContaining('no lo ha comprobado'), findsOneWidget);
+    await tapText(tester, 'Ver más');
+    expect(find.text('Documento revisado por la iglesia'), findsOneWidget);
+    expect(find.text('Ver más'), findsNothing);
+
+    await tapText(tester, 'Más filtros');
+    await tapText(tester, 'Todas');
+    await tester.tap(find.text('Música').last);
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Buscar');
+    expect(talents.searches.last.$1.category, TalentCategory.music);
+
+    await tapText(tester, 'Paola, barrio Ingenio');
+    await tapText(tester, 'Pedir contacto');
+    await tapText(tester, 'Enviar solicitud');
+    expect(find.textContaining('al menos 10'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, 'Tengo una gotera');
+    await tapText(tester, 'Enviar solicitud');
+    expect(talents.asked, [('t1', 'Tengo una gotera', false)]);
+    expect(find.textContaining('Enviamos tu solicitud'), findsOneWidget);
+  });
+
+  testWidgets('a search without results says what to do', (tester) async {
+    enterAsMember();
+    await open(tester);
+    await tapText(tester, 'Talentos');
+    await tester.enterText(find.byType(TextField), 'nada');
+    await tapText(tester, 'Buscar');
+    expect(find.textContaining('con esos filtros'), findsOneWidget);
+  });
+
+  testWidgets('someone who waits is answered from home', (tester) async {
+    enterAsMember();
+    talents.all = [_contact()];
+    await open(tester);
+    expect(find.text('Una persona quiere hablar contigo'), findsOneWidget);
+    await tapText(tester, 'Ver y responder');
+    await tapText(tester, 'Aceptar');
+    await tapText(tester, 'Compartir mi teléfono');
+    await tapText(tester, 'Aceptar contacto');
+    expect(talents.answered, [('c1', true, true)]);
+    expect(find.text('+573001234567'), findsOneWidget);
+    await tapText(tester, 'Terminar contacto');
+    await tapText(tester, 'Sí, terminar');
+    expect(find.text('Contacto terminado'), findsOneWidget);
+    expect(find.text('+573001234567'), findsNothing);
+    await tapText(tester, 'Inicio');
+    expect(find.text('Una persona quiere hablar contigo'), findsNothing);
+  });
+
+  testWidgets('a person writes, proves and deletes a talent', (tester) async {
+    auth.session = true;
+    await open(tester);
+    await tapText(tester, 'Perfil');
+    await tapText(tester, 'Tus talentos');
+    expect(find.textContaining('Ahora nadie'), findsOneWidget);
+    await tapText(tester, 'Agregar');
+    await tapText(tester, 'Guardar');
+    expect(find.text('Elige qué es y de qué área.'), findsOneWidget);
+    // The hint lets the touch reach the field.
+    await tester.tap(find.text('Elige una opción').first, warnIfMissed: false);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Oficio').last);
+    await tester.pumpAndSettle();
+    // The hint lets the touch reach the field.
+    await tester.tap(find.text('Elige una opción').first, warnIfMissed: false);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cocina').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Panadería');
+    await tapText(tester, 'Guardar');
+    expect(find.text('Panadería'), findsOneWidget);
+    await tapText(tester, 'Pedir comprobación');
+    await tapText(tester, 'Pedirla');
+    expect(find.textContaining('Llévalo a la secretaría'), findsOneWidget);
+    await tapText(tester, 'Borrar');
+    await tapText(tester, 'Sí, borrar');
+    expect(find.textContaining('Todavía no has agregado'), findsOneWidget);
+  });
+
+  testWidgets('the talents pages fit with text at double size', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    enterAsMember();
+    talents
+      ..all = [_contact(status: ContactStatus.accepted, phone: '+573001234567')]
+      ..mine = const OwnTalents(
+        shown: true,
+        talents: [OwnTalent(id: 't1', about: _Talents.plumber, version: 1)],
+      );
+    await open(tester);
+    Future<void> scroll() async {
+      for (var step = 0; step < 10; step++) {
+        await tester.drag(find.byType(ListView).last, const Offset(0, -500));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
+    }
+
+    await tester.tap(find.byIcon(Icons.handshake_outlined));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Más filtros');
+    await scroll();
+    for (final (path, action) in [
+      ('/talentos/contactos', 'Terminar contacto'),
+      ('/talentos/tuyos', 'Agregar'),
+      ('/talentos/personas/p-00000005', 'Pedir contacto'),
+    ]) {
+      GoRouter.of(tester.element(find.byType(NavigationBar))).go(path);
+      await tester.pumpAndSettle();
+      await tapText(tester, action);
+      await scroll();
     }
   });
 

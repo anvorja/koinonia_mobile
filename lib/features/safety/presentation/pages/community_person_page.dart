@@ -5,6 +5,7 @@ import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../../../core/widgets/sub_page.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../talents/presentation/widgets/person_talents.dart';
 import '../providers/safety_providers.dart';
 import '../widgets/person_actions.dart';
 
@@ -34,6 +35,7 @@ class CommunityPersonPage extends ConsumerWidget {
         ],
       );
     }
+    final own = account != null && person.hasCode(account.code);
     return SubPage(
       title: person.name,
       children: [
@@ -42,6 +44,7 @@ class CommunityPersonPage extends ConsumerWidget {
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(line, style: text.bodyLarge),
           ),
+        PersonTalents(person: person, own: own),
         const SizedBox(height: 24),
         Panel(
           children: [
@@ -72,7 +75,7 @@ class CommunityPersonPage extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 32),
-        if (account != null && person.hasCode(account.code))
+        if (own)
           const Text(
             'Así te ve la comunidad. Solo pueden abrir esta página las '
             'personas verificadas.',
