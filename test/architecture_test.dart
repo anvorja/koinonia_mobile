@@ -50,4 +50,18 @@ void main() {
       );
     }
   });
+
+  test('Google no recibe nada hasta que la persona activa los avisos', () {
+    final manifest = File(
+      'android/app/src/main/AndroidManifest.xml',
+    ).readAsStringSync();
+    expect(
+      manifest,
+      matches(
+        RegExp(
+          r'firebase_messaging_auto_init_enabled"\s+android:value="false"',
+        ),
+      ),
+    );
+  });
 }

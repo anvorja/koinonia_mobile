@@ -10,6 +10,8 @@ import 'package:koinonia_mobile/features/notices/domain/entities/notice.dart';
 import 'package:koinonia_mobile/features/notices/domain/repositories/notices_repository.dart';
 import 'package:koinonia_mobile/features/notices/presentation/pages/notices_page.dart';
 import 'package:koinonia_mobile/features/notices/presentation/providers/notices_providers.dart';
+import 'package:koinonia_mobile/features/notices/domain/repositories/push_repository.dart';
+import 'package:koinonia_mobile/features/notices/presentation/providers/push_providers.dart';
 import 'package:koinonia_mobile/features/notices/presentation/widgets/notice_bell.dart';
 
 class _Auth implements AuthRepository {
@@ -73,6 +75,23 @@ class _Notices implements NoticesRepository {
   }
 }
 
+class _NoPush implements PushRepository {
+  @override
+  Future<bool> isAvailable() async => false;
+  @override
+  bool get isOn => false;
+  @override
+  Future<bool> turnOn() async => false;
+  @override
+  Future<void> turnOff() async {}
+  @override
+  Future<void> refresh() async {}
+  @override
+  Stream<void> get arrivals => const Stream.empty();
+  @override
+  Stream<void> get openings => const Stream.empty();
+}
+
 void main() {
   late _Notices notices;
 
@@ -86,6 +105,7 @@ void main() {
           overrides: [
             authRepositoryProvider.overrideWithValue(_Auth(session: session)),
             noticesRepositoryProvider.overrideWithValue(notices),
+            pushRepositoryProvider.overrideWithValue(_NoPush()),
           ],
           child: MaterialApp(home: page),
         ),

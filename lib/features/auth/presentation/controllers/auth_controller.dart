@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/error/app_failure.dart';
+import '../../../notices/presentation/providers/push_providers.dart';
 import '../../domain/entities/account.dart';
 import '../providers/auth_providers.dart';
 
@@ -43,6 +44,8 @@ class AuthController extends AsyncNotifier<Account?> {
   }
 
   Future<void> signOut() async {
+    // While there is still a session to tell the server.
+    await ref.read(pushRepositoryProvider).turnOff();
     await ref.read(authRepositoryProvider).signOut();
     ref.read(sessionChangesProvider.notifier).notify();
   }

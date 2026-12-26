@@ -9,6 +9,7 @@ import '../../../../core/widgets/page_body.dart';
 import '../../../../core/widgets/sub_page.dart';
 import '../../domain/entities/notice.dart';
 import '../providers/notices_providers.dart';
+import '../widgets/push_choice.dart';
 
 /// Opening the list reads it. The new ones stay marked until it closes.
 class NoticesPage extends ConsumerStatefulWidget {
@@ -63,6 +64,7 @@ class _NoticesPageState extends ConsumerState<NoticesPage> {
         }
       },
       children: [
+        const PushChoice(),
         AsyncSection(
           value: inbox.whenData((inbox) => inbox.notices),
           empty: 'No tienes avisos. Aquí verás lo que espera tu respuesta.',
