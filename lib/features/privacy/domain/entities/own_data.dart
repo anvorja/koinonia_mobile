@@ -1,3 +1,5 @@
+import 'community_person.dart';
+
 DateTime? _day(Object? text) =>
     text == null ? null : DateTime.parse(text as String);
 
@@ -161,12 +163,10 @@ class OwnData {
     this.official,
     this.requests = const [],
     this.hiddenReason,
-    this.preview = const [],
+    this.community,
   });
 
   factory OwnData.fromJson(Map<String, dynamic> json) {
-    final community = json['community'] as Map<String, dynamic>;
-    final year = community['memberSinceYear'];
     return OwnData(
       personal: switch (json['personal']) {
         final Map<String, dynamic> data => PersonalData.fromJson(data),
@@ -187,18 +187,16 @@ class OwnData {
         'BIRTH_DATE_MISSING' =>
           'Todavía nadie te ve: escribe tu fecha de nacimiento en «Tus '
               'datos».',
+        'WITHHELD' =>
+          'La iglesia ocultó tu perfil de la comunidad. Habla con ella para '
+              'saber por qué.',
         'UNDERAGE' =>
           'Nadie te ve: no mostramos perfiles de personas menores de 18 años.',
         _ => 'Nadie de la comunidad puede ver tu perfil.',
       },
-      preview: [
-        community['displayName'] as String? ?? 'Sin nombre',
-        ?community['about'] as String?,
-        if (community['neighborhood'] case final String name) 'Barrio $name',
-        if (community['member'] == true)
-          year == null ? 'Miembro' : 'Miembro desde $year',
-        if (community['baptized'] == true) 'Bautismo confirmado por la iglesia',
-      ],
+      community: CommunityPerson.fromJson(
+        json['community'] as Map<String, dynamic>,
+      ),
     );
   }
 
@@ -209,6 +207,6 @@ class OwnData {
   /// Why nobody sees this person; null when the community does.
   final String? hiddenReason;
 
-  /// Lines that the community reads, the name first.
-  final List<String> preview;
+  /// What the community reads, or would read if it could.
+  final CommunityPerson? community;
 }

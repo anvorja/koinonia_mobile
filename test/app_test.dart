@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:koinonia_mobile/app/koinonia_app.dart';
 import 'package:koinonia_mobile/core/dates/church_dates.dart';
@@ -13,6 +16,7 @@ import 'package:koinonia_mobile/features/agenda/presentation/providers/events_pr
 import 'package:koinonia_mobile/features/auth/domain/entities/account.dart';
 import 'package:koinonia_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:koinonia_mobile/features/auth/presentation/providers/auth_providers.dart';
+import 'package:koinonia_mobile/features/privacy/domain/entities/community_person.dart';
 import 'package:koinonia_mobile/features/privacy/domain/entities/own_data.dart';
 import 'package:koinonia_mobile/features/privacy/domain/entities/privacy.dart';
 import 'package:koinonia_mobile/features/privacy/domain/repositories/privacy_repository.dart';
@@ -22,6 +26,9 @@ import 'package:koinonia_mobile/features/profile/domain/repositories/profile_rep
 import 'package:koinonia_mobile/features/profile/domain/repositories/theme_repository.dart';
 import 'package:koinonia_mobile/features/profile/presentation/providers/profile_providers.dart';
 import 'package:koinonia_mobile/features/profile/presentation/widgets/invitation_form.dart';
+import 'package:koinonia_mobile/features/safety/domain/entities/safety_report.dart';
+import 'package:koinonia_mobile/features/safety/domain/repositories/safety_repository.dart';
+import 'package:koinonia_mobile/features/safety/presentation/providers/safety_providers.dart';
 import 'package:koinonia_mobile/features/verification/domain/entities/declaration.dart';
 import 'package:koinonia_mobile/features/verification/domain/repositories/declaration_repository.dart';
 import 'package:koinonia_mobile/features/verification/presentation/providers/declaration_providers.dart';
@@ -235,6 +242,55 @@ class _Declarations implements DeclarationRepository {
   Future<void> withdraw() async => sent = null;
 }
 
+class _Safety implements SafetyRepository {
+  final sent = <NewReport>[];
+  final apart = <String>{};
+
+  @override
+  Future<CommunityPerson> person(String id) async => CommunityPerson(
+    accountId: id,
+    name: 'Paola',
+    about: 'Me gusta cantar',
+    facts: const ['Miembro desde 2019'],
+  );
+
+  @override
+  Future<List<SafetyReport>> reports() async => [
+    for (final each in sent)
+      SafetyReport(
+        category: each.category,
+        description: each.description,
+        status: 'Terminada',
+        sentAt: DateTime.utc(2026, 12, 25, 15),
+        person: each.person,
+        answer: 'Ya hablamos con la persona',
+      ),
+  ];
+
+  @override
+  Future<void> report(NewReport report) async {
+    if (report.description.isEmpty) {
+      throw const AppFailure(
+        status: 422,
+        code: 'INVALID_REPORT',
+        message: 'Qué pasó: escribe al menos 10 caracteres.',
+      );
+    }
+    sent.add(report);
+  }
+
+  @override
+  Future<List<BlockedPerson>> blocked() async => [
+    for (final id in apart) BlockedPerson(accountId: id, name: 'Paola'),
+  ];
+
+  @override
+  Future<void> block(String accountId) async => apart.add(accountId);
+
+  @override
+  Future<void> unblock(String accountId) async => apart.remove(accountId);
+}
+
 class _Theme implements ThemeRepository {
   ThemePreference saved = ThemePreference.system;
   @override
@@ -249,6 +305,7 @@ void main() {
   late _Theme theme;
   late _Privacy privacy;
   late _Declarations declarations;
+  late _Safety safety;
 
   setUpAll(() => initializeDateFormatting('es_CO'));
   setUp(() {
@@ -257,6 +314,7 @@ void main() {
     theme = _Theme();
     privacy = _Privacy();
     declarations = _Declarations();
+    safety = _Safety();
   });
 
   Future<void> open(WidgetTester tester) async {
@@ -270,6 +328,7 @@ void main() {
       themeRepositoryProvider.overrideWithValue(theme),
       privacyRepositoryProvider.overrideWithValue(privacy),
       declarationRepositoryProvider.overrideWithValue(declarations),
+      safetyRepositoryProvider.overrideWithValue(safety),
     ];
     await tester.pumpWidget(
       ProviderScope(
@@ -599,6 +658,77 @@ void main() {
         ),
         findsOneWidget,
       );
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+    }
+  });
+
+  Future<void> visit(WidgetTester tester, String path) async {
+    final context = tester.element(find.text('Perfil').first);
+    unawaited(GoRouter.of(context).push(path));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a report is sent and its answer is read', (tester) async {
+    auth.session = true;
+    await open(tester);
+    await tapText(tester, 'Perfil');
+    await tapText(tester, 'Seguridad');
+    await tapText(tester, 'Hacer una denuncia');
+    expect(find.textContaining('123'), findsOneWidget);
+    await tapText(tester, 'Enviar denuncia');
+    expect(find.text('Elige qué pasó.'), findsOneWidget);
+    await tapText(tester, 'Pide dinero o parece una estafa');
+    await tapText(tester, 'Enviar denuncia');
+    expect(find.textContaining('al menos 10'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, 'Me pidió dinero');
+    await tapText(tester, 'El equipo, menos los pastores');
+    await tapText(tester, 'Enviar denuncia');
+    expect(safety.sent.single.category, ReportCategory.fraud);
+    expect(safety.sent.single.avoid, Avoid.pastors);
+    expect(find.text('Respuesta: Ya hablamos con la persona'), findsOneWidget);
+  });
+
+  testWidgets('a person is blocked from their profile and unblocked', (
+    tester,
+  ) async {
+    auth.session = true;
+    await open(tester);
+    await visit(tester, '/perfil/personas/p-00000005');
+    expect(find.textContaining('no garantiza cómo actúa'), findsOneWidget);
+    await tapText(tester, 'Bloquear');
+    expect(safety.apart, isEmpty);
+    await tapText(tester, 'Sí, bloquear');
+    expect(safety.apart, {'p-00000005'});
+    await tapText(tester, 'Desbloquear');
+    expect(safety.apart, isEmpty);
+    expect(find.text('No has bloqueado a nadie.'), findsOneWidget);
+  });
+
+  testWidgets('nobody reports or blocks themselves', (tester) async {
+    auth.session = true;
+    await open(tester);
+    await visit(tester, '/perfil/personas/p-4ab37c9d');
+    expect(find.textContaining('Así te ve la comunidad'), findsOneWidget);
+    expect(find.text('Denunciar'), findsNothing);
+  });
+
+  testWidgets('the safety pages fit with text at double size', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    auth.session = true;
+    safety.apart.add('p-00000005');
+    await open(tester);
+    for (final path in [
+      '/perfil/personas/p-00000005',
+      '/perfil/seguridad/denunciar?de=p-00000005',
+    ]) {
+      await visit(tester, path);
+      for (var step = 0; step < 12; step++) {
+        await tester.drag(find.byType(ListView), const Offset(0, -500));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
     }

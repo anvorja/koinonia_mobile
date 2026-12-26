@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/page_body.dart';
@@ -83,6 +84,8 @@ class _Preview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (data.hiddenReason case final reason?) return Text(reason);
+    final person = data.community;
+    if (person == null) return const SizedBox.shrink();
     final text = Theme.of(context).textTheme;
     return Panel(
       children: [
@@ -92,11 +95,17 @@ class _Preview extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 6,
             children: [
-              Text(data.preview.first, style: text.titleMedium),
-              for (final line in data.preview.skip(1))
+              Text(person.name, style: text.titleMedium),
+              for (final line in [?person.about, ...person.facts])
                 Text(line, style: text.bodyLarge),
             ],
           ),
+        ),
+        ListTile(
+          title: Text('Abrir tu perfil', style: text.titleMedium),
+          trailing: const Icon(Icons.chevron_right),
+          contentPadding: const EdgeInsets.fromLTRB(20, 6, 12, 6),
+          onTap: () => context.push('/perfil/personas/${person.accountId}'),
         ),
       ],
     );

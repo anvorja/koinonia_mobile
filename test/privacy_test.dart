@@ -44,6 +44,7 @@ void main() {
       ],
       'visibility': 'VISIBLE',
       'community': {
+        'accountId': '0193f000-0000-7000-a000-0000000000ab',
         'displayName': 'Ana',
         'about': null,
         'neighborhood': 'La Floresta',
@@ -53,7 +54,10 @@ void main() {
       },
     });
     expect(data.hiddenReason, isNull);
-    expect(data.preview, ['Ana', 'Barrio La Floresta', 'Miembro desde 2019']);
+    final person = data.community!;
+    expect(person.name, 'Ana');
+    expect(person.facts, ['Barrio La Floresta', 'Miembro desde 2019']);
+    expect(person.hasCode('000000AB'), isTrue);
     expect(data.official?.memberSince, DateTime(2019, 8, 18));
     expect(data.official?.ageGroup, 'adultez');
     expect(data.official?.reviewed, isFalse);
