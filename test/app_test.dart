@@ -7,6 +7,9 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:koinonia_mobile/features/manual/domain/entities/chapter.dart';
+import 'package:koinonia_mobile/features/manual/domain/repositories/manual_repository.dart';
+import 'package:koinonia_mobile/features/manual/presentation/providers/manual_providers.dart';
 import 'package:koinonia_mobile/app/koinonia_app.dart';
 import 'package:koinonia_mobile/core/dates/church_dates.dart';
 import 'package:koinonia_mobile/core/error/app_failure.dart';
@@ -521,6 +524,18 @@ Contact _contact({
   phone: phone,
 );
 
+class _Manual implements ManualRepository {
+  @override
+  Future<List<Chapter>> chapters() async => [
+    Chapter.fromJson({
+      'title': 'Empezar',
+      'topics': [
+        {'title': 'Crear tu cuenta', 'text': '1. Pulsa «Ingresar».'},
+      ],
+    }),
+  ];
+}
+
 class _Theme implements ThemeRepository {
   ThemePreference saved = ThemePreference.system;
   @override
@@ -565,6 +580,7 @@ void main() {
       safetyRepositoryProvider.overrideWithValue(safety),
       talentsRepositoryProvider.overrideWithValue(talents),
       familyRepositoryProvider.overrideWithValue(family),
+      manualRepositoryProvider.overrideWithValue(_Manual()),
     ];
     await tester.pumpWidget(
       ProviderScope(
@@ -871,6 +887,20 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(find.text('Perfil'), findsWidgets);
+  });
+
+  testWidgets('the manual opens one chapter at a time, in small text', (
+    tester,
+  ) async {
+    auth.session = true;
+    await open(tester);
+    await tester.tap(find.byIcon(Icons.person_outline));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Manual de usuario');
+    expect(find.text('1. Pulsa «Ingresar».'), findsNothing);
+    await tapText(tester, 'Empezar');
+    final text = tester.widget<Text>(find.text('1. Pulsa «Ingresar».'));
+    expect(text.style?.fontSize, 13);
   });
 
   testWidgets('the privacy pages fit with text at double size', (tester) async {
