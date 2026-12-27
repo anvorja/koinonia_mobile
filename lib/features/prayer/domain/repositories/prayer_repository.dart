@@ -13,6 +13,9 @@ abstract interface class PrayerRepository {
 
   Future<List<OwnPrayer>> own();
 
+  /// Where this person may share one.
+  Future<List<PrayerGroup>> groups();
+
   /// With [before] it changes that one; without it, it adds another.
   Future<void> save(PrayerDraft draft, {OwnPrayer? before});
 

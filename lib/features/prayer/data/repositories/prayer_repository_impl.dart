@@ -42,6 +42,14 @@ class PrayerRepositoryImpl implements PrayerRepository {
   ];
 
   @override
+  Future<List<PrayerGroup>> groups() async => [
+    for (final item in await _api.get<List<dynamic>>(
+      '/api/v1/me/prayer-groups',
+    ))
+      PrayerGroup.fromJson(item as Map<String, dynamic>),
+  ];
+
+  @override
   Future<void> save(PrayerDraft draft, {OwnPrayer? before}) => before == null
       ? _api.post<Object?>(_own, draft.toJson())
       : _api.put<Object?>('$_own/${before.id}', {

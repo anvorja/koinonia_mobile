@@ -43,6 +43,7 @@ import 'package:koinonia_mobile/features/nearby/presentation/widgets/area_map.da
 import 'package:koinonia_mobile/features/notices/domain/entities/notice.dart';
 import 'package:koinonia_mobile/features/notices/domain/repositories/notices_repository.dart';
 import 'package:koinonia_mobile/features/groups/domain/entities/group.dart';
+import 'package:koinonia_mobile/features/groups/domain/entities/meeting.dart';
 import 'package:koinonia_mobile/features/groups/domain/repositories/groups_repository.dart';
 import 'package:koinonia_mobile/features/groups/presentation/providers/groups_providers.dart';
 import 'package:koinonia_mobile/features/notices/presentation/providers/notices_providers.dart';
@@ -326,6 +327,10 @@ class _Prayers implements PrayerRepository {
   bool reminded = false;
   final kept = <String>{};
   final flagged = <String>[];
+  List<PrayerGroup> shareable = [];
+
+  @override
+  Future<List<PrayerGroup>> groups() async => shareable;
 
   @override
   Future<PrayerBoard> board() async => PrayerBoard(
@@ -394,7 +399,10 @@ class _Groups implements GroupsRepository {
     bool hostAgreed = true,
     String? place,
     int waiting = 0,
+    String? pausedWhy,
   }) => OwnGroup(
+    paused: pausedWhy != null,
+    pausedWhy: pausedWhy,
     id: 'g1',
     about: north,
     capacity: 8,
@@ -409,6 +417,24 @@ class _Groups implements GroupsRepository {
     place: place,
     waiting: waiting,
   );
+
+  MeetingAgenda agenda = const MeetingAgenda(meetings: []);
+
+  @override
+  Future<MeetingAgenda> meetings(String id) async => agenda;
+
+  @override
+  Future<void> plan(String id, MeetingPlan plan) async =>
+      sent.add((plan.day, plan.toJson()));
+
+  @override
+  Future<void> attend(String id, DateTime day, {required bool? going}) async {
+    sent.add(going);
+    agenda = MeetingAgenda(
+      member: true,
+      meetings: [Meeting(day: day, time: '19:30', going: going)],
+    );
+  }
 
   @override
   Future<GroupBoard> board() async => GroupBoard(
@@ -1454,6 +1480,7 @@ void main() {
     await tapText(tester, 'Guardar');
     expect(prayers.mine.single.about.toJson(), {
       'audience': 'PASTORS',
+      'groupId': null,
       'anonymous': true,
       'text': 'Por mi salud',
       'thanks': '',
@@ -1585,6 +1612,94 @@ void main() {
     await tapText(tester, 'Salir del grupo');
     await tapText(tester, 'Sí, salir');
     expect(find.text('Todavía no estás en ningún grupo.'), findsOneWidget);
+  });
+
+  testWidgets('each one says whether they go, and may take it back', (
+    tester,
+  ) async {
+    groups
+      ..mine = [_Groups.group(status: MemberStatus.inside)]
+      ..agenda = MeetingAgenda(
+        member: true,
+        meetings: [Meeting(day: DateTime(2099), time: '19:30')],
+      );
+    enterAsMember();
+    await open(tester);
+    await visit(tester, '/inicio/grupos/mios');
+    await tapText(tester, 'Reuniones');
+    expect(find.text('Jueves, 1 de enero'), findsOneWidget);
+    expect(find.text('Cambiar'), findsNothing);
+    await tapText(tester, 'Voy a ir');
+    await tapText(tester, 'Quitar mi respuesta');
+    expect(groups.sent, [true, null]);
+    expect(find.text('Quitar mi respuesta'), findsNothing);
+  });
+
+  testWidgets('the leader cancels a meeting, and reads who goes', (
+    tester,
+  ) async {
+    final day = DateTime(2099);
+    groups
+      ..mine = [_Groups.group(leading: true)]
+      ..agenda = MeetingAgenda(
+        leading: true,
+        meetings: [
+          Meeting(
+            day: day,
+            time: '19:30',
+            topic: 'Salmo 23',
+            replies: const MeetingReplies(going: ['Beto', 'Carla']),
+          ),
+        ],
+      );
+    enterAsMember();
+    await open(tester);
+    await visit(tester, '/inicio/grupos/mios/g1/reuniones');
+    expect(find.text('Van 2: Beto, Carla'), findsOneWidget);
+    expect(find.text('Voy a ir'), findsNothing);
+    await tapText(tester, 'Cancelar reunión');
+    expect(groups.sent, isEmpty);
+    await tapText(tester, 'Sí, cancelarla');
+    expect(groups.sent.single.toString(), contains('cancelled: true'));
+    await tapText(tester, 'Agregar una reunión');
+    await tapText(tester, 'Guardar');
+    expect(find.text('Elige la fecha y la hora.'), findsOneWidget);
+    expect(groups.sent, hasLength(1));
+  });
+
+  testWidgets('a paused group has no meetings and says why to its leader', (
+    tester,
+  ) async {
+    groups.mine = [_Groups.group(leading: true, pausedWhy: 'Falta alguien')];
+    enterAsMember();
+    await open(tester);
+    await visit(tester, '/inicio/grupos/mios');
+    expect(
+      find.text('La iglesia lo suspendió por ahora: Falta alguien'),
+      findsOneWidget,
+    );
+    expect(find.text('Reuniones'), findsNothing);
+  });
+
+  testWidgets('a request is shared with one group', (tester) async {
+    prayers.shareable = const [PrayerGroup(id: 'g1', name: 'Norte')];
+    enterAsMember();
+    await open(tester);
+    await visit(tester, '/inicio/oracion/mias');
+    await tapText(tester, 'Escribir una petición');
+    await tapText(tester, 'Elige una opción');
+    await tester.tap(find.text('Mi grupo: Norte').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Nadie la revisa antes'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, 'Por mi mamá');
+    await tapText(tester, 'Guardar');
+    expect(prayers.mine.single.about.toJson(), {
+      'audience': 'GROUP',
+      'groupId': 'g1',
+      'anonymous': false,
+      'text': 'Por mi mamá',
+      'thanks': '',
+    });
   });
 
   testWidgets('an area is explored from its card', (tester) async {

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../features/agenda/presentation/pages/agenda_page.dart';
 import '../features/family/presentation/pages/family_page.dart';
 import '../features/groups/presentation/pages/group_members_page.dart';
+import '../features/groups/presentation/pages/meetings_page.dart';
 import '../features/groups/presentation/pages/groups_page.dart';
 import '../features/groups/presentation/pages/own_groups_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
@@ -53,6 +54,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (_, state) => MembersOnly(
                       child: GroupMembersPage(id: state.pathParameters['id']!),
                     ),
+                    routes: [
+                      GoRoute(
+                        path: 'reuniones',
+                        builder: (_, state) => MembersOnly(
+                          child: MeetingsPage(id: state.pathParameters['id']!),
+                        ),
+                      ),
+                    ],
                   ),
                 ]),
               ]),

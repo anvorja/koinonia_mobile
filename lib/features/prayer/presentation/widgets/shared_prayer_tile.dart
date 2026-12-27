@@ -51,10 +51,17 @@ class _SharedPrayerTileState extends ConsumerState<SharedPrayerTile>
         spacing: 8,
         children: [
           Text(
-            '${prayer.author ?? 'Alguien de la comunidad'}'
+            '${prayer.author ?? (prayer.group == null ? 'Alguien de la comunidad' : 'Alguien del grupo')}'
             '${prayer.own ? ' (tú)' : ''}',
             style: theme.textTheme.titleMedium,
           ),
+          if (prayer.group case final group?)
+            Text(
+              'Solo la ve tu grupo: $group',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
           PrayerText(text: prayer.text, thanks: prayer.thanks),
           if (error case final error?) FormError(error),
           Wrap(

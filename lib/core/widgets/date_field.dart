@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../dates/church_dates.dart';
 import 'labeled_field.dart';
 
-/// A day of the past, chosen in the calendar of the phone.
+/// A day chosen in the calendar of the phone: of the past, or with [daysAhead]
+/// one of the next days.
 class DateField extends StatefulWidget {
   const DateField({
     super.key,
@@ -13,6 +14,7 @@ class DateField extends StatefulWidget {
     this.help,
     this.optional = false,
     this.startYearsAgo = 30,
+    this.daysAhead,
   });
 
   final String label;
@@ -25,6 +27,9 @@ class DateField extends StatefulWidget {
 
   /// Where the calendar opens while there is no value.
   final int startYearsAgo;
+
+  /// How far it goes from today on. Null for the past.
+  final int? daysAhead;
 
   @override
   State<DateField> createState() => _DateFieldState();
@@ -43,12 +48,17 @@ class _DateFieldState extends State<DateField> {
 
   Future<void> _choose() async {
     final today = DateTime.now();
+    final ahead = widget.daysAhead;
     final chosen = await showDatePicker(
       context: context,
-      initialDate: widget.value ?? DateTime(today.year - widget.startYearsAgo),
-      firstDate: DateTime(today.year - 119),
-      lastDate: today,
-      initialDatePickerMode: DatePickerMode.year,
+      initialDate:
+          widget.value ??
+          (ahead == null ? DateTime(today.year - widget.startYearsAgo) : today),
+      firstDate: ahead == null ? DateTime(today.year - 119) : today,
+      lastDate: ahead == null ? today : today.add(Duration(days: ahead)),
+      initialDatePickerMode: ahead == null
+          ? DatePickerMode.year
+          : DatePickerMode.day,
       helpText: widget.label,
     );
     if (chosen != null && mounted) _change(chosen);

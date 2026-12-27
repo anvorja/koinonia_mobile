@@ -5,6 +5,13 @@ enum Audience {
     'Los pastores',
     'La leen solo los pastores. Te avisamos cuando la lean.',
   ),
+  group(
+    'GROUP',
+    'Mi grupo',
+    'La ven de una vez las personas de ese grupo, durante 7 días. Nadie la '
+        'revisa antes. Si hablas de otra persona, no pongas su nombre ni '
+        'detalles suyos.',
+  ),
   community(
     'COMMUNITY',
     'La comunidad verificada',
@@ -39,6 +46,7 @@ class SharedPrayer {
     required this.text,
     this.thanks,
     this.author,
+    this.group,
     this.own = false,
     this.saved = false,
   });
@@ -48,6 +56,7 @@ class SharedPrayer {
     text: json['text'] as String,
     thanks: json['thanks'] as String?,
     author: json['author'] as String?,
+    group: json['group'] as String?,
     own: json['own'] == true,
     saved: json['saved'] == true,
   );
@@ -56,6 +65,9 @@ class SharedPrayer {
   final String text;
   final String? thanks;
   final String? author;
+
+  /// Name of the only group that sees it. Null when it is the community.
+  final String? group;
   final bool own;
   final bool saved;
 }
@@ -69,21 +81,37 @@ class PrayerBoard {
   final bool reminded;
 }
 
+/// A group where this person may share a request.
+class PrayerGroup {
+  const PrayerGroup({required this.id, required this.name});
+
+  factory PrayerGroup.fromJson(Map<String, dynamic> json) =>
+      PrayerGroup(id: json['id'] as String, name: json['name'] as String);
+
+  final String id;
+  final String name;
+}
+
 class PrayerDraft {
   const PrayerDraft({
     required this.audience,
     required this.anonymous,
     required this.text,
     this.thanks,
+    this.groupId,
   });
 
   final Audience audience;
+
+  /// Only when the audience is a group.
+  final String? groupId;
   final bool anonymous;
   final String text;
   final String? thanks;
 
   Map<String, Object?> toJson() => {
     'audience': audience.code,
+    'groupId': groupId,
     'anonymous': anonymous,
     'text': text,
     'thanks': thanks,
@@ -106,6 +134,7 @@ class OwnPrayer {
       audience: Audience.values.firstWhere(
         (each) => each.code == json['audience'],
       ),
+      groupId: json['groupId'] as String?,
       anonymous: json['anonymous'] == true,
       text: json['text'] as String,
       thanks: json['thanks'] as String?,
@@ -129,6 +158,6 @@ class OwnPrayer {
   /// What a pastor asks to change.
   final String? note;
 
-  /// When the community stops seeing it.
+  /// When the others stop seeing it.
   final DateTime? until;
 }

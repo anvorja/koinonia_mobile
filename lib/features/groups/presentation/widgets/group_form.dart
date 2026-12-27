@@ -5,10 +5,10 @@ import '../../../../core/widgets/attempt.dart';
 import '../../../../core/widgets/choice_field.dart';
 import '../../../../core/widgets/labeled_field.dart';
 import '../../domain/entities/group.dart';
-import '../group_labels.dart';
 import '../providers/groups_providers.dart';
 import 'form_buttons.dart';
 import 'home_fields.dart';
+import 'hour_field.dart';
 
 /// Without [group] it proposes another one.
 class GroupForm extends ConsumerStatefulWidget {
@@ -29,7 +29,6 @@ class _GroupFormState extends ConsumerState<GroupForm>
   late final _capacity = TextEditingController(
     text: '${widget.group?.capacity ?? 10}',
   );
-  final _hour = TextEditingController();
   final _home = HomeChoice();
   late GroupDay? _day = widget.group?.about.day;
   late String? _time = widget.group?.about.time;
@@ -38,38 +37,12 @@ class _GroupFormState extends ConsumerState<GroupForm>
   bool get wantKeepAlive => true;
 
   @override
-  void initState() {
-    super.initState();
-    _showHour();
-  }
-
-  @override
   void dispose() {
-    for (final each in [_name, _about, _zone, _capacity, _hour]) {
+    for (final each in [_name, _about, _zone, _capacity]) {
       each.dispose();
     }
     _home.dispose();
     super.dispose();
-  }
-
-  void _showHour() {
-    if (_time case final time?) _hour.text = describeHour(time);
-  }
-
-  Future<void> _chooseHour() async {
-    final [hour, minute, ...] = (_time ?? '19:00').split(':');
-    final chosen = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: int.parse(hour), minute: int.parse(minute)),
-      helpText: 'Hora en que se reúnen',
-    );
-    if (chosen == null || !mounted) return;
-    String two(int number) => '$number'.padLeft(2, '0');
-    setState(() {
-      _time = '${two(chosen.hour)}:${two(chosen.minute)}';
-      error = null;
-      _showHour();
-    });
   }
 
   Future<void> _send() async {
@@ -144,11 +117,12 @@ class _GroupFormState extends ConsumerState<GroupForm>
             error = null;
           }),
         ),
-        LabeledField(
-          label: 'Hora',
-          controller: _hour,
-          onTap: _chooseHour,
-          tapIcon: Icons.schedule_outlined,
+        HourField(
+          value: _time,
+          onChanged: (time) => setState(() {
+            _time = time;
+            error = null;
+          }),
         ),
         LabeledField(
           label: 'Cupos',
