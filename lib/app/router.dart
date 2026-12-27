@@ -74,8 +74,10 @@ final routerProvider = Provider<GoRouter>((ref) {
               route('seguridad', const SafetyPage(), [
                 GoRoute(
                   path: 'denunciar',
-                  builder: (_, state) =>
-                      NewReportPage(personId: state.uri.queryParameters['de']),
+                  builder: (_, state) => NewReportPage(
+                    personId: state.uri.queryParameters['de'],
+                    talentId: state.uri.queryParameters['talento'],
+                  ),
                 ),
               ]),
               route('talentos', const OwnTalentsPage()),

@@ -28,6 +28,7 @@ class SafetyRepositoryImpl implements SafetyRepository {
         'description': report.description,
         'person': report.person,
         'accountId': report.accountId,
+        'talentId': report.talentId,
         'avoid': report.avoid.code,
       });
 

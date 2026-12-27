@@ -1207,6 +1207,19 @@ void main() {
       communityAccess: true,
     );
 
+  testWidgets('one talent is reported from the profile', (tester) async {
+    enterAsMember();
+    await open(tester);
+    await visit(tester, '/talentos/personas/p-00000005');
+    await tapText(tester, 'Denunciar este talento');
+    expect(find.textContaining('por su talento «'), findsOneWidget);
+    await tapText(tester, 'Pide dinero o parece una estafa');
+    await tester.enterText(find.byType(TextField).last, 'Me pidió dinero');
+    await tapText(tester, 'Enviar denuncia');
+    expect(safety.sent.single.accountId, 'p-00000005');
+    expect(safety.sent.single.talentId, 't1');
+  });
+
   testWidgets('talents appear once the church verified the account', (
     tester,
   ) async {
