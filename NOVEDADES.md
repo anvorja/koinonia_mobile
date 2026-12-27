@@ -1,5 +1,6 @@
-Primera versión para el grupo piloto.
+Oración: pide oración y ora por otras personas.
 
-- Los avisos llegan al celular aunque la app esté cerrada. Actívalos en la campana.
-- Cerca de Ti: quién de la comunidad vive en tu cuadra, en tu barrio o a pocos kilómetros.
-- Filas y botones más compactos.
+- En Inicio, baja hasta «Oración». Elige quién lee cada petición: solo tú, los pastores o la comunidad.
+- Puedes ocultar tu nombre, y guardar en tu lista privada las peticiones por las que quieres orar.
+- La política de datos cambió: acéptala de nuevo en «Perfil», «Privacidad».
+- ¿Dudas? Todo está paso a paso en «Perfil», «Manual de usuario».
