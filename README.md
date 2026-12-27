@@ -40,7 +40,7 @@ Son direcciones, no secretos: lo que se compila dentro de una app lo puede leer 
 
 ## Reparto al piloto
 
-Cada rama `release/*` compila la app firmada, contra el servidor de AWS, y Firebase App Distribution la envía al grupo `piloto` (`.github/workflows/cd.yml`). Antes de crear la rama, escribe en `NOVEDADES.md` lo que cambió: es lo que leen quienes la reciben.
+Cada rama `release/*` compila la app firmada, contra el servidor de AWS, y Firebase App Distribution la envía al grupo `piloto` (`.github/workflows/cd.yml`). Antes de crear la rama, escribe en `NOVEDADES.md` lo que cambió: es lo que leen quienes la reciben. GitHub numera desde 200. Las pruebas por cable usan un `--build-number` mayor que el instalado y menor que el del próximo envío: Android no instala un número menor encima de uno mayor.
 
 ```bash
 scripts/firma.sh crear                    # una sola vez: crea la firma en ~/koinonia-firma
