@@ -32,6 +32,7 @@ class NewReport {
     required this.avoid,
     this.person = '',
     this.accountId,
+    this.talentId,
   });
 
   final ReportCategory category;
@@ -41,6 +42,9 @@ class NewReport {
   /// Who it is about, in the words of the person who reports.
   final String person;
   final String? accountId;
+
+  /// One of that person's talents, when that is what worries.
+  final String? talentId;
 }
 
 /// A report as its author follows it: never the measures.

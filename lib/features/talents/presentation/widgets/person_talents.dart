@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/page_body.dart';
@@ -33,10 +34,24 @@ class PersonTalents extends ConsumerWidget {
                 padding: AppTheme.blockPadding,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 16,
+                  spacing: 8,
                   children: [
                     TalentFacts(talent: talent),
-                    if (!own) AskContact(talent: talent, name: person.name),
+                    if (!own) ...[
+                      AskContact(talent: talent, name: person.name),
+                      TextButton(
+                        style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                        onPressed: () => context.go(
+                          '/perfil/seguridad/denunciar?de=${person.accountId}'
+                          '&talento=${talent.id}',
+                        ),
+                        child: Text(
+                          'Denunciar este talento',
+                          semanticsLabel:
+                              'Denunciar este talento: ${talent.about.title}',
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

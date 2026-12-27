@@ -5,15 +5,19 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/error/app_failure.dart';
 import '../../../../core/widgets/labeled_field.dart';
 import '../../../privacy/domain/entities/community_person.dart';
+import '../../../talents/domain/entities/talent.dart';
 import '../../domain/entities/safety_report.dart';
 import '../providers/safety_providers.dart';
 import 'choice_panel.dart';
 
 class ReportForm extends ConsumerStatefulWidget {
-  const ReportForm({super.key, this.about});
+  const ReportForm({super.key, this.about, this.talent});
 
   /// The person whose profile was open; without it, they are described.
   final CommunityPerson? about;
+
+  /// The one of their talents that worries, if it is only one.
+  final Talent? talent;
 
   @override
   ConsumerState<ReportForm> createState() => _ReportFormState();
@@ -63,6 +67,7 @@ class _ReportFormState extends ConsumerState<ReportForm>
               avoid: _avoid,
               person: widget.about?.name ?? _person.text,
               accountId: widget.about?.accountId,
+              talentId: widget.talent?.id,
             ),
           );
       container.invalidate(ownReportsProvider);
@@ -87,7 +92,10 @@ class _ReportFormState extends ConsumerState<ReportForm>
           Padding(
             padding: const EdgeInsets.only(bottom: 24),
             child: Text(
-              'Sobre ${person.name}',
+              widget.talent == null
+                  ? 'Sobre ${person.name}'
+                  : 'Sobre ${person.name}, por su talento '
+                        '«${widget.talent!.about.title}»',
               style: Theme.of(context).textTheme.titleLarge,
             ),
           )
