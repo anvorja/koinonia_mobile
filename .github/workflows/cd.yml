@@ -52,8 +52,9 @@ jobs:
             "$RUNNER_TEMP/koinonia.jks" "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" >android/key.properties
       - name: Build del APK firmado
         # El número sube en cada ejecución: Android instala la versión nueva encima de la anterior.
+        # Desde 200: las pruebas por cable usan números menores y no impiden instalar la del correo.
         run: |
-          flutter build apk --release --build-number=$((100 + GITHUB_RUN_NUMBER)) \
+          flutter build apk --release --build-number=$((200 + GITHUB_RUN_NUMBER)) \
             --dart-define-from-file="$RUNNER_TEMP/app.env"
       - name: Comprobar que no lleva la firma de depuración
         run: |
