@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:koinonia_mobile/core/widgets/labeled_field.dart';
 import 'package:koinonia_mobile/features/manual/domain/entities/chapter.dart';
 import 'package:koinonia_mobile/features/manual/domain/repositories/manual_repository.dart';
 import 'package:koinonia_mobile/features/manual/presentation/providers/manual_providers.dart';
@@ -41,6 +42,9 @@ import 'package:koinonia_mobile/features/nearby/presentation/providers/nearby_pr
 import 'package:koinonia_mobile/features/nearby/presentation/widgets/area_map.dart';
 import 'package:koinonia_mobile/features/notices/domain/entities/notice.dart';
 import 'package:koinonia_mobile/features/notices/domain/repositories/notices_repository.dart';
+import 'package:koinonia_mobile/features/groups/domain/entities/group.dart';
+import 'package:koinonia_mobile/features/groups/domain/repositories/groups_repository.dart';
+import 'package:koinonia_mobile/features/groups/presentation/providers/groups_providers.dart';
 import 'package:koinonia_mobile/features/notices/presentation/providers/notices_providers.dart';
 import 'package:koinonia_mobile/features/notices/domain/repositories/push_repository.dart';
 import 'package:koinonia_mobile/features/notices/presentation/providers/push_providers.dart';
@@ -366,6 +370,117 @@ class _Prayers implements PrayerRepository {
 
   @override
   Future<void> delete(String id) async => mine = [];
+}
+
+class _Groups implements GroupsRepository {
+  static const north = GroupAbout(
+    name: 'Grupo Prueba',
+    about: 'Leemos y oramos',
+    zone: 'Centro',
+    day: GroupDay.thursday,
+    time: '19:30',
+  );
+
+  GroupNeed? need;
+  MemberStatus? status;
+  List<OwnGroup> mine = [];
+  final sent = <Object?>[];
+
+  static OwnGroup group({
+    GroupState state = GroupState.official,
+    MemberStatus? status,
+    bool leading = false,
+    bool hosting = false,
+    bool hostAgreed = true,
+    String? place,
+    int waiting = 0,
+  }) => OwnGroup(
+    id: 'g1',
+    about: north,
+    capacity: 8,
+    spots: 2,
+    leaders: const ['Marcela'],
+    state: state,
+    version: 3,
+    status: status,
+    leading: leading,
+    hosting: hosting,
+    hostAgreed: hostAgreed,
+    place: place,
+    waiting: waiting,
+  );
+
+  @override
+  Future<GroupBoard> board() async => GroupBoard(
+    need: need,
+    groups: [
+      CommunityGroup(
+        id: 'g1',
+        about: north,
+        spots: 2,
+        leaders: const ['Marcela'],
+        status: status,
+      ),
+    ],
+  );
+
+  @override
+  Future<void> ask(String id, String message) async {
+    sent.add(message);
+    status = MemberStatus.asked;
+  }
+
+  @override
+  Future<void> leave(String id) async => mine = [];
+
+  @override
+  Future<List<OwnGroup>> own() async => mine;
+
+  @override
+  Future<void> propose(GroupDraft draft, GroupHome home) async =>
+      sent.add({...draft.toJson(), ...home.toJson()});
+
+  @override
+  Future<void> edit(OwnGroup group, GroupDraft draft) async =>
+      sent.add(draft.toJson());
+
+  @override
+  Future<void> move(OwnGroup group, GroupHome home) async =>
+      sent.add(home.toJson());
+
+  @override
+  Future<void> withdraw(String id) async => mine = [];
+
+  @override
+  Future<void> host(String id, String place) async {
+    sent.add(place);
+    mine = [group(hosting: true, place: place)];
+  }
+
+  @override
+  Future<void> stopHosting(String id) async => mine = [];
+
+  @override
+  Future<List<GroupMember>> members(String id) async => [
+    GroupMember(
+      accountId: 'a1',
+      name: 'Beto',
+      code: '0000BETO',
+      status: MemberStatus.asked,
+      since: DateTime.utc(2026, 12, 27, 15),
+      message: 'Vivo cerca',
+    ),
+  ];
+
+  @override
+  Future<void> answer(
+    String id,
+    String accountId, {
+    required bool accepted,
+  }) async => sent.add((accountId, accepted));
+
+  @override
+  Future<void> remove(String id, String accountId) async => sent.add(accountId);
 }
 
 class _Talents implements TalentsRepository {
@@ -732,6 +847,7 @@ void main() {
   late _Declarations declarations;
   late _Safety safety;
   late _Prayers prayers;
+  late _Groups groups;
   late _Talents talents;
   late _Family family;
   late _Nearby nearby;
@@ -747,6 +863,7 @@ void main() {
     declarations = _Declarations();
     safety = _Safety();
     prayers = _Prayers();
+    groups = _Groups();
     talents = _Talents();
     family = _Family();
     nearby = _Nearby();
@@ -767,6 +884,7 @@ void main() {
       declarationRepositoryProvider.overrideWithValue(declarations),
       safetyRepositoryProvider.overrideWithValue(safety),
       prayerRepositoryProvider.overrideWithValue(prayers),
+      groupsRepositoryProvider.overrideWithValue(groups),
       talentsRepositoryProvider.overrideWithValue(talents),
       familyRepositoryProvider.overrideWithValue(family),
       nearbyRepositoryProvider.overrideWithValue(nearby),
@@ -1345,6 +1463,128 @@ void main() {
     expect(prayers.mine, hasLength(1));
     await tapText(tester, 'Sí, borrar');
     expect(find.text('Todavía no has escrito ninguna.'), findsOneWidget);
+  });
+
+  testWidgets('a member asks to join, and says something to the leader', (
+    tester,
+  ) async {
+    enterAsMember();
+    await open(tester);
+    await visit(tester, '/inicio/grupos');
+    expect(find.textContaining('Centro. Jueves, 7:30'), findsOneWidget);
+    await tapText(tester, 'Pedir ingreso');
+    await tester.enterText(find.byType(TextField), 'Hola');
+    await tapText(tester, 'Enviar solicitud');
+    expect(groups.sent, ['Hola']);
+    expect(find.textContaining('Ya pediste ingreso'), findsOneWidget);
+  });
+
+  testWidgets('groups say what is missing before joining', (tester) async {
+    groups.need = GroupNeed.adult;
+    enterAsMember();
+    await open(tester);
+    await visit(tester, '/inicio/grupos');
+    expect(find.text('Pedir ingreso'), findsNothing);
+    expect(find.text('Ir a Tus datos'), findsOneWidget);
+    await visit(tester, '/inicio/grupos/mios');
+    expect(find.text('Proponer un grupo'), findsNothing);
+  });
+
+  testWidgets('a group is proposed in the home of someone else', (
+    tester,
+  ) async {
+    enterAsMember();
+    await open(tester);
+    await visit(tester, '/inicio/grupos/mios');
+    await tapText(tester, 'Proponer un grupo');
+    Future<void> write(String label, String text) async {
+      final field = find.byWidgetPredicate(
+        (each) => each is LabeledField && each.label == label,
+      );
+      await tester.ensureVisible(field);
+      await tester.enterText(field, text);
+    }
+
+    await write('Nombre del grupo', 'Grupo Sur');
+    await write('De qué se trata', 'Oramos');
+    await write('Barrio', 'Sur');
+    await tapText(tester, 'Enviar propuesta');
+    expect(find.textContaining('Elige el día y la hora'), findsOneWidget);
+    await tapText(tester, 'Elige un día');
+    await tester.tap(find.text('Viernes').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.schedule_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.text(
+        MaterialLocalizations.of(
+          tester.element(find.byType(TimePickerDialog)),
+        ).okButtonLabel,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await write('Tu dirección', 'Calle falsa 123');
+    await tapText(tester, 'En casa de otra persona');
+    await tapText(tester, 'Enviar propuesta');
+    expect(find.text('Escribe el código de esa persona.'), findsOneWidget);
+    await write('Código de esa persona', '0000AAAA');
+    await tapText(tester, 'Enviar propuesta');
+    expect(groups.sent, [
+      {
+        'name': 'Grupo Sur',
+        'about': 'Oramos',
+        'zone': 'Sur',
+        'day': 'FRIDAY',
+        'time': '19:00',
+        'capacity': 10,
+        'hostCode': '0000AAAA',
+        'place': '',
+      },
+    ]);
+  });
+
+  testWidgets('only the host says yes, with their own address', (tester) async {
+    groups.mine = [
+      _Groups.group(
+        state: GroupState.proposed,
+        hosting: true,
+        hostAgreed: false,
+      ),
+    ];
+    enterAsMember();
+    await open(tester);
+    await visit(tester, '/inicio/grupos/mios');
+    await tapText(tester, 'Sí, recibirlo en mi casa');
+    expect(groups.sent, isEmpty);
+    await tester.enterText(find.byType(TextField), 'Calle 9');
+    await tapText(tester, 'Sí, recibirlo en mi casa');
+    expect(groups.sent, ['Calle 9']);
+    expect(find.text('Dirección: Calle 9'), findsOneWidget);
+    await tapText(tester, 'Dejar de recibirlo');
+    await tapText(tester, 'Sí, dejar de recibirlo');
+    expect(find.text('Dirección: Calle 9'), findsNothing);
+  });
+
+  testWidgets('the leader answers, and a member leaves', (tester) async {
+    groups.mine = [_Groups.group(leading: true, waiting: 1)];
+    enterAsMember();
+    await open(tester);
+    await visit(tester, '/inicio/grupos/mios');
+    expect(find.text('1 persona espera tu respuesta'), findsOneWidget);
+    await tapText(tester, 'Personas del grupo');
+    expect(find.text('Vivo cerca'), findsOneWidget);
+    await tapText(tester, 'Aceptar');
+    expect(groups.sent, [('a1', true)]);
+
+    groups.mine = [
+      _Groups.group(status: MemberStatus.inside, place: 'Calle 9'),
+    ];
+    await visit(tester, '/inicio');
+    await visit(tester, '/inicio/grupos/mios');
+    expect(find.text('Dirección: Calle 9'), findsOneWidget);
+    await tapText(tester, 'Salir del grupo');
+    await tapText(tester, 'Sí, salir');
+    expect(find.text('Todavía no estás en ningún grupo.'), findsOneWidget);
   });
 
   testWidgets('an area is explored from its card', (tester) async {

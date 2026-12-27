@@ -1,0 +1,150 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/confirm_button.dart';
+import '../../domain/entities/group.dart';
+import '../group_labels.dart';
+import '../providers/groups_providers.dart';
+import 'group_form.dart';
+import 'host_answer.dart';
+import 'move_form.dart';
+
+enum _Open { details, home }
+
+class OwnGroupTile extends ConsumerStatefulWidget {
+  const OwnGroupTile({super.key, required this.group});
+
+  final OwnGroup group;
+
+  @override
+  ConsumerState<OwnGroupTile> createState() => _OwnGroupTileState();
+}
+
+class _OwnGroupTileState extends ConsumerState<OwnGroupTile> {
+  _Open? _open;
+
+  void _close() => setState(() => _open = null);
+
+  @override
+  Widget build(BuildContext context) {
+    final group = widget.group;
+    if (_open == _Open.details) {
+      return Padding(
+        padding: AppTheme.blockPadding,
+        child: GroupForm(group: group, onClose: _close),
+      );
+    }
+    return Padding(
+      padding: AppTheme.blockPadding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 8,
+        children: [
+          ..._about(context, group),
+          if (group.hosting && !group.hostAgreed && !group.rejected)
+            HostAnswer(group.id),
+          if (_open == _Open.home)
+            MoveForm(group: group, onClose: _close)
+          else
+            Wrap(spacing: 12, runSpacing: 4, children: _actions(group)),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _about(BuildContext context, OwnGroup group) {
+    final theme = Theme.of(context);
+    final note = group.note;
+    return [
+      Text(group.about.name, style: theme.textTheme.titleMedium),
+      Text(
+        '${describeState(group)}${note == null ? '' : ': $note'}',
+        style: theme.textTheme.labelLarge,
+      ),
+      Text('${group.about.zone}. ${describeWhen(group.about)}'),
+      if (group.place case final place?) Text('Dirección: $place'),
+      if (group.host case final host? when !group.hosting)
+        Text(
+          'En casa de $host'
+          '${group.hostAgreed ? '' : ', que todavía no confirma'}',
+        )
+      else if (group.leading && !group.hosting)
+        const Text('Todavía no hay una casa donde reunirse.'),
+      if (group.waiting > 0)
+        Text(
+          group.waiting == 1
+              ? '1 persona espera tu respuesta'
+              : '${group.waiting} personas esperan tu respuesta',
+          style: theme.textTheme.labelLarge,
+        ),
+      if (group.official)
+        Text(
+          '${describeLeaders(group.leaders)}. ${describeSpots(group.spots)}',
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+    ];
+  }
+
+  List<Widget> _actions(OwnGroup group) {
+    final repository = ref.watch(groupsRepositoryProvider);
+    Future<void> change(Future<void> Function() action) =>
+        changeGroups(ProviderScope.containerOf(context, listen: false), action);
+    void openMembers() => context.go('/inicio/grupos/mios/${group.id}');
+    final inside = group.status == MemberStatus.inside;
+    return [
+      if (group.leading)
+        if (group.waiting > 0)
+          FilledButton(
+            onPressed: openMembers,
+            child: const Text('Personas del grupo'),
+          )
+        else
+          OutlinedButton(
+            onPressed: openMembers,
+            child: const Text('Personas del grupo'),
+          ),
+      if (!group.rejected &&
+          (group.official ? group.leading : group.proposed)) ...[
+        OutlinedButton(
+          onPressed: () => setState(() => _open = _Open.details),
+          child: const Text('Cambiar'),
+        ),
+        OutlinedButton(
+          onPressed: () => setState(() => _open = _Open.home),
+          child: const Text('Cambiar la casa'),
+        ),
+      ],
+      if (group.hosting && group.hostAgreed && !group.rejected)
+        ConfirmButton(
+          label: 'Dejar de recibirlo',
+          message:
+              'Tu dirección se borra ahora, y el líder tendrá que buscar otra '
+              'casa.',
+          confirmLabel: 'Sí, dejar de recibirlo',
+          onConfirm: () => change(() => repository.stopHosting(group.id)),
+        ),
+      if (!group.official && group.proposed)
+        ConfirmButton(
+          label: 'Retirar la propuesta',
+          message: 'La borramos ahora y para siempre, con la dirección.',
+          confirmLabel: 'Sí, retirarla',
+          onConfirm: () => change(() => repository.withdraw(group.id)),
+        ),
+      if (inside || group.status == MemberStatus.asked)
+        ConfirmButton(
+          label: inside ? 'Salir del grupo' : 'Retirar mi solicitud',
+          message: inside
+              ? 'Dejas de ver la dirección. Para volver, tendrás que pedir '
+                    'ingreso otra vez.'
+              : 'El líder deja de verla. Puedes volver a pedir ingreso cuando '
+                    'quieras.',
+          confirmLabel: inside ? 'Sí, salir' : 'Sí, retirarla',
+          onConfirm: () => change(() => repository.leave(group.id)),
+        ),
+    ];
+  }
+}

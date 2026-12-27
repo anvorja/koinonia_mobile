@@ -4,6 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../features/agenda/presentation/pages/agenda_page.dart';
 import '../features/family/presentation/pages/family_page.dart';
+import '../features/groups/presentation/pages/group_members_page.dart';
+import '../features/groups/presentation/pages/groups_page.dart';
+import '../features/groups/presentation/pages/own_groups_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/manual/presentation/pages/manual_page.dart';
 import '../features/nearby/presentation/pages/nearby_page.dart';
@@ -42,6 +45,16 @@ final routerProvider = Provider<GoRouter>((ref) {
               route('avisos', const NoticesPage()),
               route('oracion', const PrayerPage(), [
                 route('mias', const OwnPrayersPage()),
+              ]),
+              route('grupos', const MembersOnly(child: GroupsPage()), [
+                route('mios', const MembersOnly(child: OwnGroupsPage()), [
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, state) => MembersOnly(
+                      child: GroupMembersPage(id: state.pathParameters['id']!),
+                    ),
+                  ),
+                ]),
               ]),
               route('cerca', const NearbyPage(), [
                 GoRoute(
