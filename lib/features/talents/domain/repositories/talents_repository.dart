@@ -32,4 +32,7 @@ abstract interface class TalentsRepository {
   });
 
   Future<void> end(String contactId);
+
+  /// Null says nothing.
+  Future<void> result(String contactId, {required bool? done});
 }
