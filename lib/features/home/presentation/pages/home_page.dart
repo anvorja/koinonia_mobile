@@ -95,6 +95,18 @@ class HomePage extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         const EventList(limit: 3),
+        if (account != null) ...[
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 12),
+          SectionLink(
+            title: 'Oración',
+            text:
+                'Escribe una petición y elige quién la lee: solo tú, los '
+                'pastores o la comunidad.',
+            onTap: () => context.go('/inicio/oracion'),
+          ),
+        ],
         if (account case Account(communityAccess: true)) ...[
           const SizedBox(height: 16),
           const Divider(),

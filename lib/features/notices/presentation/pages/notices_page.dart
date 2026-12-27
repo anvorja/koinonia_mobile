@@ -103,6 +103,16 @@ class _NoticeRow extends StatelessWidget {
       'CONTACT_ANSWERED' => (Icons.handshake_outlined, '/talentos/contactos'),
       'FAMILY_ASKED' ||
       'HOME_INVITED' => (Icons.home_outlined, '/perfil/familia'),
+      // Pastors read them on the web.
+      'PRAYER_WAITING' => (Icons.volunteer_activism_outlined, null),
+      'PRAYER_ANSWERED' => (
+        Icons.volunteer_activism_outlined,
+        '/inicio/oracion/mias',
+      ),
+      'PRAYER_REMINDER' => (
+        Icons.volunteer_activism_outlined,
+        '/inicio/oracion',
+      ),
       'VISIT_ASSIGNED' => (Icons.place_outlined, '/perfil/visitas'),
       _ => (Icons.notifications_outlined, null),
     };

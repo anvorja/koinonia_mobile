@@ -8,6 +8,8 @@ import '../features/home/presentation/pages/home_page.dart';
 import '../features/manual/presentation/pages/manual_page.dart';
 import '../features/nearby/presentation/pages/nearby_page.dart';
 import '../features/notices/presentation/pages/notices_page.dart';
+import '../features/prayer/presentation/pages/own_prayers_page.dart';
+import '../features/prayer/presentation/pages/prayer_page.dart';
 import '../features/privacy/presentation/pages/own_data_page.dart';
 import '../features/privacy/presentation/pages/policy_page.dart';
 import '../features/privacy/presentation/pages/privacy_page.dart';
@@ -38,6 +40,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           branch(
             route('/inicio', const HomePage(), [
               route('avisos', const NoticesPage()),
+              route('oracion', const PrayerPage(), [
+                route('mias', const OwnPrayersPage()),
+              ]),
               route('cerca', const NearbyPage(), [
                 GoRoute(
                   path: 'personas/:id',
