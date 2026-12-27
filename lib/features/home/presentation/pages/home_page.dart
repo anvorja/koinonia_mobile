@@ -112,6 +112,16 @@ class HomePage extends ConsumerWidget {
           const Divider(),
           const SizedBox(height: 12),
           SectionLink(
+            title: 'Grupos en hogares',
+            text:
+                'Lee la Biblia y ora con otras personas en una casa de tu '
+                'barrio. Puedes entrar a un grupo o proponer uno.',
+            onTap: () => context.go('/inicio/grupos'),
+          ),
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 12),
+          SectionLink(
             title: 'Cerca de Ti',
             text:
                 'Mira quién de la comunidad vive en tu cuadra o en tu barrio. '
