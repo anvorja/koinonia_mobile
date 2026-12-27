@@ -102,4 +102,8 @@ class TalentsRepositoryImpl implements TalentsRepository {
 
   @override
   Future<void> end(String contactId) => _api.delete('$_contacts/$contactId');
+
+  @override
+  Future<void> result(String contactId, {required bool? done}) =>
+      _api.put<Object?>('$_contacts/$contactId/result', {'done': done});
 }

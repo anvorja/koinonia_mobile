@@ -14,6 +14,8 @@ class Contact {
     this.answer,
     this.phone,
     this.sharing = false,
+    this.done,
+    this.otherDone,
   });
 
   factory Contact.fromJson(Map<String, dynamic> json) => Contact(
@@ -34,6 +36,8 @@ class Contact {
     answer: json['answer'] as String?,
     phone: json['phone'] as String?,
     sharing: json['sharing'] == true,
+    done: json['done'] as bool?,
+    otherDone: json['otherDone'] as bool?,
   );
 
   final String id;
@@ -55,6 +59,13 @@ class Contact {
 
   /// The one who looks at it shares their own.
   final bool sharing;
+
+  /// Whether it was done, as each one says. Null when they do not say.
+  final bool? done;
+  final bool? otherDone;
+
+  bool get hasResult =>
+      status == ContactStatus.accepted || status == ContactStatus.ended;
 
   bool get waitsForMe => !sent && status == ContactStatus.pending;
 

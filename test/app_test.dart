@@ -476,6 +476,10 @@ class _Talents implements TalentsRepository {
   @override
   Future<void> end(String contactId) async =>
       all = [_contact(status: ContactStatus.ended)];
+
+  @override
+  Future<void> result(String contactId, {required bool? done}) async =>
+      all = [_contact(status: all.single.status, done: done)];
 }
 
 class _Family implements FamilyRepository {
@@ -579,6 +583,7 @@ class _Family implements FamilyRepository {
 Contact _contact({
   ContactStatus status = ContactStatus.pending,
   String? phone,
+  bool? done,
 }) => Contact(
   id: 'c1',
   sent: false,
@@ -589,6 +594,8 @@ Contact _contact({
   askedAt: DateTime.utc(2026, 12, 25, 15),
   accountId: 'p-00000005',
   phone: phone,
+  done: done,
+  otherDone: false,
 );
 
 class _Manual implements ManualRepository {
@@ -1279,6 +1286,11 @@ void main() {
     await tapText(tester, 'Aceptar contacto');
     expect(talents.answered, [('c1', true, true)]);
     expect(find.text('+573001234567'), findsOneWidget);
+    expect(find.textContaining('Paola dice que no se hizo'), findsOneWidget);
+    await tapText(tester, 'Sí se hizo');
+    expect(talents.all.single.done, isTrue);
+    await tapText(tester, 'Sí se hizo');
+    expect(talents.all.single.done, isNull);
     await tapText(tester, 'Terminar contacto');
     await tapText(tester, 'Sí, terminar');
     expect(find.text('Contacto terminado'), findsOneWidget);

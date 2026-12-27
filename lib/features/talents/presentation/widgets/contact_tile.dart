@@ -9,6 +9,7 @@ import '../../../../core/widgets/confirm_button.dart';
 import '../../domain/entities/contact.dart';
 import '../providers/talents_providers.dart';
 import 'answer_contact.dart';
+import 'service_result.dart';
 
 class ContactTile extends ConsumerWidget {
   const ContactTile({super.key, required this.contact});
@@ -64,6 +65,7 @@ class ContactTile extends ConsumerWidget {
               style: quiet,
             ),
           ],
+          if (contact.hasResult) ServiceResult(contact: contact),
           const SizedBox(height: 6),
           if (contact.waitsForMe) AnswerContact(contact: contact),
           if (contact.sent && contact.status == ContactStatus.pending)
