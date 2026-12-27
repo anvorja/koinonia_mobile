@@ -22,7 +22,8 @@ class PrayerPage extends ConsumerWidget {
         ref.watch(authControllerProvider).value?.communityAccess == true;
     return SubPage(
       title: 'Oración',
-      description: 'Lo que la comunidad pide que llevemos en oración.',
+      description:
+          'Lo que la comunidad y tus grupos piden que llevemos en oración.',
       onRefresh: member
           ? () async => ref.invalidate(prayerBoardProvider)
           : null,
@@ -99,7 +100,7 @@ class _BoardState extends ConsumerState<_Board> with Attempt {
           empty: _onlySaved
               ? 'Tu lista está vacía. Guarda las peticiones por las que '
                     'quieres orar.'
-              : 'Ahora no hay peticiones de la comunidad.',
+              : 'Ahora no hay peticiones.',
           onRetry: () => ref.invalidate(prayerBoardProvider),
           builder: (prayers) => Panel(
             children: [

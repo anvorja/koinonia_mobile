@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../data/repositories/groups_repository_impl.dart';
 import '../../domain/entities/group.dart';
+import '../../domain/entities/meeting.dart';
 import '../../domain/repositories/groups_repository.dart';
 
 final groupsRepositoryProvider = Provider<GroupsRepository>(
@@ -24,6 +25,11 @@ final groupMembersProvider = FutureProvider.autoDispose
       (ref, id) => ref.watch(groupsRepositoryProvider).members(id),
     );
 
+final groupMeetingsProvider = FutureProvider.autoDispose
+    .family<MeetingAgenda, String>(
+      (ref, id) => ref.watch(groupsRepositoryProvider).meetings(id),
+    );
+
 /// Runs [action] and reads everything again, also after a failure: what is on
 /// the screen may be out of date.
 Future<void> changeGroups(
@@ -36,6 +42,7 @@ Future<void> changeGroups(
     container
       ..invalidate(groupBoardProvider)
       ..invalidate(ownGroupsProvider)
-      ..invalidate(groupMembersProvider);
+      ..invalidate(groupMembersProvider)
+      ..invalidate(groupMeetingsProvider);
   }
 }

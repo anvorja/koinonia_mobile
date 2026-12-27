@@ -25,6 +25,7 @@ class _PrayerFormState extends ConsumerState<PrayerForm>
   late final _text = TextEditingController(text: widget.prayer?.about.text);
   late final _thanks = TextEditingController(text: widget.prayer?.about.thanks);
   late Audience? _audience = widget.prayer?.about.audience;
+  late String? _groupId = widget.prayer?.about.groupId;
   late bool _anonymous = widget.prayer?.about.anonymous ?? false;
 
   @override
@@ -51,6 +52,7 @@ class _PrayerFormState extends ConsumerState<PrayerForm>
           .save(
             PrayerDraft(
               audience: audience,
+              groupId: _groupId,
               anonymous: _anonymous,
               text: _text.text,
               thanks: _thanks.text,
@@ -71,19 +73,32 @@ class _PrayerFormState extends ConsumerState<PrayerForm>
     final theme = Theme.of(context);
     final member =
         ref.watch(authControllerProvider).value?.communityAccess == true;
+    final groups = ref.watch(prayerGroupsProvider).value ?? const [];
+    // One list says both who reads it and, if it is a group, which one.
+    final options = <(Audience, String?), String>{
+      for (final each in [Audience.onlyMe, Audience.pastors])
+        (each, null): each.label,
+      for (final group in groups)
+        (Audience.group, group.id): '${Audience.group.label}: ${group.name}',
+      if (member || _audience == Audience.community)
+        (Audience.community, null): Audience.community.label,
+    };
+    final chosen = switch (_audience) {
+      final audience? => (audience, _groupId),
+      null => null,
+    };
+    // They left that group: it stays named until they choose something else.
+    if (chosen != null) options.putIfAbsent(chosen, () => chosen.$1.label);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ChoiceField<Audience>(
+        ChoiceField<(Audience, String?)>(
           label: '¿Quién puede leerla?',
-          value: _audience,
-          options: {
-            for (final each in Audience.values)
-              if (each != Audience.community || member || each == _audience)
-                each: each.label,
-          },
+          value: chosen,
+          options: options,
           onChanged: (chosen) => setState(() {
-            _audience = chosen;
+            _audience = chosen?.$1;
+            _groupId = chosen?.$2;
             error = null;
           }),
         ),

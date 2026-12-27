@@ -1,4 +1,5 @@
 import '../entities/group.dart';
+import '../entities/meeting.dart';
 
 abstract interface class GroupsRepository {
   Future<GroupBoard> board();
@@ -28,4 +29,12 @@ abstract interface class GroupsRepository {
   Future<void> answer(String id, String accountId, {required bool accepted});
 
   Future<void> remove(String id, String accountId);
+
+  Future<MeetingAgenda> meetings(String id);
+
+  /// Changes, cancels or adds the meeting of one day.
+  Future<void> plan(String id, MeetingPlan plan);
+
+  /// Without [going], it takes back the answer.
+  Future<void> attend(String id, DateTime day, {required bool? going});
 }

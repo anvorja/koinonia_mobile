@@ -56,7 +56,7 @@ class _OwnGroupTileState extends ConsumerState<OwnGroupTile> {
 
   List<Widget> _about(BuildContext context, OwnGroup group) {
     final theme = Theme.of(context);
-    final note = group.note;
+    final note = group.pausedWhy ?? group.note;
     return [
       Text(group.about.name, style: theme.textTheme.titleMedium),
       Text(
@@ -79,7 +79,7 @@ class _OwnGroupTileState extends ConsumerState<OwnGroupTile> {
               : '${group.waiting} personas esperan tu respuesta',
           style: theme.textTheme.labelLarge,
         ),
-      if (group.official)
+      if (group.official && !group.paused)
         Text(
           '${describeLeaders(group.leaders)}. ${describeSpots(group.spots)}',
           style: theme.textTheme.bodyMedium?.copyWith(
@@ -96,6 +96,12 @@ class _OwnGroupTileState extends ConsumerState<OwnGroupTile> {
     void openMembers() => context.go('/inicio/grupos/mios/${group.id}');
     final inside = group.status == MemberStatus.inside;
     return [
+      if (group.meets)
+        OutlinedButton(
+          onPressed: () =>
+              context.go('/inicio/grupos/mios/${group.id}/reuniones'),
+          child: const Text('Reuniones'),
+        ),
       if (group.leading)
         if (group.waiting > 0)
           FilledButton(

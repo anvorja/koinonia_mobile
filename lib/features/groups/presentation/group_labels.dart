@@ -27,6 +27,10 @@ String describeLeaders(List<String> leaders) => leaders.isEmpty
     ? 'Todavía no tiene líder'
     : 'Lidera: ${leaders.join(', ')}';
 
+/// The day of a meeting, which has no hour nor time zone.
+String describeDay(DateTime day) =>
+    formatDay(DateTime.utc(day.year, day.month, day.day, 17));
+
 /// Where it is now, said to whoever belongs to it.
 String describeState(OwnGroup group) => switch (group.state) {
   GroupState.returned => 'El pastor pide un cambio',
@@ -35,6 +39,7 @@ String describeState(OwnGroup group) => switch (group.state) {
   GroupState.proposed when group.host != null || group.hosting =>
     'Falta que confirmen la casa',
   GroupState.proposed => 'Falta elegir una casa',
+  GroupState.official when group.paused => 'La iglesia lo suspendió por ahora',
   GroupState.official when group.leading => 'Eres líder',
   GroupState.official when group.hosting && group.hostAgreed =>
     'Se reúnen en tu casa',

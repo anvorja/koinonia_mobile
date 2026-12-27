@@ -36,7 +36,8 @@ class _OwnPrayerTileState extends ConsumerState<OwnPrayerTile> with Attempt {
     PrayerStatus.returned => 'Hay algo por cambiar: ${prayer.note ?? ''}',
     PrayerStatus.published => switch (prayer.until) {
       final until? when until.isAfter(DateTime.now()) =>
-        'La comunidad la ve hasta el ${formatDate(toChurchTime(until))}',
+        '${prayer.about.audience == Audience.group ? 'Tu grupo' : 'La comunidad'} '
+            'la ve hasta el ${formatDate(toChurchTime(until))}',
       _ => 'Su semana terminó y ya nadie más la ve',
     },
     PrayerStatus.ended => 'Terminada',

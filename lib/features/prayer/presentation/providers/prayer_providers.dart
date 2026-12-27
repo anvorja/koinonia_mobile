@@ -19,6 +19,10 @@ final ownPrayersProvider = FutureProvider.autoDispose<List<OwnPrayer>>(
   (ref) => ref.watch(prayerRepositoryProvider).own(),
 );
 
+final prayerGroupsProvider = FutureProvider.autoDispose<List<PrayerGroup>>(
+  (ref) => ref.watch(prayerRepositoryProvider).groups(),
+);
+
 /// Runs [action] and reads everything again, also after a failure: what is on
 /// the screen may be out of date.
 Future<void> changePrayers(

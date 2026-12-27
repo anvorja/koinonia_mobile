@@ -1,5 +1,7 @@
+import '../../../../core/dates/church_dates.dart';
 import '../../../../core/network/api_client.dart';
 import '../../domain/entities/group.dart';
+import '../../domain/entities/meeting.dart';
 import '../../domain/repositories/groups_repository.dart';
 
 class GroupsRepositoryImpl implements GroupsRepository {
@@ -70,4 +72,23 @@ class GroupsRepositoryImpl implements GroupsRepository {
   @override
   Future<void> remove(String id, String accountId) =>
       _api.delete('$_groups/$id/members/$accountId');
+
+  @override
+  Future<MeetingAgenda> meetings(String id) async => MeetingAgenda.fromJson(
+    await _api.get<Map<String, dynamic>>('$_groups/$id/meetings'),
+  );
+
+  @override
+  Future<void> plan(String id, MeetingPlan plan) => _api.put<Object?>(
+    '$_groups/$id/meetings/${toIsoDay(plan.day)}',
+    plan.toJson(),
+  );
+
+  @override
+  Future<void> attend(String id, DateTime day, {required bool? going}) {
+    final path = '$_groups/$id/meetings/${toIsoDay(day)}/attendance';
+    return going == null
+        ? _api.delete(path)
+        : _api.put<Object?>(path, {'going': going});
+  }
 }

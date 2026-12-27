@@ -131,6 +131,8 @@ class OwnGroup {
     this.hosting = false,
     this.proposed = false,
     this.waiting = 0,
+    this.paused = false,
+    this.pausedWhy,
   });
 
   factory OwnGroup.fromJson(Map<String, dynamic> json) => OwnGroup(
@@ -150,6 +152,8 @@ class OwnGroup {
     hosting: json['hosting'] == true,
     proposed: json['proposed'] == true,
     waiting: json['waiting'] as int? ?? 0,
+    paused: json['paused'] == true,
+    pausedWhy: json['pausedWhy'] as String?,
   );
 
   final String id;
@@ -177,8 +181,20 @@ class OwnGroup {
   /// How many people wait for the answer of the leader.
   final int waiting;
 
+  /// The church stopped it for a while.
+  final bool paused;
+
+  /// Only for its leader.
+  final String? pausedWhy;
+
   bool get official => state == GroupState.official;
   bool get rejected => state == GroupState.rejected;
+
+  /// Whether this person may see its next meetings.
+  bool get meets =>
+      official &&
+      !paused &&
+      (leading || status == MemberStatus.inside || (hosting && hostAgreed));
 }
 
 class GroupDraft {
