@@ -1734,6 +1734,46 @@ void main() {
     expect(find.text('Olga'), findsOneWidget);
   });
 
+  testWidgets('changing the name can be left without saving', (tester) async {
+    enterAsMember();
+    await open(tester);
+    await tapText(tester, 'Perfil');
+    Future<void> edit() async {
+      await tester.tap(find.byTooltip('Cambiar tu nombre'));
+      await tester.pumpAndSettle();
+      expect(find.text('Guardar nombre'), findsOneWidget);
+      await tester.enterText(find.byType(TextField).first, 'Olga');
+    }
+
+    Future<void> expectClosed() async {
+      await tester.drag(find.byType(ListView).first, const Offset(0, 3000));
+      await tester.pumpAndSettle();
+      expect(find.text('Guardar nombre'), findsNothing);
+      expect(find.text('Olga'), findsNothing);
+      expect(find.byTooltip('Cambiar tu nombre'), findsOneWidget);
+    }
+
+    await edit();
+    await tapText(tester, 'Volver');
+    await expectClosed();
+
+    await edit();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await expectClosed();
+
+    await edit();
+    await tapText(tester, 'Agenda');
+    await tapText(tester, 'Perfil');
+    await expectClosed();
+
+    await edit();
+    await tapText(tester, 'Seguridad');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await expectClosed();
+  });
+
   testWidgets('a person writes, proves and deletes a talent', (tester) async {
     auth.session = true;
     await open(tester);
@@ -1980,6 +2020,9 @@ void main() {
 
     await tapText(tester, 'Ya no la necesito');
     await tapText(tester, 'Sí, cancelar');
+    expect(find.text('Calle 1 # 2-3'), findsOneWidget);
+    await tapText(tester, 'Cambiar dirección');
+    await tapText(tester, 'Volver');
     expect(find.text('Calle 1 # 2-3'), findsOneWidget);
     await tapText(tester, 'Cambiar dirección');
     await tester.enterText(find.byType(TextField), 'Calle 4 # 5-6');

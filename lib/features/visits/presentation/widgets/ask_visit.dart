@@ -141,6 +141,16 @@ class _WhereState extends State<_Where> with Attempt {
               OutlinedButton(
                 onPressed: busy ? null : () => setState(() => _changing = true),
                 child: const Text('Cambiar dirección'),
+              )
+            else if (known != null)
+              OutlinedButton(
+                onPressed: busy
+                    ? null
+                    : () {
+                        _written.text = known;
+                        setState(() => _changing = false);
+                      },
+                child: const Text('Volver'),
               ),
           ],
         ),
