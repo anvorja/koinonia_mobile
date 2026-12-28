@@ -8,6 +8,7 @@ enum ChurchRole {
   ministryLeader('MINISTRY_LEADER', 'Líder de ministerio'),
   territorialCoordinator('TERRITORIAL_COORDINATOR', 'Coordinador territorial'),
   groupLeader('GROUP_LEADER', 'Líder de grupo'),
+  churchAdmin('CHURCH_ADMIN', 'Administrador de la iglesia'),
   technicalAdmin('TECHNICAL_ADMIN', 'Administrador técnico');
 
   const ChurchRole(this.code, this.label);

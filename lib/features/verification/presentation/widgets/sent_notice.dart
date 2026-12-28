@@ -83,7 +83,12 @@ class _SentNoticeState extends ConsumerState<SentNotice> {
           Text(
             'Los enviaste el ${formatDate(widget.sent.sentOn)} a nombre de '
             '${widget.sent.content.legalName}. La oficina los revisa en orden '
-            'de llegada y verás aquí su respuesta.',
+            'de llegada.',
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Mientras no te respondan, puedes corregirlos sin perder tu turno. '
+            'Cuando lo hagan, te llegará un aviso y verás aquí la respuesta.',
           ),
           const SizedBox(height: 16),
           if (_error case final error?) FormError(error),
