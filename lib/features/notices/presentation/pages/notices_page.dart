@@ -98,6 +98,11 @@ class _NoticeRow extends StatelessWidget {
       color: colors.onSurfaceVariant,
     );
     final (icon, path) = switch (notice.kind) {
+      'ACCOUNT_VERIFIED' => (Icons.verified_user_outlined, '/inicio'),
+      'ACCOUNT_ANSWERED' => (
+        Icons.verified_user_outlined,
+        '/perfil/verificacion',
+      ),
       'URGENT_REPORT' => (Icons.shield_outlined, null),
       'CONTACT_ASKED' ||
       'CONTACT_ANSWERED' => (Icons.handshake_outlined, '/talentos/contactos'),
