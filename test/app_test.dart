@@ -104,11 +104,29 @@ class _Auth implements AuthRepository {
 class _Events implements EventsRepository {
   Object? failure;
   int reads = 0;
+  int? spots;
+  bool signedUp = false;
+  SignUpNeed? need;
+  @override
+  Future<OwnSignUps> ownSignUps() async =>
+      OwnSignUps(events: {if (signedUp) 'retiro'}, need: need);
+  @override
+  Future<void> signUp(String id) async => signedUp = true;
+  @override
+  Future<void> leave(String id) async => signedUp = false;
   @override
   Future<List<ChurchEvent>> upcoming() async {
     reads++;
     if (failure case final error?) throw error;
     return [
+      if (spots != null)
+        ChurchEvent.fromJson({
+          'id': 'retiro',
+          'title': 'Retiro',
+          'startsAt': '2099-01-03T14:00:00Z',
+          'open': true,
+          'spots': spots,
+        }),
       ChurchEvent(
         id: '1',
         title: 'Culto de celebración',
@@ -1362,6 +1380,40 @@ void main() {
       code: '4AB37C9D',
       communityAccess: true,
     );
+
+  testWidgets('a place in an event is taken and given back', (tester) async {
+    enterAsMember();
+    events
+      ..spots = 1
+      ..need = SignUpNeed.consent;
+    await open(tester);
+    await tapText(tester, 'Agenda');
+    expect(find.text('Queda 1 cupo.'), findsOneWidget);
+    await tapText(tester, 'Inscribirme');
+    expect(events.signedUp, isFalse);
+    expect(find.text('Ir a Privacidad'), findsOneWidget);
+    events.need = null;
+    await tapText(tester, 'Inscribirme');
+    expect(find.text('Ya te inscribiste'), findsOneWidget);
+    expect(find.text('Ir a Privacidad'), findsNothing);
+    await tapText(tester, 'Ya no voy');
+    expect(events.signedUp, isFalse);
+    expect(find.text('Inscribirme'), findsOneWidget);
+  });
+
+  testWidgets('a full event offers no place, and a visitor signs in', (
+    tester,
+  ) async {
+    events.spots = 0;
+    await open(tester);
+    await tapText(tester, 'Agenda');
+    expect(find.text('Ya no quedan cupos.'), findsOneWidget);
+    expect(find.text('Ingresar para inscribirte'), findsNothing);
+    events.spots = 3;
+    await tester.fling(find.byType(ListView).first, const Offset(0, 400), 900);
+    await tester.pumpAndSettle();
+    expect(find.text('Ingresar para inscribirte'), findsOneWidget);
+  });
 
   testWidgets('one talent is reported from the profile', (tester) async {
     enterAsMember();
