@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/dates/church_dates.dart';
 import '../../../../core/error/app_failure.dart';
 import '../../../../core/widgets/labeled_field.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../domain/entities/own_data.dart';
 import '../providers/privacy_providers.dart';
 import 'facts.dart';
+import 'record_rows.dart';
 import 'saved_notice.dart';
 
 /// What the church registered, for the person to check. They change only what
@@ -114,7 +114,7 @@ class _OwnRecordState extends ConsumerState<OwnRecord>
           'barrio y tu ocupación, y pedir más abajo que corrijan lo demás.',
         ),
       ),
-    Facts(rows: _rows(_record)),
+    Facts(rows: recordRows(_record)),
     const SizedBox(height: 4),
     if (_error case final error?) FormError(error),
     Wrap(
@@ -162,38 +162,3 @@ class _OwnRecordState extends ConsumerState<OwnRecord>
     ),
   ];
 }
-
-List<(String, String)> _rows(OfficialRecord record) => [
-  for (final (name, value) in [
-    ('Nombre completo', record.legalName),
-    ('Relación con la iglesia', record.membership),
-    ('Fecha de nacimiento', _date(record.birthDate)),
-    (
-      'Edad',
-      record.ageGroup == null
-          ? null
-          : '${_years(record.age)} (${record.ageGroup})',
-    ),
-    ('Próximo cumpleaños', _date(record.nextBirthday)),
-    ('Asiste desde', _date(record.attendingSince)),
-    ('Años congregándose', _years(record.yearsAttending)),
-    ('Miembro desde', _date(record.memberSince)),
-    ('Antigüedad como miembro', _years(record.yearsAsMember)),
-    ('Bautismo', _date(record.baptizedOn) ?? record.baptism),
-    ('Sede', record.campus),
-    ('Correo', record.email),
-    ('Barrio', record.neighborhood),
-    ('Dirección', record.address),
-    ('Ocupación', record.occupation),
-  ])
-    if (value != null && value.isNotEmpty) (name, value),
-];
-
-String? _date(DateTime? day) => day == null ? null : formatDate(day);
-
-String? _years(int? count) => switch (count) {
-  null => null,
-  0 => 'Menos de un año',
-  1 => '1 año',
-  _ => '$count años',
-};

@@ -17,6 +17,7 @@ class TextAction extends StatefulWidget {
     this.maxLength = 1000,
     this.before,
     this.removes = false,
+    this.code = false,
   });
 
   final String label;
@@ -34,6 +35,9 @@ class TextAction extends StatefulWidget {
 
   /// Someone loses something: it is red.
   final bool removes;
+
+  /// It is a code of letters and numbers, not a text.
+  final bool code;
 
   @override
   State<TextAction> createState() => _TextActionState();
@@ -83,7 +87,11 @@ class _TextActionState extends State<TextAction> with Attempt {
           controller: _text,
           help: widget.help,
           maxLength: widget.maxLength,
-          maxLines: 5,
+          maxLines: widget.code ? 1 : 5,
+          autocorrect: !widget.code,
+          capitalization: widget.code
+              ? TextCapitalization.characters
+              : TextCapitalization.sentences,
         ),
         if (error case final error?) FormError(error),
         Wrap(

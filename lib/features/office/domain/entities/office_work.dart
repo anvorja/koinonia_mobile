@@ -2,21 +2,24 @@ import '../../../auth/domain/entities/account.dart';
 
 /// What may wait for an answer of the church, in the order of the web.
 enum OfficeWork {
-  reports('Denuncias', 'reports'),
-  verifications('Verificaciones', 'declarations'),
+  reports('Denuncias', 'reports', 'denuncias'),
+  verifications('Verificaciones', 'declarations', 'verificaciones'),
   talents('Profesiones por comprobar', 'talent-reviews'),
   minors('Representantes de menores', 'minors'),
   dataRequests('Solicitudes sobre datos', 'data-requests'),
-  prayers('Peticiones de oración', 'prayers'),
-  visits('Visitas', 'visits'),
+  prayers('Peticiones de oración', 'prayers', 'oracion'),
+  visits('Visitas', 'visits', 'visitas'),
   groups('Propuestas de grupos', 'groups');
 
-  const OfficeWork(this.label, this.path);
+  const OfficeWork(this.label, this.path, [this.page]);
 
   final String label;
 
   /// Its list in the server, below the administration.
   final String path;
+
+  /// Its page in the app; null while it is answered only on the web.
+  final String? page;
 
   /// Decided by the server; here it only avoids asking for what it would refuse.
   bool isFor(Account account) => switch (this) {

@@ -29,9 +29,8 @@ class _Panel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final elsewhere = OfficeWork.values.where(
-      (work) => work != OfficeWork.reports && work.isFor(account),
-    );
+    final mine = OfficeWork.values.where((work) => work.isFor(account));
+    final elsewhere = mine.where((work) => work.page == null);
     return SubPage(
       title: 'Administración',
       description: 'Lo que espera una respuesta de la iglesia.',
@@ -39,13 +38,19 @@ class _Panel extends ConsumerWidget {
       children: [
         Panel(
           children: [
-            if (account.attendsReports)
-              LinkRow(
-                icon: Icons.shield_outlined,
-                title: OfficeWork.reports.label,
-                text: _waiting(ref, OfficeWork.reports),
-                onTap: () => context.go('/perfil/administracion/denuncias'),
-              ),
+            for (final work in mine)
+              if (work.page case final page?)
+                LinkRow(
+                  icon: switch (work) {
+                    OfficeWork.reports => Icons.shield_outlined,
+                    OfficeWork.prayers => Icons.volunteer_activism_outlined,
+                    OfficeWork.visits => Icons.door_front_door_outlined,
+                    _ => Icons.how_to_reg_outlined,
+                  },
+                  title: work.label,
+                  text: _waiting(ref, work),
+                  onTap: () => context.go('/perfil/administracion/$page'),
+                ),
             if (account.suspendsPeople)
               LinkRow(
                 icon: Icons.person_off_outlined,

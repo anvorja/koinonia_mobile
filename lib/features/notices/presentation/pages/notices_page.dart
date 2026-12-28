@@ -103,8 +103,10 @@ class _NoticeRow extends StatelessWidget {
         Icons.verified_user_outlined,
         '/perfil/verificacion',
       ),
-      // The rest of the office answers on the web.
-      'VERIFICATION_WAITING' => (Icons.how_to_reg_outlined, null),
+      'VERIFICATION_WAITING' => (
+        Icons.how_to_reg_outlined,
+        '/perfil/administracion/verificaciones',
+      ),
       'URGENT_REPORT' => (
         Icons.shield_outlined,
         '/perfil/administracion/denuncias',
@@ -113,8 +115,10 @@ class _NoticeRow extends StatelessWidget {
       'CONTACT_ANSWERED' => (Icons.handshake_outlined, '/talentos/contactos'),
       'FAMILY_ASKED' ||
       'HOME_INVITED' => (Icons.home_outlined, '/perfil/familia'),
-      // Pastors read them on the web.
-      'PRAYER_WAITING' => (Icons.volunteer_activism_outlined, null),
+      'PRAYER_WAITING' => (
+        Icons.volunteer_activism_outlined,
+        '/perfil/administracion/oracion',
+      ),
       'PRAYER_ANSWERED' => (
         Icons.volunteer_activism_outlined,
         '/inicio/oracion/mias',

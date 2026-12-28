@@ -5,8 +5,11 @@ import '../../../../core/network/network_providers.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../data/datasources/device_phone_lock.dart';
 import '../../data/repositories/office_repository_impl.dart';
+import '../../domain/entities/office_declaration.dart';
 import '../../domain/entities/office_person.dart';
+import '../../domain/entities/office_prayer.dart';
 import '../../domain/entities/office_report.dart';
+import '../../domain/entities/office_visit.dart';
 import '../../domain/entities/office_work.dart';
 import '../../domain/repositories/office_repository.dart';
 import '../../domain/repositories/phone_lock.dart';
@@ -71,6 +74,30 @@ final officePeopleProvider = FutureProvider.autoDispose
       (ref, text) => ref.watch(officeRepositoryProvider).people(text),
     );
 
+final officeDeclarationsProvider =
+    FutureProvider.autoDispose<List<WaitingDeclaration>>(
+      (ref) => ref.watch(officeRepositoryProvider).declarations(),
+    );
+
+final officeDeclarationProvider = FutureProvider.autoDispose
+    .family<DeclarationReview, String>(
+      (ref, accountId) =>
+          ref.watch(officeRepositoryProvider).declaration(accountId),
+    );
+
+final freeRecordsProvider = FutureProvider.autoDispose
+    .family<List<FoundRecord>, String>(
+      (ref, name) => ref.watch(officeRepositoryProvider).freeRecords(name),
+    );
+
+final officePrayersProvider = FutureProvider.autoDispose<List<OfficePrayer>>(
+  (ref) => ref.watch(officeRepositoryProvider).prayers(),
+);
+
+final officeVisitsProvider = FutureProvider.autoDispose<List<OfficeVisit>>(
+  (ref) => ref.watch(officeRepositoryProvider).visits(),
+);
+
 /// Does something and reads again. Any answer, good or bad, may mean that the
 /// screen is out of date.
 Future<void> changeOffice(
@@ -85,6 +112,9 @@ Future<void> changeOffice(
       ..invalidate(waitingWorkProvider)
       ..invalidate(officeReportsProvider)
       ..invalidate(officeReportProvider)
-      ..invalidate(officePeopleProvider);
+      ..invalidate(officePeopleProvider)
+      ..invalidate(officeDeclarationsProvider)
+      ..invalidate(officePrayersProvider)
+      ..invalidate(officeVisitsProvider);
   }
 }

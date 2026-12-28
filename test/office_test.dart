@@ -9,16 +9,24 @@ import 'package:koinonia_mobile/features/auth/domain/entities/account.dart';
 import 'package:koinonia_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:koinonia_mobile/features/auth/presentation/providers/auth_providers.dart';
 import 'package:koinonia_mobile/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:koinonia_mobile/features/office/domain/entities/office_declaration.dart';
 import 'package:koinonia_mobile/features/office/domain/entities/office_person.dart';
+import 'package:koinonia_mobile/features/office/domain/entities/office_prayer.dart';
 import 'package:koinonia_mobile/features/office/domain/entities/office_report.dart';
+import 'package:koinonia_mobile/features/office/domain/entities/office_visit.dart';
 import 'package:koinonia_mobile/features/office/domain/entities/office_work.dart';
 import 'package:koinonia_mobile/features/office/domain/repositories/office_repository.dart';
 import 'package:koinonia_mobile/features/office/domain/repositories/phone_lock.dart';
+import 'package:koinonia_mobile/features/office/presentation/pages/office_declaration_page.dart';
+import 'package:koinonia_mobile/features/office/presentation/pages/office_declarations_page.dart';
 import 'package:koinonia_mobile/features/office/presentation/pages/office_page.dart';
 import 'package:koinonia_mobile/features/office/presentation/pages/office_people_page.dart';
+import 'package:koinonia_mobile/features/office/presentation/pages/office_prayers_page.dart';
 import 'package:koinonia_mobile/features/office/presentation/pages/office_report_page.dart';
 import 'package:koinonia_mobile/features/office/presentation/pages/office_reports_page.dart';
+import 'package:koinonia_mobile/features/office/presentation/pages/office_visits_page.dart';
 import 'package:koinonia_mobile/features/office/presentation/providers/office_providers.dart';
+import 'package:koinonia_mobile/features/visits/domain/entities/visit.dart';
 
 class _Auth implements AuthRepository {
   Map<String, Object?> flags = {
@@ -173,6 +181,156 @@ class _Office implements OfficeRepository {
 
   @override
   Future<void> reactivate(String personId) async => done.add('reactivate');
+
+  bool answered = false;
+  bool repeated = false;
+  bool assigned = false;
+  Map<String, Object?> declared = {
+    'legalName': 'Sofía Inventada Prueba',
+    'birthDate': '1990-05-04',
+    'membership': 'MEMBER',
+    'attendingSince': null,
+    'baptism': 'CONFIRMED',
+    'phone': null,
+    'reference': 'Paola',
+    'sentAt': '2026-12-27T15:00:00Z',
+    'version': 2,
+  };
+
+  @override
+  Future<List<WaitingDeclaration>> declarations() async => [
+    if (!answered)
+      WaitingDeclaration.fromJson({
+        'accountId': 'a1',
+        'legalName': 'Sofía Inventada Prueba',
+        'code': '0000CCCC',
+        'sentAt': '2026-12-27T15:00:00Z',
+      }),
+  ];
+  @override
+  Future<DeclarationReview> declaration(String accountId) async {
+    reads++;
+    return DeclarationReview.fromJson(accountId, {
+      'declaration': declared,
+      'code': '0000CCCC',
+      'withdrawn': true,
+      'self': false,
+      'similar': [
+        for (final taken in [false, true])
+          {
+            'id': 'f-$taken',
+            'taken': taken,
+            'record': {
+              'legalName': taken ? 'Sofía Prueba' : 'Sofía Inventada',
+              'membership': 'MEMBER',
+              'baptism': 'UNVERIFIED',
+            },
+          },
+      ],
+    });
+  }
+
+  @override
+  Future<List<FoundRecord>> freeRecords(String name) async => [
+    FoundRecord(id: 'f9', legalName: '$name Otra'),
+  ];
+  @override
+  Future<void> joinRecord(
+    DeclarationReview review,
+    String recordId,
+    String note,
+  ) async {
+    done.add('join $recordId $note ${review.version}');
+    answered = true;
+  }
+
+  @override
+  Future<void> registerPerson(
+    DeclarationReview review,
+    NewRecord record, {
+    required bool anyway,
+  }) async {
+    if (repeated && !anyway) {
+      throw const AppFailure(
+        status: 409,
+        code: 'POSSIBLE_DUPLICATE',
+        message: 'Puede que ya tenga una ficha.',
+      );
+    }
+    done.add(
+      'record ${record.legalName} ${record.baptism.code} '
+      '${[for (final fact in record.checked) fact.code].join(',')}',
+    );
+    answered = true;
+  }
+
+  @override
+  Future<void> rejectDeclaration(
+    DeclarationReview review,
+    String reason,
+  ) async {
+    done.add('reject $reason');
+    answered = true;
+  }
+
+  @override
+  Future<List<OfficePrayer>> prayers() async => [
+    for (final (id, audience, own, flagged) in [
+      ('o1', 'COMMUNITY', false, false),
+      ('o2', 'PASTORS', false, false),
+      ('o3', 'GROUP', false, true),
+      ('o4', 'COMMUNITY', true, false),
+    ])
+      if (!done.any((each) => each.endsWith(' $id')))
+        OfficePrayer.fromJson({
+          'id': id,
+          'audience': audience,
+          'text': 'Petición $id',
+          'thanks': null,
+          'author': 'Ana',
+          'anonymous': id == 'o2',
+          'own': own,
+          'flagged': flagged,
+          'createdAt': '2026-12-27T15:00:00Z',
+          'version': 1,
+        }),
+  ];
+  @override
+  Future<void> publishPrayer(OfficePrayer prayer) async =>
+      done.add('publish ${prayer.id}');
+  @override
+  Future<void> returnPrayer(OfficePrayer prayer, String reason) async =>
+      done.add('return $reason ${prayer.id}');
+  @override
+  Future<void> receivePrayer(OfficePrayer prayer) async =>
+      done.add('receive ${prayer.id}');
+  @override
+  Future<List<OfficeVisit>> visits() async => [
+    if (!done.contains('end false'))
+      OfficeVisit.fromJson({
+        'id': 'v1',
+        'name': 'Ana',
+        'status': assigned ? 'ASSIGNED' : 'REQUESTED',
+        'visitor': assigned ? 'Paola' : null,
+        'createdAt': '2026-12-27T15:00:00Z',
+        'version': assigned ? 2 : 1,
+      }),
+  ];
+  @override
+  Future<HomeAddress> visitAddress(String visitId) async {
+    done.add('address');
+    return const HomeAddress(address: 'Calle inventada 1');
+  }
+
+  @override
+  Future<void> chooseVisitor(OfficeVisit visit, String code) async {
+    done.add('visitor $code');
+    assigned = true;
+  }
+
+  @override
+  Future<void> closeVisit(OfficeVisit visit, {required bool done}) async =>
+      this.done.add('end $done');
 }
 
 void main() {
@@ -209,6 +367,26 @@ void main() {
                       OfficeReportPage(id: state.pathParameters['id']!),
                 ),
               ],
+            ),
+            GoRoute(
+              path: 'verificaciones',
+              builder: (_, _) => const OfficeDeclarationsPage(),
+              routes: [
+                GoRoute(
+                  path: ':id',
+                  builder: (_, state) => OfficeDeclarationPage(
+                    accountId: state.pathParameters['id']!,
+                  ),
+                ),
+              ],
+            ),
+            GoRoute(
+              path: 'oracion',
+              builder: (_, _) => const OfficePrayersPage(),
+            ),
+            GoRoute(
+              path: 'visitas',
+              builder: (_, _) => const OfficeVisitsPage(),
             ),
             GoRoute(
               path: 'personas',
@@ -329,6 +507,119 @@ void main() {
     expect(office.done.last, 'reactivate');
   });
 
+  testWidgets('an account joins the record it already had', (tester) async {
+    await open(tester, '/verificaciones');
+    await tap(tester, 'Desbloquear');
+    await tap(tester, 'Sofía Inventada Prueba');
+    expect(find.textContaining('ya le retiró'), findsOneWidget);
+    expect(find.text('Dice que sí'), findsOneWidget);
+    // The other one belongs to someone else.
+    expect(find.text('Es esta persona'), findsOneWidget);
+    await tap(tester, 'Es esta persona');
+    await tester.enterText(find.byType(TextField), 'Cédula');
+    await tap(tester, 'Unir y verificar');
+    expect(office.done, ['join f-false Cédula 2']);
+    expect(find.text('Nadie espera una verificación.'), findsOneWidget);
+    expect(office.reads, 1);
+  });
+
+  testWidgets('another record is found by its name', (tester) async {
+    await open(tester, '/verificaciones/a1');
+    await tap(tester, 'Desbloquear');
+    await tester.enterText(find.byType(TextField), 'Sofi');
+    await tap(tester, 'Buscar');
+    expect(find.text('Sofi Otra'), findsOneWidget);
+    await tap(tester, 'Es esta persona');
+    expect(find.text('Unir la cuenta a la ficha de Sofi Otra'), findsOneWidget);
+  });
+
+  testWidgets('a new record needs each declared fact checked', (tester) async {
+    office.repeated = true;
+    await open(tester, '/verificaciones/a1');
+    await tap(tester, 'Desbloquear');
+    await tap(tester, 'Crear una ficha nueva');
+    await tap(tester, 'Guardar');
+    expect(find.textContaining('Marca «Lo comprobé»'), findsOneWidget);
+    // It did not say since when, so there is nothing to check in that.
+    expect(find.byType(CheckboxListTile), findsNWidgets(4));
+
+    // Without verifying, the baptism needs no mark.
+    await tap(tester, 'Confirmado');
+    await tap(tester, 'Sin verificar');
+    expect(find.byType(CheckboxListTile), findsNWidgets(3));
+    Future<void> mark(int index) async {
+      final box = find.byType(CheckboxListTile).at(index);
+      await tester.ensureVisible(box);
+      await tester.pumpAndSettle();
+      await tester.tap(box);
+      await tester.pumpAndSettle();
+    }
+
+    for (var index = 0; index < 3; index++) {
+      await mark(index);
+    }
+    // A mark is for the value that was compared.
+    await tester.enterText(find.byType(TextField).first, 'Sofía Corregida');
+    await tester.pumpAndSettle();
+    await tap(tester, 'Guardar');
+    expect(find.textContaining('Marca «Lo comprobé»'), findsOneWidget);
+    await mark(0);
+    await tap(tester, 'Guardar');
+    expect(find.text('Puede que ya tenga una ficha.'), findsOneWidget);
+    expect(office.done, isEmpty);
+    await tap(tester, 'Es otra persona, guardar');
+    expect(office.done, [
+      'record Sofía Corregida UNVERIFIED LEGAL_NAME,BIRTH_DATE,MEMBERSHIP',
+    ]);
+    expect(find.text('Nadie espera una verificación.'), findsOneWidget);
+  });
+
+  testWidgets('a declaration is not accepted, with a reason', (tester) async {
+    await open(tester, '/verificaciones/a1');
+    await tap(tester, 'Desbloquear');
+    await tap(tester, 'No aceptar');
+    await tester.enterText(find.byType(TextField).last, 'No te conocemos');
+    await tap(tester, 'Responder');
+    expect(office.done, ['reject No te conocemos']);
+  });
+
+  testWidgets('a pastor reads, publishes and returns prayers', (tester) async {
+    await open(tester, '/oracion');
+    await tap(tester, 'Desbloquear');
+    expect(find.text('No quiso mostrar su nombre'), findsOneWidget);
+    expect(find.textContaining('Su grupo la ve ahora'), findsOneWidget);
+    expect(find.text('La tuya la debe revisar otra persona.'), findsOneWidget);
+    await tap(tester, 'Ya la leí');
+    await tap(tester, 'Publicar');
+    await tap(tester, 'Devolver');
+    await tester.enterText(find.byType(TextField), 'Quita el nombre');
+    await tap(tester, 'Devolver');
+    expect(office.done, [
+      'receive o2',
+      'publish o1',
+      'return Quita el nombre o3',
+    ]);
+  });
+
+  testWidgets('a visit gets who goes, and is cancelled', (tester) async {
+    await open(tester, '/visitas');
+    await tap(tester, 'Desbloquear');
+    expect(find.text('Ya se hizo'), findsNothing);
+    await tap(tester, 'Ver la dirección');
+    expect(find.text('Calle inventada 1'), findsOneWidget);
+    await tap(tester, 'Elegir quién va');
+    await tester.enterText(find.byType(TextField), '0000DDDD');
+    await tap(tester, 'Asignar la visita');
+    expect(find.text('Va Paola'), findsOneWidget);
+    // The address is not kept.
+    expect(find.text('Calle inventada 1'), findsNothing);
+    expect(find.text('Ya se hizo'), findsOneWidget);
+    await tap(tester, 'Cancelar visita');
+    await tap(tester, 'Sí, cancelar');
+    expect(office.done, ['address', 'visitor 0000DDDD', 'end false']);
+    expect(find.textContaining('Nadie espera una visita'), findsOneWidget);
+  });
+
   testWidgets('it locks again after a while away', (tester) async {
     await open(tester);
     await tap(tester, 'Desbloquear');
@@ -353,10 +644,27 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     office.stored = {...office.stored, 'mine': true};
-    for (final path in ['', '/denuncias', '/denuncias/r1', '/personas']) {
+    for (final path in [
+      '',
+      '/denuncias',
+      '/denuncias/r1',
+      '/verificaciones',
+      '/verificaciones/a1',
+      '/oracion',
+      '/visitas',
+      '/personas',
+    ]) {
       await tester.pumpWidget(const SizedBox());
       await open(tester, path);
       await tap(tester, 'Desbloquear');
+      if (path.endsWith('a1')) {
+        await tester.scrollUntilVisible(
+          find.text('Crear una ficha nueva'),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tap(tester, 'Crear una ficha nueva');
+      }
       for (var step = 0; step < 10; step++) {
         await tester.drag(find.byType(ListView).last, const Offset(0, -500));
         await tester.pumpAndSettle();

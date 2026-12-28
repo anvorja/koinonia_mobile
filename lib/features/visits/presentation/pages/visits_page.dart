@@ -65,13 +65,13 @@ class VisitsPage extends ConsumerWidget {
   }
 }
 
-class _Assigned extends StatelessWidget {
+class _Assigned extends ConsumerWidget {
   const _Assigned({super.key, required this.visit});
 
   final AssignedVisit visit;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     return Padding(
       padding: AppTheme.blockPadding,
@@ -92,7 +92,9 @@ class _Assigned extends StatelessWidget {
               ),
             ],
           ),
-          AddressReader(visitId: visit.id),
+          AddressReader(
+            read: () => ref.read(visitsRepositoryProvider).address(visit.id),
+          ),
           ConfirmButton(
             label: 'Ya la visité',
             message: 'La visita se cierra y dejas de ver la dirección.',

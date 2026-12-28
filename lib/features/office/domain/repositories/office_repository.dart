@@ -1,5 +1,9 @@
+import '../../../visits/domain/entities/visit.dart';
+import '../entities/office_declaration.dart';
 import '../entities/office_person.dart';
+import '../entities/office_prayer.dart';
 import '../entities/office_report.dart';
+import '../entities/office_visit.dart';
 import '../entities/office_work.dart';
 
 abstract interface class OfficeRepository {
@@ -32,4 +36,44 @@ abstract interface class OfficeRepository {
   Future<void> suspend(String personId, String reason);
 
   Future<void> reactivate(String personId);
+
+  Future<List<WaitingDeclaration>> declarations();
+
+  /// The server records each reading.
+  Future<DeclarationReview> declaration(String accountId);
+
+  /// Those that no account has yet.
+  Future<List<FoundRecord>> freeRecords(String name);
+
+  Future<void> joinRecord(
+    DeclarationReview review,
+    String recordId,
+    String note,
+  );
+
+  /// With [anyway], although it looks like someone already registered.
+  Future<void> registerPerson(
+    DeclarationReview review,
+    NewRecord record, {
+    required bool anyway,
+  });
+
+  Future<void> rejectDeclaration(DeclarationReview review, String reason);
+
+  Future<List<OfficePrayer>> prayers();
+
+  Future<void> publishPrayer(OfficePrayer prayer);
+
+  Future<void> returnPrayer(OfficePrayer prayer, String reason);
+
+  Future<void> receivePrayer(OfficePrayer prayer);
+
+  Future<List<OfficeVisit>> visits();
+
+  /// The server records each reading.
+  Future<HomeAddress> visitAddress(String visitId);
+
+  Future<void> chooseVisitor(OfficeVisit visit, String code);
+
+  Future<void> closeVisit(OfficeVisit visit, {required bool done});
 }
