@@ -125,6 +125,7 @@ class _NoticeRow extends StatelessWidget {
       'GROUP_HOST_ASKED' ||
       'GROUP_JOIN_ASKED' ||
       'GROUP_CHANGED' => (Icons.groups_outlined, '/inicio/grupos/mios'),
+      'EVENT_CHANGED' => (Icons.event_outlined, '/agenda'),
       'VISIT_ASSIGNED' => (Icons.place_outlined, '/perfil/visitas'),
       _ => (Icons.notifications_outlined, null),
     };

@@ -6,6 +6,7 @@ import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../domain/entities/church_event.dart';
 import '../providers/events_providers.dart';
+import 'sign_up.dart';
 
 /// Upcoming events grouped by day, or only the first [limit].
 class EventList extends ConsumerWidget {
@@ -98,27 +99,36 @@ class _EventRow extends StatelessWidget {
     );
     // With very large text the time goes above, so the title keeps its room.
     final largeText = MediaQuery.textScalerOf(context).scale(16) > 21;
-    return MergeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: largeText
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [time, const SizedBox(height: 4), details],
-              )
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: 88,
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: time,
-                    ),
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MergeSemantics(
+            child: largeText
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [time, const SizedBox(height: 4), details],
+                  )
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: 88,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: time,
+                        ),
+                      ),
+                      Expanded(child: details),
+                    ],
                   ),
-                  Expanded(child: details),
-                ],
-              ),
+          ),
+          Padding(
+            padding: EdgeInsets.only(left: largeText ? 0 : 88),
+            child: SignUp(event),
+          ),
+        ],
       ),
     );
   }

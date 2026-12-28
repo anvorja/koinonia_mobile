@@ -14,7 +14,9 @@ class AgendaPage extends ConsumerWidget {
     description: 'Los próximos encuentros de la iglesia.',
     onRefresh: () async {
       try {
-        ref.invalidate(eventsProvider);
+        ref
+          ..invalidate(ownSignUpsProvider)
+          ..invalidate(eventsProvider);
         await ref.read(eventsProvider.future);
       } on Exception {
         // The list itself explains the failure.
