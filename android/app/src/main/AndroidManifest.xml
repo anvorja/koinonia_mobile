@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- The administration asks for the fingerprint or the PIN of the phone. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <!-- The library of the map asks for these. The app never uses the location
          of the phone, as the data policy says, so they are taken out. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove"/>

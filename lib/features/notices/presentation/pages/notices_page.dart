@@ -103,9 +103,12 @@ class _NoticeRow extends StatelessWidget {
         Icons.verified_user_outlined,
         '/perfil/verificacion',
       ),
-      // The office answers on the web.
+      // The rest of the office answers on the web.
       'VERIFICATION_WAITING' => (Icons.how_to_reg_outlined, null),
-      'URGENT_REPORT' => (Icons.shield_outlined, null),
+      'URGENT_REPORT' => (
+        Icons.shield_outlined,
+        '/perfil/administracion/denuncias',
+      ),
       'CONTACT_ASKED' ||
       'CONTACT_ANSWERED' => (Icons.handshake_outlined, '/talentos/contactos'),
       'FAMILY_ASKED' ||
@@ -157,9 +160,6 @@ class _NoticeRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(notice.text, style: quiet),
-          // The office is only on the web.
-          if (notice.kind == 'URGENT_REPORT')
-            Text('Se atiende desde la web, en «Denuncias».', style: quiet),
           if (notice.kind == 'GROUP_WAITING')
             Text(
               'Se decide desde la web, en «Propuestas de grupos».',

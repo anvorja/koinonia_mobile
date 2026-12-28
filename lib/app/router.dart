@@ -12,6 +12,10 @@ import '../features/home/presentation/pages/home_page.dart';
 import '../features/manual/presentation/pages/manual_page.dart';
 import '../features/nearby/presentation/pages/nearby_page.dart';
 import '../features/notices/presentation/pages/notices_page.dart';
+import '../features/office/presentation/pages/office_page.dart';
+import '../features/office/presentation/pages/office_people_page.dart';
+import '../features/office/presentation/pages/office_report_page.dart';
+import '../features/office/presentation/pages/office_reports_page.dart';
 import '../features/prayer/presentation/pages/own_prayers_page.dart';
 import '../features/prayer/presentation/pages/prayer_page.dart';
 import '../features/privacy/presentation/pages/own_data_page.dart';
@@ -106,6 +110,16 @@ final routerProvider = Provider<GoRouter>((ref) {
               route('familia', const FamilyPage()),
               route('visitas', const VisitsPage()),
               route('manual', const ManualPage()),
+              route('administracion', const OfficePage(), [
+                route('denuncias', const OfficeReportsPage(), [
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, state) =>
+                        OfficeReportPage(id: state.pathParameters['id']!),
+                  ),
+                ]),
+                route('personas', const OfficePeoplePage()),
+              ]),
               GoRoute(
                 path: 'personas/:id',
                 builder: (_, state) =>
