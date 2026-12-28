@@ -20,6 +20,9 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> signOut() => _session.signOut();
 
   @override
+  Future<String?> email() => _session.email();
+
+  @override
   Future<Account> fetchAccount() async =>
       Account.fromJson(await _api.get<Map<String, dynamic>>('/api/v1/me'));
 }

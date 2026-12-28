@@ -30,6 +30,11 @@ class SessionManager implements AccessTokens {
     return _tokens != null;
   }
 
+  Future<String?> email() async {
+    await _load();
+    return _tokens?.email;
+  }
+
   @override
   Future<String?> current() async {
     await _load();

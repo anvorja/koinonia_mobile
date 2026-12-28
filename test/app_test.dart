@@ -93,6 +93,8 @@ class _Auth implements AuthRepository {
   @override
   Future<void> signOut() async => session = false;
   @override
+  Future<String?> email() async => 'ana@ejemplo.test';
+  @override
   Future<Account> fetchAccount() async {
     if (failure case final error?) throw error;
     return account;
@@ -992,6 +994,8 @@ void main() {
     await tapText(tester, 'Perfil');
     expect(find.text('Pastor, Equipo de protección'), findsOneWidget);
     expect(find.text('Código 00000010'), findsOneWidget);
+    expect(find.text('ana@ejemplo.test'), findsOneWidget);
+    expect(find.byTooltip('Copiar tu código'), findsOneWidget);
   });
 
   testWidgets('an invitation verifies the account and refreshes the agenda', (
@@ -1000,6 +1004,7 @@ void main() {
     auth.session = true;
     await open(tester);
     await tapText(tester, 'Perfil');
+    expect(find.text('Ninguno por ahora'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Usar invitación'),
       200,

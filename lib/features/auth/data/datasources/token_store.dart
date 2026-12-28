@@ -15,6 +15,24 @@ class SessionTokens {
   final DateTime expiresAt;
   final String? refresh;
   final String? identity;
+
+  /// The one this person signs in with. Only to show it: the server never
+  /// trusts what the phone says.
+  String? get email {
+    final parts = identity?.split('.');
+    if (parts == null || parts.length != 3) return null;
+    try {
+      final claims = jsonDecode(
+        utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
+      );
+      return switch (claims) {
+        {'email': final String email} => email,
+        _ => null,
+      };
+    } on FormatException {
+      return null;
+    }
+  }
 }
 
 abstract interface class TokenStore {
