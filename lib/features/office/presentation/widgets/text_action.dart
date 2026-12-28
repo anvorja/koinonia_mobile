@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/attempt.dart';
 import '../../../../core/widgets/labeled_field.dart';
 
@@ -15,6 +16,7 @@ class TextAction extends StatefulWidget {
     this.message,
     this.maxLength = 1000,
     this.before,
+    this.removes = false,
   });
 
   final String label;
@@ -29,6 +31,9 @@ class TextAction extends StatefulWidget {
 
   /// Another field, before the text.
   final Widget? before;
+
+  /// Someone loses something: it is red.
+  final bool removes;
 
   @override
   State<TextAction> createState() => _TextActionState();
@@ -60,6 +65,7 @@ class _TextActionState extends State<TextAction> with Attempt {
   Widget build(BuildContext context) {
     if (!_open) {
       return OutlinedButton(
+        style: widget.removes ? AppTheme.asksToRemove(context) : null,
         onPressed: () => setState(() => _open = true),
         child: Text(widget.label),
       );
@@ -85,6 +91,7 @@ class _TextActionState extends State<TextAction> with Attempt {
           runSpacing: 4,
           children: [
             FilledButton(
+              style: widget.removes ? AppTheme.removes(context) : null,
               onPressed: busy ? null : _send,
               child: Text(busy ? 'Guardando…' : widget.send),
             ),

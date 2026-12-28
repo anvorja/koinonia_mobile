@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../../../core/widgets/sub_page.dart';
@@ -42,7 +43,7 @@ class _OwnTalentsPageState extends ConsumerState<OwnTalentsPage> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: theme.colorScheme.secondaryContainer,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: AppTheme.panelShape,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -132,6 +132,7 @@ class _MeetingTileState extends ConsumerState<MeetingTile> with Attempt {
               child: const Text('Cambiar'),
             ),
             ConfirmButton(
+              removes: true,
               label: 'Cancelar reunión',
               message:
                   'Las personas del grupo reciben un aviso, y se borran las '

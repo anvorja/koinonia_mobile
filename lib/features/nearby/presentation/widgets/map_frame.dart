@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/async_section.dart';
 import '../providers/nearby_providers.dart';
 import 'area_map.dart';
@@ -55,7 +56,7 @@ class _MapFrameState extends ConsumerState<MapFrame>
       );
     }
     return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: AppTheme.panelShape,
       child: ColoredBox(
         color: colors.surfaceContainerHighest,
         child: SizedBox(
@@ -105,7 +106,7 @@ class _MapFrameState extends ConsumerState<MapFrame>
                           color: colors.surfaceContainerLowest,
                           clipBehavior: Clip.antiAlias,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: AppTheme.controlShape,
                             side: BorderSide(color: colors.outlineVariant),
                           ),
                           child: Column(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../providers/talents_providers.dart';
 
 /// On the home page, only while someone waits for an answer.
@@ -18,7 +19,7 @@ class ContactsNotice extends ConsumerWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: theme.colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppTheme.panelShape,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

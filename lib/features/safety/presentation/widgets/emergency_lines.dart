@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
+
 /// The church is not an emergency service, and says so before anything else.
 class EmergencyLines extends StatelessWidget {
   const EmergencyLines({super.key});
@@ -19,7 +21,7 @@ class EmergencyLines extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: theme.colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppTheme.panelShape,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/attempt.dart';
 import '../../../../core/widgets/labeled_field.dart';
 import '../providers/groups_providers.dart';
@@ -50,7 +51,7 @@ class _HostAnswerState extends ConsumerState<HostAnswer> with Attempt {
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
       color: Theme.of(context).colorScheme.secondaryContainer,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: AppTheme.panelShape,
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,

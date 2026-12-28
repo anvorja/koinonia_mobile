@@ -126,6 +126,7 @@ class _OwnGroupTileState extends ConsumerState<OwnGroupTile> {
       ],
       if (group.hosting && group.hostAgreed && !group.rejected)
         ConfirmButton(
+          removes: true,
           label: 'Dejar de recibirlo',
           message:
               'Tu dirección se borra ahora, y el líder tendrá que buscar otra '
@@ -135,6 +136,7 @@ class _OwnGroupTileState extends ConsumerState<OwnGroupTile> {
         ),
       if (!group.official && group.proposed)
         ConfirmButton(
+          removes: true,
           label: 'Retirar la propuesta',
           message: 'La borramos ahora y para siempre, con la dirección.',
           confirmLabel: 'Sí, retirarla',
@@ -142,6 +144,7 @@ class _OwnGroupTileState extends ConsumerState<OwnGroupTile> {
         ),
       if (inside || group.status == MemberStatus.asked)
         ConfirmButton(
+          removes: true,
           label: inside ? 'Salir del grupo' : 'Retirar mi solicitud',
           message: inside
               ? 'Dejas de ver la dirección. Para volver, tendrás que pedir '

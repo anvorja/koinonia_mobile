@@ -55,6 +55,7 @@ class _MemberTileState extends ConsumerState<MemberTile> with Attempt {
           if (error case final error?) FormError(error),
           if (inside)
             ConfirmButton(
+              removes: true,
               label: 'Retirar',
               message:
                   '${member.name} deja de ver la dirección. No le decimos el '

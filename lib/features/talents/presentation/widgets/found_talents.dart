@@ -117,7 +117,7 @@ class _Item extends StatelessWidget {
                   Text(
                     place == null ? item.name : '${item.name}, barrio $place',
                     style: theme.textTheme.labelLarge?.copyWith(
-                      color: theme.colorScheme.primary,
+                      color: theme.colorScheme.secondary,
                     ),
                   ),
                 ],

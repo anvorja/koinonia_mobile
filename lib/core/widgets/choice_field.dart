@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
 import 'labeled_field.dart';
 
 /// One answer among many, with its label always visible above it.
@@ -35,7 +36,7 @@ class ChoiceField<T> extends StatelessWidget {
               isExpanded: true,
               itemHeight: null,
               style: text,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: AppTheme.controlShape,
               hint: Text(hint, style: text),
               items: [
                 for (final MapEntry(:key, value: name) in options.entries)

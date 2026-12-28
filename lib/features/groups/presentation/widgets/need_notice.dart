@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/group.dart';
 
 /// What is missing before joining or proposing, and where it is done.
@@ -30,7 +31,7 @@ class NeedNotice extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppTheme.panelShape,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

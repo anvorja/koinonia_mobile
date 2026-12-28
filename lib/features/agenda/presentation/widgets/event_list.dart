@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/dates/church_dates.dart';
 import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/page_body.dart';
+import '../../../../core/widgets/status_tag.dart';
 import '../../domain/entities/church_event.dart';
 import '../providers/events_providers.dart';
 import 'sign_up.dart';
@@ -66,11 +67,9 @@ class _EventRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (event.cancelled)
-          Text(
-            'Cancelado',
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: theme.colorScheme.error,
-            ),
+          const Padding(
+            padding: EdgeInsets.only(bottom: 4),
+            child: StatusTag('Cancelado'),
           ),
         Text(
           event.title,

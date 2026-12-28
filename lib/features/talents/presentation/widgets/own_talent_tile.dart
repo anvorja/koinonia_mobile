@@ -81,6 +81,7 @@ class _OwnTalentTileState extends ConsumerState<OwnTalentTile> {
                         onConfirm: () => _then(repository.askReview),
                       ),
                     ConfirmButton(
+                      removes: true,
                       label: 'Borrar',
                       message: 'Borraremos «${about.title}» de tus talentos.',
                       confirmLabel: 'Sí, borrar',

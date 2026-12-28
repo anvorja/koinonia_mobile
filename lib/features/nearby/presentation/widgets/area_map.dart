@@ -137,9 +137,9 @@ class _AreaMapState extends State<_AreaMap> {
     final home = widget.view.home;
     if (map == null || home == null) return;
     final dark = widget.view.dark;
-    final accent = dark ? '#8fd3b6' : '#1f5a48';
-    final text = dark ? '#e8efeb' : '#17251f';
-    final halo = dark ? '#14201a' : '#fdfefd';
+    final accent = dark ? '#19e6a2' : '#00754f';
+    final text = dark ? '#f2f3f3' : '#0c0d0d';
+    final halo = dark ? '#070808' : '#ffffff';
     const chosen = ['get', 'selected'];
     await map.addGeoJsonSource('people', _people());
     await map.addGeoJsonSource('home', _collection([_feature(home, const {})]));
@@ -147,7 +147,7 @@ class _AreaMapState extends State<_AreaMap> {
       'people',
       'people',
       CircleLayerProperties(
-        circleColor: ['case', chosen, '#e9be62', accent],
+        circleColor: ['case', chosen, '#ffd25e', accent],
         circleOpacity: const ['case', chosen, 0.65, 0.35],
         circleStrokeColor: accent,
         circleStrokeWidth: 1.5,

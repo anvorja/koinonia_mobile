@@ -70,7 +70,7 @@ class _HomePickerState extends State<HomePicker> with Attempt {
             child: Icon(
               Icons.location_on,
               size: 48,
-              color: colors.primary,
+              color: colors.secondary,
               shadows: [Shadow(color: colors.surface, blurRadius: 6)],
             ),
           ),

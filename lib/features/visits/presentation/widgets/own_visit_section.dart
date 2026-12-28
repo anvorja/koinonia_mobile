@@ -55,6 +55,7 @@ class _Open extends StatelessWidget {
         style: Theme.of(context).textTheme.labelLarge,
       ),
       ConfirmButton(
+        removes: true,
         label: 'Ya no la necesito',
         message: 'Cancelaremos la visita. Puedes pedir otra cuando quieras.',
         confirmLabel: 'Sí, cancelar',

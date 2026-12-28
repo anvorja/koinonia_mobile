@@ -5,6 +5,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/labeled_field.dart';
 import '../../../../core/widgets/page_body.dart';
+import '../../../../core/widgets/status_tag.dart';
 import '../../../../core/widgets/sub_page.dart';
 import '../../domain/entities/office_person.dart';
 import '../providers/office_providers.dart';
@@ -112,11 +113,10 @@ class _Person extends StatelessWidget {
                 : roles.join(', '),
             style: quiet,
           ),
-          if (person.suspended)
-            Text(
-              ['Cuenta suspendida', ?person.reason].join('. Motivo: '),
-              style: TextStyle(color: theme.colorScheme.error),
-            ),
+          if (person.suspended) ...[
+            const StatusTag('Cuenta suspendida'),
+            if (person.reason case final reason?) Text('Motivo: $reason'),
+          ],
           if (person.canChange) ...[
             const SizedBox(height: 8),
             SuspensionAction(

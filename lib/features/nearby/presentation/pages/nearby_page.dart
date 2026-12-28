@@ -96,6 +96,7 @@ class _NearbyPageState extends ConsumerState<NearbyPage> {
             child: const Text('Me mudé'),
           ),
           ConfirmButton(
+            removes: true,
             label: 'Quitar mi casa',
             message: 'Dejarás de aparecer en Cerca de Ti y de ver a los demás.',
             confirmLabel: 'Sí, quitar',

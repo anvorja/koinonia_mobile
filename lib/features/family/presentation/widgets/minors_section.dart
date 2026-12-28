@@ -70,6 +70,7 @@ class _MinorTile extends StatelessWidget {
             ),
           const SizedBox(height: 6),
           ConfirmButton(
+            removes: true,
             label: switch (status) {
               MinorStatus.open => 'Cancelar solicitud',
               MinorStatus.confirmed => 'Dejar de representar',
