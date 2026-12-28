@@ -1004,6 +1004,7 @@ void main() {
     auth.session = true;
     await open(tester);
     await tapText(tester, 'Perfil');
+    expect(find.text('Ninguno por ahora'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Usar invitación'),
       200,

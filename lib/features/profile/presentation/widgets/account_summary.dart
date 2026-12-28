@@ -28,12 +28,11 @@ class AccountSummary extends ConsumerWidget {
           Text('Correo con el que ingresas', style: muted),
           Text(email, style: text.bodyLarge),
         ],
-        if (account.roles.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          Text('Tus roles', style: muted),
-          for (final name in account.roleNames)
-            Text(name, style: text.bodyLarge),
-        ],
+        const SizedBox(height: 16),
+        Text('Tus roles', style: muted),
+        if (account.roleNames.isEmpty)
+          Text('Ninguno por ahora', style: text.bodyLarge),
+        for (final name in account.roleNames) Text(name, style: text.bodyLarge),
       ],
     );
   }
