@@ -43,6 +43,13 @@ class ProfilePage extends ConsumerWidget {
         if (signedIn) ...[
           Panel(
             children: [
+              if (account.opensOffice)
+                LinkRow(
+                  icon: Icons.admin_panel_settings_outlined,
+                  title: 'Administración',
+                  text: 'Lo que espera una respuesta de la iglesia',
+                  onTap: () => context.push('/perfil/administracion'),
+                ),
               LinkRow(
                 icon: Icons.help_outline,
                 title: 'Manual de usuario',

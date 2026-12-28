@@ -8,6 +8,11 @@ class Account {
     this.roles = const [],
     this.responsibilities = const [],
     this.secondFactorNeeded = false,
+    this.verifiesPeople = false,
+    this.suspendsPeople = false,
+    this.attendsReports = false,
+    this.reviewsPrayers = false,
+    this.approvesGroups = false,
   });
 
   factory Account.fromJson(Map<String, dynamic> json) => Account(
@@ -20,6 +25,11 @@ class Account {
         ?Responsibility.fromJson(item as Map<String, dynamic>),
     ],
     secondFactorNeeded: json['secondFactorNeeded'] as bool? ?? false,
+    verifiesPeople: json['verifiesPeople'] as bool? ?? false,
+    suspendsPeople: json['suspendsPeople'] as bool? ?? false,
+    attendsReports: json['attendsReports'] as bool? ?? false,
+    reviewsPrayers: json['reviewsPrayers'] as bool? ?? false,
+    approvesGroups: json['approvesGroups'] as bool? ?? false,
   );
 
   final String? displayName;
@@ -47,6 +57,16 @@ class Account {
 
   /// Some roles wait until this person signs in with a second factor.
   final bool secondFactorNeeded;
+
+  final bool verifiesPeople;
+  final bool suspendsPeople;
+  final bool attendsReports;
+  final bool reviewsPrayers;
+  final bool approvesGroups;
+
+  /// Has something to do in the administration of the phone.
+  bool get opensOffice =>
+      verifiesPeople || suspendsPeople || attendsReports || reviewsPrayers;
 }
 
 /// A role that only works in one group, ministry or sector.

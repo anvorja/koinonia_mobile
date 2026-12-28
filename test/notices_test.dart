@@ -143,7 +143,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Denuncia urgente'), findsOneWidget);
     expect(find.text('Algo nuevo'), findsOneWidget);
-    expect(find.textContaining('desde la web'), findsOneWidget);
+    expect(find.textContaining('desde la web'), findsNothing);
     expect(notices.readUntil, DateTime.utc(2026, 12, 26, 15));
     expect(notices.reads, 2);
     expect(
