@@ -17,6 +17,18 @@ class OwnName extends StatefulWidget {
 class _OwnNameState extends State<OwnName> {
   bool _editing = false;
 
+  void _close() => setState(() => _editing = false);
+
+  /// Whoever goes to another page or tab finds it closed when they return.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final inFront =
+        TickerMode.valuesOf(context).enabled &&
+        (ModalRoute.isCurrentOf(context) ?? true);
+    if (!inFront) _editing = false;
+  }
+
   Future<void> _copyCode() async {
     await Clipboard.setData(ClipboardData(text: widget.account.code));
     if (!mounted) return;
@@ -30,8 +42,13 @@ class _OwnNameState extends State<OwnName> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final name = widget.account.displayName;
-    if (name == null || _editing) {
-      return ProfileNameForm(onSaved: () => setState(() => _editing = false));
+    if (name == null) return ProfileNameForm(onSaved: _close);
+    if (_editing) {
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (_, _) => _close(),
+        child: ProfileNameForm(onSaved: _close, onClose: _close),
+      );
     }
     return Row(
       spacing: 8,

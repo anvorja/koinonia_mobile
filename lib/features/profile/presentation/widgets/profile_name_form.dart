@@ -7,9 +7,12 @@ import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../providers/profile_providers.dart';
 
 class ProfileNameForm extends ConsumerStatefulWidget {
-  const ProfileNameForm({super.key, this.onSaved});
+  const ProfileNameForm({super.key, this.onSaved, this.onClose});
 
   final VoidCallback? onSaved;
+
+  /// Leaves without saving. Null when there is no name to go back to.
+  final VoidCallback? onClose;
 
   @override
   ConsumerState<ProfileNameForm> createState() => _ProfileNameFormState();
@@ -67,9 +70,20 @@ class _ProfileNameFormState extends ConsumerState<ProfileNameForm> {
             'Lo ves tú y quienes administran la iglesia. La comunidad, solo '
             'si lo decides en «Privacidad».',
       ),
-      FilledButton(
-        onPressed: _busy ? null : _save,
-        child: Text(_busy ? 'Guardando…' : 'Guardar nombre'),
+      Wrap(
+        spacing: 12,
+        runSpacing: 4,
+        children: [
+          FilledButton(
+            onPressed: _busy ? null : _save,
+            child: Text(_busy ? 'Guardando…' : 'Guardar nombre'),
+          ),
+          if (widget.onClose case final close?)
+            OutlinedButton(
+              onPressed: _busy ? null : close,
+              child: const Text('Volver'),
+            ),
+        ],
       ),
     ],
   );
