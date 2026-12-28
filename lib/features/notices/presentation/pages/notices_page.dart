@@ -103,6 +103,8 @@ class _NoticeRow extends StatelessWidget {
         Icons.verified_user_outlined,
         '/perfil/verificacion',
       ),
+      // The office answers on the web.
+      'VERIFICATION_WAITING' => (Icons.how_to_reg_outlined, null),
       'URGENT_REPORT' => (Icons.shield_outlined, null),
       'CONTACT_ASKED' ||
       'CONTACT_ANSWERED' => (Icons.handshake_outlined, '/talentos/contactos'),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../auth/domain/entities/account.dart';
 import 'profile_name_form.dart';
@@ -16,6 +17,14 @@ class OwnName extends StatefulWidget {
 class _OwnNameState extends State<OwnName> {
   bool _editing = false;
 
+  Future<void> _copyCode() async {
+    await Clipboard.setData(ClipboardData(text: widget.account.code));
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Código copiado')));
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -25,7 +34,7 @@ class _OwnNameState extends State<OwnName> {
       return ProfileNameForm(onSaved: () => setState(() => _editing = false));
     }
     return Row(
-      spacing: 16,
+      spacing: 8,
       children: [
         ExcludeSemantics(
           child: CircleAvatar(
@@ -54,6 +63,11 @@ class _OwnNameState extends State<OwnName> {
               ),
             ],
           ),
+        ),
+        IconButton(
+          onPressed: _copyCode,
+          tooltip: 'Copiar tu código',
+          icon: const Icon(Icons.copy_outlined, size: 22),
         ),
         IconButton(
           onPressed: () => setState(() => _editing = true),

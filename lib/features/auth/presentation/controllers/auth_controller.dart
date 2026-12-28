@@ -21,6 +21,13 @@ final authControllerProvider = AsyncNotifierProvider<AuthController, Account?>(
   AuthController.new,
 );
 
+/// The email this person signs in with.
+final ownEmailProvider = FutureProvider<String?>((ref) {
+  // The account is read first, and renews the session if it was old.
+  ref.watch(authControllerProvider);
+  return ref.watch(authRepositoryProvider).email();
+});
+
 /// The account of the person using the app; null for a visitor.
 class AuthController extends AsyncNotifier<Account?> {
   @override

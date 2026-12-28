@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:koinonia_mobile/core/error/app_failure.dart';
@@ -44,6 +45,18 @@ class _Identity implements IdentityClient {
 }
 
 void main() {
+  test('the email comes from what the provider says, if it can be read', () {
+    String? email(String? identity) =>
+        SessionTokens(access: 'a', expiresAt: _now, identity: identity).email;
+    String token(String claims) =>
+        'h.${base64Url.encode(utf8.encode(claims)).replaceAll('=', '')}.s';
+    expect(email(token('{"email":"ana@ejemplo.test"}')), 'ana@ejemplo.test');
+    expect(email(token('{"sub":"1"}')), isNull);
+    expect(email(token('nada')), isNull);
+    expect(email('h.%.s'), isNull);
+    expect(email(null), isNull);
+  });
+
   test('each provider is asked for the second factor in its own way', () {
     Map<String, String> ask({required bool cognito, required bool second}) =>
         OidcIdentityClient.signInParameters(

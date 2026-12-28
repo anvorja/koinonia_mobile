@@ -8,5 +8,8 @@ abstract interface class AuthRepository {
 
   Future<void> signOut();
 
+  /// The one this person signs in with; null when it is not known.
+  Future<String?> email();
+
   Future<Account> fetchAccount();
 }
