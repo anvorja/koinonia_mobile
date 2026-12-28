@@ -19,8 +19,8 @@ class MapLegend extends StatelessWidget {
         ),
         _Mark(
           size: 20,
-          fill: colors.primary.withValues(alpha: 0.35),
-          line: colors.primary,
+          fill: colors.secondary.withValues(alpha: 0.35),
+          line: colors.secondary,
           text:
               'Alguien de la comunidad vive por esta zona, no en ese punto '
               'exacto.',

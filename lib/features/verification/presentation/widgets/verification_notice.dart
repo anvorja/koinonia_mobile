@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../providers/declaration_providers.dart';
 
 /// On the home page of who is not in the community yet.
@@ -33,7 +34,7 @@ class VerificationNotice extends ConsumerWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppTheme.panelShape,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

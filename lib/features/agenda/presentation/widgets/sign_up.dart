@@ -73,7 +73,7 @@ class _SignUpState extends ConsumerState<SignUp> with Attempt {
                 Icon(
                   Icons.check_circle_outline,
                   size: 20,
-                  color: theme.colorScheme.primary,
+                  color: theme.colorScheme.secondary,
                 ),
                 Expanded(
                   child: Text(

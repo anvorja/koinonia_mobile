@@ -46,7 +46,6 @@ class _NeighbourSearchState extends ConsumerState<NeighbourSearch> {
                 label: Text(each.label),
                 selected: each == _within,
                 showCheckmark: false,
-                shape: const StadiumBorder(),
                 side: BorderSide(
                   color: each == _within ? colors.primary : colors.outline,
                 ),

@@ -70,6 +70,7 @@ class _RelativeTile extends StatelessWidget {
             )
           else
             ConfirmButton(
+              removes: true,
               label: confirmed ? 'Quitar' : 'Cancelar solicitud',
               message: confirmed
                   ? 'Tú y $name dejarán de aparecer como familiares. Para '

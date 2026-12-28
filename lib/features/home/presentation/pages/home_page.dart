@@ -154,8 +154,8 @@ class _VisitorWelcome extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(24),
     decoration: BoxDecoration(
-      color: AppTheme.olive,
-      borderRadius: BorderRadius.circular(24),
+      color: AppTheme.brand,
+      borderRadius: AppTheme.panelShape,
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -164,13 +164,13 @@ class _VisitorWelcome extends StatelessWidget {
           '¿Es tu primera vez aquí?',
           style: Theme.of(
             context,
-          ).textTheme.headlineSmall?.copyWith(color: Colors.white),
+          ).textTheme.headlineSmall?.copyWith(color: AppTheme.onBrand),
         ),
         const SizedBox(height: 8),
         const Text(
           'Te contamos cómo es una visita, cuándo nos reunimos y en qué '
           'creemos.',
-          style: TextStyle(color: Color(0xFFDFEBE5)),
+          style: TextStyle(color: AppTheme.onBrandQuiet),
         ),
         const SizedBox(height: 20),
         Wrap(
@@ -179,17 +179,17 @@ class _VisitorWelcome extends StatelessWidget {
           children: [
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: AppTheme.gold,
-                foregroundColor: AppTheme.ink,
+                backgroundColor: AppTheme.go,
+                foregroundColor: AppTheme.onGo,
               ),
               onPressed: () => context.go('/primeros-pasos'),
               child: const Text('Conocer la iglesia'),
             ),
             SignInButton(
               style: FilledButton.styleFrom(
-                backgroundColor: AppTheme.olive,
-                foregroundColor: Colors.white,
-                side: const BorderSide(color: Color(0xFFDFEBE5)),
+                backgroundColor: AppTheme.brand,
+                foregroundColor: AppTheme.onBrand,
+                side: const BorderSide(color: AppTheme.onBrandQuiet),
               ),
             ),
           ],
@@ -197,7 +197,7 @@ class _VisitorWelcome extends StatelessWidget {
         const SizedBox(height: 16),
         const Text(
           SignInButton.codeNotice,
-          style: TextStyle(color: Color(0xFFDFEBE5)),
+          style: TextStyle(color: AppTheme.onBrandQuiet),
         ),
       ],
     ),
@@ -212,7 +212,7 @@ class _AskName extends StatelessWidget {
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
       color: Theme.of(context).colorScheme.secondaryContainer,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: AppTheme.panelShape,
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,

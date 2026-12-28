@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+
 /// A section title that opens its page, with a few words below.
 class SectionLink extends StatelessWidget {
   const SectionLink({
@@ -22,7 +24,7 @@ class SectionLink extends StatelessWidget {
       button: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppTheme.controlShape,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
           child: Row(

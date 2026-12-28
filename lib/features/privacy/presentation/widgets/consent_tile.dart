@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/error/app_failure.dart';
+import '../../../../core/widgets/removal_dialog.dart';
 import '../../../family/presentation/providers/family_providers.dart';
 import '../../../nearby/presentation/providers/nearby_providers.dart';
 import '../../../talents/presentation/providers/talents_providers.dart';
@@ -68,25 +69,15 @@ class _ConsentTileState extends ConsumerState<ConsentTile> {
 
   Future<bool?> _confirm() => showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('¿Borrar lo que escribiste?'),
-      content: const Text(
-        'Borraremos el teléfono, el barrio, la dirección, la fecha de '
-        'nacimiento y la presentación, tus talentos, tus contactos, tu familia '
-        'y tu hogar, tu punto en el mapa, y tu solicitud de verificación si '
-        'espera respuesta. Se apagarán los demás permisos. Los datos oficiales '
-        'de la iglesia no cambian.',
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Volver'),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: const Text('Borrar y desactivar'),
-        ),
-      ],
+    builder: (_) => const RemovalDialog(
+      title: '¿Borrar lo que escribiste?',
+      message:
+          'Borraremos el teléfono, el barrio, la dirección, la fecha de '
+          'nacimiento y la presentación, tus talentos, tus contactos, tu familia '
+          'y tu hogar, tu punto en el mapa, y tu solicitud de verificación si '
+          'espera respuesta. Se apagarán los demás permisos. Los datos oficiales '
+          'de la iglesia no cambian.',
+      confirmLabel: 'Borrar y desactivar',
     ),
   );
 

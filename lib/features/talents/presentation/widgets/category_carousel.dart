@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/talent.dart';
 
 /// Cards that slide sideways, one for each area.
@@ -96,7 +97,7 @@ class _Card extends StatelessWidget {
       width: 160,
       child: Material(
         color: colors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppTheme.controlShape,
         clipBehavior: Clip.antiAlias,
         child: Semantics(
           button: true,
@@ -107,12 +108,12 @@ class _Card extends StatelessWidget {
               children: [
                 Container(
                   height: 80,
-                  color: strong ? colors.primary : colors.secondaryContainer,
+                  color: strong ? colors.secondary : colors.secondaryContainer,
                   child: Icon(
                     icon,
                     size: 40,
                     color: strong
-                        ? colors.onPrimary
+                        ? colors.onSecondary
                         : colors.onSecondaryContainer,
                   ),
                 ),

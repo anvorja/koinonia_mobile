@@ -31,7 +31,7 @@ class TalentFacts extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 8,
             children: [
-              Icon(Icons.verified_outlined, color: theme.colorScheme.primary),
+              Icon(Icons.verified_outlined, color: theme.colorScheme.secondary),
               Expanded(
                 child: Text(
                   'Documento revisado por la iglesia',

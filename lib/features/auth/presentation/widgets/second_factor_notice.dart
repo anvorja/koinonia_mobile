@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import 'sign_in_button.dart';
 
 /// Shown while the roles of the person wait for a second factor.
@@ -13,7 +14,7 @@ class SecondFactorNotice extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: theme.colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppTheme.panelShape,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

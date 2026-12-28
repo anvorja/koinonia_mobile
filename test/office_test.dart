@@ -288,7 +288,7 @@ void main() {
     await open(tester, '/denuncias');
     await tap(tester, 'Desbloquear');
     expect(find.textContaining('Nadie se ha hecho cargo'), findsOneWidget);
-    await tester.tap(find.textContaining('Violencia', findRichText: true));
+    await tester.tap(find.textContaining('Violencia'));
     await tester.pumpAndSettle();
     await tap(tester, 'Hacerme cargo');
     expect(find.text('Luis, código 0000AAAA'), findsOneWidget);
@@ -323,7 +323,7 @@ void main() {
     await tap(tester, 'Suspender cuenta');
     await tester.enterText(find.byType(TextField).last, 'Amenazas');
     await tap(tester, 'Suspender');
-    expect(find.text('Cuenta suspendida. Motivo: Amenazas'), findsOneWidget);
+    expect(find.text('Motivo: Amenazas'), findsOneWidget);
     await tap(tester, 'Reactivar cuenta');
     await tap(tester, 'Sí, reactivar');
     expect(office.done.last, 'reactivate');

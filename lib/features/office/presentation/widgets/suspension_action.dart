@@ -45,6 +45,7 @@ class SuspensionAction extends StatelessWidget {
         )
       : TextAction(
           key: const ValueKey('suspend'),
+          removes: true,
           label: 'Suspender cuenta',
           message:
               '$name no podrá usar su cuenta ni sus roles hasta que la '

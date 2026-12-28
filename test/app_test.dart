@@ -1889,6 +1889,10 @@ void main() {
       GoRouter.of(tester.element(find.byType(NavigationBar))).go(path);
       await tester.pumpAndSettle();
       await tapText(tester, action);
+      if (find.byType(AlertDialog).evaluate().isNotEmpty) {
+        expect(tester.takeException(), isNull);
+        await tapText(tester, 'Volver');
+      }
       await scroll();
     }
   });

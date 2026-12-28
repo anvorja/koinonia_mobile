@@ -5,6 +5,7 @@ import '../../../../core/dates/church_dates.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/page_body.dart';
+import '../../../../core/widgets/status_tag.dart';
 import '../../../../core/widgets/sub_page.dart';
 import '../../domain/entities/office_report.dart';
 import '../providers/office_providers.dart';
@@ -33,16 +34,16 @@ class _Found extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final found = ref.watch(officeReportProvider(id));
-    final theme = Theme.of(context);
     return SubPage(
       title: 'Denuncia',
       children: [
         if (found.value case final report?) ...[
           if (report.listed.urgent && !report.listed.isClosed)
-            Text(
-              'Urgente',
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: theme.colorScheme.error,
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: StatusTag('Urgente'),
               ),
             ),
           SectionTitle(report.listed.category.label),

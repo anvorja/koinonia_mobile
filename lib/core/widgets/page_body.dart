@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+
 /// Scrollable page with the title first and pull to refresh when it applies.
 class PageBody extends StatelessWidget {
   const PageBody({
@@ -94,7 +96,7 @@ class Panel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: Theme.of(context).colorScheme.surfaceContainerLowest,
-    borderRadius: BorderRadius.circular(16),
+    borderRadius: AppTheme.panelShape,
     clipBehavior: Clip.antiAlias,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

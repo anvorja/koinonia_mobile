@@ -103,6 +103,7 @@ class _OwnPrayerTileState extends ConsumerState<OwnPrayerTile> with Attempt {
                   onConfirm: () => _change(() => repository.end(prayer)),
                 ),
               ConfirmButton(
+                removes: true,
                 label: 'Borrar',
                 message:
                     'La borramos ahora y para siempre, también para quien la '

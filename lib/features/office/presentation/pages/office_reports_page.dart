@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/dates/church_dates.dart';
 import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/page_body.dart';
+import '../../../../core/widgets/status_tag.dart';
 import '../../../../core/widgets/sub_page.dart';
 import '../../domain/entities/office_report.dart';
 import '../providers/office_providers.dart';
@@ -91,18 +92,14 @@ class _Row extends StatelessWidget {
       _ => 'Nadie se ha hecho cargo',
     };
     return ListTile(
-      title: Text.rich(
-        TextSpan(
-          children: [
-            if (report.urgent && !report.isClosed)
-              TextSpan(
-                text: 'Urgente. ',
-                style: TextStyle(color: theme.colorScheme.error),
-              ),
-            TextSpan(text: report.category.label),
-          ],
-        ),
-        style: theme.textTheme.titleMedium,
+      title: Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(report.category.label, style: theme.textTheme.titleMedium),
+          if (report.urgent && !report.isClosed) const StatusTag('Urgente'),
+        ],
       ),
       subtitle: Text(
         '$state\n${formatDate(toChurchTime(report.sentAt))}',

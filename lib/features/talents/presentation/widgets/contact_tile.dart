@@ -70,6 +70,7 @@ class ContactTile extends ConsumerWidget {
           if (contact.waitsForMe) AnswerContact(contact: contact),
           if (contact.sent && contact.status == ContactStatus.pending)
             ConfirmButton(
+              removes: true,
               label: 'Retirar solicitud',
               message: '${contact.name} ya no podrá responderte.',
               confirmLabel: 'Sí, retirar',
@@ -77,6 +78,7 @@ class ContactTile extends ConsumerWidget {
             ),
           if (accepted)
             ConfirmButton(
+              removes: true,
               label: 'Terminar contacto',
               message:
                   'Ninguno de los dos verá el teléfono del otro. Si alguien ya '

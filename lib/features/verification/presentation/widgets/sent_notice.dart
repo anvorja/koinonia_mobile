@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/dates/church_dates.dart';
 import '../../../../core/error/app_failure.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/labeled_field.dart';
+import '../../../../core/widgets/removal_dialog.dart';
 import '../../domain/entities/declaration.dart';
 import '../providers/declaration_providers.dart';
 
@@ -41,21 +43,11 @@ class _SentNoticeState extends ConsumerState<SentNotice> {
 
   Future<bool?> _confirm() => showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('¿Retirar la solicitud?'),
-      content: const Text(
-        'Borraremos lo que enviaste. Podrás enviarlo de nuevo cuando quieras.',
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Volver'),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: const Text('Borrar y retirar'),
-        ),
-      ],
+    builder: (_) => const RemovalDialog(
+      title: '¿Retirar la solicitud?',
+      message:
+          'Borraremos lo que enviaste. Podrás enviarlo de nuevo cuando quieras.',
+      confirmLabel: 'Borrar y retirar',
     ),
   );
 
@@ -66,7 +58,7 @@ class _SentNoticeState extends ConsumerState<SentNotice> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: theme.colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppTheme.panelShape,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
