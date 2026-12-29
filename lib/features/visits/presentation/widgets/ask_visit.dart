@@ -4,11 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/attempt.dart';
 import '../../../../core/widgets/labeled_field.dart';
-import '../../../../core/widgets/page_body.dart';
 import '../../../privacy/domain/entities/privacy.dart';
 import '../../../privacy/presentation/providers/privacy_providers.dart';
-import '../../../privacy/presentation/widgets/consent_tile.dart';
-import '../../../privacy/presentation/widgets/policy_button.dart';
+import '../../../privacy/presentation/widgets/ask_to_keep.dart';
 import '../providers/visits_providers.dart';
 
 /// Asks for a visit. What is missing is completed here, without going to
@@ -44,17 +42,11 @@ class AskVisit extends ConsumerWidget {
         ),
         if (choices.isGiven(Purpose.personalData))
           _Where(address: data.personal?.address ?? data.official?.address)
-        else ...[
-          const Text('Para saber a dónde ir, primero danos permiso.'),
-          Panel(
-            children: [
-              for (final choice in choices.choices)
-                if (choice.purpose == Purpose.personalData)
-                  ConsentTile(privacy: choices, choice: choice),
-            ],
+        else
+          AskToKeep(
+            why: 'Para saber a dónde ir, primero danos permiso.',
+            privacy: choices,
           ),
-          const PolicyButton(),
-        ],
         Text(
           'En una emergencia, llama primero al 123.',
           style: theme.textTheme.bodyMedium?.copyWith(

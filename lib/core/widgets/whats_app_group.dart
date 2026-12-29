@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../theme/app_theme.dart';
-import 'labeled_field.dart';
+import 'outside_button.dart';
 
 /// A group that a leader made outside. Nobody has to be there to take part.
-class WhatsAppGroup extends StatefulWidget {
+class WhatsAppGroup extends StatelessWidget {
   const WhatsAppGroup(this.link, {super.key});
 
   static const help =
@@ -13,26 +12,6 @@ class WhatsAppGroup extends StatefulWidget {
       'aquí. Lo ven solo las personas que aceptas.';
 
   final String link;
-
-  @override
-  State<WhatsAppGroup> createState() => _WhatsAppGroupState();
-}
-
-class _WhatsAppGroupState extends State<WhatsAppGroup> {
-  bool _failed = false;
-
-  Future<void> _open() async {
-    var opened = false;
-    try {
-      opened = await launchUrl(
-        Uri.parse(widget.link),
-        mode: LaunchMode.externalApplication,
-      );
-    } on Exception {
-      // Said below.
-    }
-    if (mounted) setState(() => _failed = !opened);
-  }
 
   @override
   Widget build(BuildContext context) => Container(
@@ -50,11 +29,7 @@ class _WhatsAppGroupState extends State<WhatsAppGroup> {
           'verán tu número de teléfono. Si no entras, sigues participando '
           'igual y te enteras por aquí.',
         ),
-        OutlinedButton(
-          onPressed: _open,
-          child: const Text('Abrir en WhatsApp'),
-        ),
-        if (_failed) const FormError('No pudimos abrir WhatsApp.'),
+        OutsideButton(label: 'Abrir en WhatsApp', link: link),
       ],
     ),
   );

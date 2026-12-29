@@ -11,6 +11,8 @@ import '../features/groups/presentation/pages/own_groups_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/manual/presentation/pages/manual_page.dart';
 import '../features/nearby/presentation/pages/nearby_page.dart';
+import '../features/newcomers/presentation/pages/company_page.dart';
+import '../features/newcomers/presentation/pages/newcomers_page.dart';
 import '../features/notices/presentation/pages/notices_page.dart';
 import '../features/office/presentation/pages/office_clearances_page.dart';
 import '../features/office/presentation/pages/office_declaration_page.dart';
@@ -61,6 +63,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           branch(
             route('/inicio', const HomePage(), [
               route('avisos', const NoticesPage()),
+              route('acompanamiento', const CompanyPage()),
               route('oracion', const PrayerPage(), [
                 route('mias', const OwnPrayersPage()),
               ]),
@@ -164,6 +167,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 route('personas', const OfficePeoplePage()),
                 route('propuestas', const OfficeGroupsPage()),
                 route('autorizaciones', const OfficeClearancesPage()),
+                route('nuevos', const NewcomersPage()),
                 route('agenda', const OfficeEventsPage(), [
                   GoRoute(
                     path: ':id',

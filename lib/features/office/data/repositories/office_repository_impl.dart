@@ -38,11 +38,18 @@ class OfficeRepositoryImpl implements OfficeRepository {
 
   @override
   Future<int> waiting(OfficeWork work) async {
-    final items = work == OfficeWork.clearances
-        ? ((await _api.get<Map<String, dynamic>>(_clearances))['waiting']
+    // These come with something else around them.
+    final inside = switch (work) {
+      OfficeWork.clearances => 'waiting',
+      OfficeWork.newcomers => 'cases',
+      _ => null,
+    };
+    final path = '$_admin/${work.path}';
+    final items = inside == null
+        ? await _list(path)
+        : ((await _api.get<Map<String, dynamic>>(path))[inside]
                   as List<dynamic>)
-              .cast<Map<String, dynamic>>()
-        : await _list('$_admin/${work.path}');
+              .cast<Map<String, dynamic>>();
     return items.where(work.waits).length;
   }
 

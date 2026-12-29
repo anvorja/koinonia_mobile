@@ -11,6 +11,10 @@ import 'package:koinonia_mobile/features/auth/domain/entities/church_role.dart';
 import 'package:koinonia_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:koinonia_mobile/features/auth/presentation/providers/auth_providers.dart';
 import 'package:koinonia_mobile/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:koinonia_mobile/features/newcomers/domain/entities/newcomer.dart';
+import 'package:koinonia_mobile/features/newcomers/domain/repositories/newcomers_repository.dart';
+import 'package:koinonia_mobile/features/newcomers/presentation/pages/newcomers_page.dart';
+import 'package:koinonia_mobile/features/newcomers/presentation/providers/newcomers_providers.dart';
 import 'package:koinonia_mobile/features/office/domain/entities/office_clearance.dart';
 import 'package:koinonia_mobile/features/office/domain/entities/office_declaration.dart';
 import 'package:koinonia_mobile/features/office/domain/entities/office_event.dart';
@@ -49,6 +53,7 @@ class _Auth implements AuthRepository {
     'reviewsPrayers': true,
     'approvesGroups': true,
     'clearsVolunteers': true,
+    'welcomesPeople': true,
     'editsAgenda': true,
     'grantableRoles': ['SECRETARY', 'GROUP_LEADER', 'TECHNICAL_ADMIN'],
   };
@@ -562,16 +567,68 @@ class _Office implements OfficeRepository {
   }
 }
 
+class _Newcomers implements NewcomersRepository {
+  Company? company;
+  List<Companion> team = [];
+  List<Newcomer> people = [
+    for (final (id, name, mine) in [('n1', 'Beto', false), ('n2', 'Eva', true)])
+      Newcomer(
+        id: id,
+        name: name,
+        reach: Reach(
+          channel: Channel.whatsApp,
+          phone: mine ? '+573007654321' : null,
+          interests: const {Interest.know},
+        ),
+        guest: mine,
+        mine: mine,
+        waiting: !mine,
+        createdAt: DateTime.utc(2026, 12, 27, 15),
+        version: 1,
+      ),
+  ];
+  final sent = <Object?>[];
+
+  @override
+  Future<Company?> own() async => company;
+  @override
+  Future<void> ask(Reach reach, String message, {required bool adult}) async =>
+      sent.add((reach.channel, reach.phone, reach.wishes, message, adult));
+  @override
+  Future<void> leave() async => sent.add('leave');
+  @override
+  Future<NewcomerDesk> desk() async => NewcomerDesk(people: people, team: team);
+  @override
+  Future<void> register(
+    String name,
+    Reach reach, {
+    required bool allowed,
+  }) async => sent.add((name, reach.channel, allowed));
+  @override
+  Future<void> give(Newcomer person, {String? companion}) async =>
+      sent.add(('give', person.id, companion));
+  @override
+  Future<void> release(Newcomer person) async =>
+      sent.add(('release', person.id));
+  @override
+  Future<void> contacted(Newcomer person, String nextStep) async =>
+      sent.add((person.id, nextStep));
+  @override
+  Future<void> end(Newcomer person) async => sent.add(('end', person.id));
+}
+
 void main() {
   late _Auth auth;
   late _Lock lock;
   late _Office office;
+  late _Newcomers newcomers;
 
   setUpAll(() => initializeDateFormatting('es_CO'));
   setUp(() {
     auth = _Auth();
     lock = _Lock();
     office = _Office();
+    newcomers = _Newcomers();
   });
 
   Future<void> open(WidgetTester tester, [String path = '']) async {
@@ -625,6 +682,7 @@ void main() {
               path: 'autorizaciones',
               builder: (_, _) => const OfficeClearancesPage(),
             ),
+            GoRoute(path: 'nuevos', builder: (_, _) => const NewcomersPage()),
             GoRoute(
               path: 'agenda',
               builder: (_, _) => const OfficeEventsPage(),
@@ -662,6 +720,7 @@ void main() {
         overrides: [
           authRepositoryProvider.overrideWithValue(auth),
           officeRepositoryProvider.overrideWithValue(office),
+          newcomersRepositoryProvider.overrideWithValue(newcomers),
           phoneLockProvider.overrideWithValue(lock),
         ],
         child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
@@ -993,6 +1052,55 @@ void main() {
     expect(find.text('Todavía no hay personas autorizadas.'), findsOneWidget);
   });
 
+  testWidgets('the welcome team takes, contacts and registers people', (
+    tester,
+  ) async {
+    await open(tester, '/nuevos');
+    // So tall that the list builds everything.
+    tester.view.physicalSize = const Size(1220, 9000);
+    await tap(tester, 'Desbloquear');
+    // Only who accompanies has the phone.
+    expect(find.text('Abrir WhatsApp'), findsOneWidget);
+    expect(find.text('Elegir quién acompaña'), findsNothing);
+    expect(find.text('Las acompaña alguien más'), findsNothing);
+    await tap(tester, 'Yo le acompaño');
+    await tap(tester, 'Ya hablamos');
+    await tester.enterText(find.byType(TextField), 'Llamarle');
+    await tap(tester, 'Guardar');
+    await tap(tester, 'Que siga otra persona');
+    await tap(tester, 'Sí, que siga otra persona');
+    await tap(tester, 'Terminar');
+    await tap(tester, 'Sí, terminar');
+    await tap(tester, 'Registrar a un visitante');
+    await tester.enterText(find.byType(TextField).first, 'Iván');
+    await tap(tester, 'Registrar');
+    expect(find.textContaining('Elige cómo prefiere'), findsOneWidget);
+    await tap(tester, 'Elige una opción');
+    await tap(tester, 'En persona, en la iglesia');
+    await tap(tester, 'Es mayor de edad y me dio permiso');
+    await tap(tester, 'Registrar');
+    expect(newcomers.sent, [
+      ('give', 'n1', null),
+      ('n2', 'Llamarle'),
+      ('release', 'n2'),
+      ('end', 'n2'),
+      ('Iván', Channel.inPerson, true),
+    ]);
+  });
+
+  testWidgets('a pastor chooses who accompanies', (tester) async {
+    newcomers
+      ..team = [(id: 'a7', name: 'Luz')]
+      ..people = [newcomers.people.first];
+    await open(tester, '/nuevos');
+    await tap(tester, 'Desbloquear');
+    await tap(tester, 'Elegir quién acompaña');
+    await tap(tester, 'Elige a una persona');
+    await tap(tester, 'Luz');
+    await tap(tester, 'Guardar');
+    expect(newcomers.sent, [('give', 'n1', 'a7')]);
+  });
+
   testWidgets('a proposal is sent back with a reason', (tester) async {
     await open(tester, '/propuestas');
     await tap(tester, 'Desbloquear');
@@ -1099,6 +1207,7 @@ void main() {
       '/personas',
       '/propuestas',
       '/autorizaciones',
+      '/nuevos',
       '/agenda',
       '/agenda/e1',
       '/fichas',

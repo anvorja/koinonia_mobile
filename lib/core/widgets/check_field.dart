@@ -5,13 +5,13 @@ class CheckField extends StatelessWidget {
   const CheckField({
     super.key,
     required this.label,
-    required this.help,
+    this.help,
     required this.value,
     required this.onChanged,
   });
 
   final String label;
-  final String help;
+  final String? help;
   final bool value;
   final ValueChanged<bool> onChanged;
 
@@ -19,7 +19,7 @@ class CheckField extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: EdgeInsets.only(bottom: help == null ? 0 : 16),
       child: Material(
         type: MaterialType.transparency,
         child: CheckboxListTile(
@@ -28,12 +28,15 @@ class CheckField extends StatelessWidget {
           controlAffinity: ListTileControlAffinity.leading,
           contentPadding: EdgeInsets.zero,
           title: Text(label, style: theme.textTheme.labelLarge),
-          subtitle: Text(
-            help,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+          subtitle: switch (help) {
+            final help? => Text(
+              help,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
-          ),
+            null => null,
+          },
         ),
       ),
     );
