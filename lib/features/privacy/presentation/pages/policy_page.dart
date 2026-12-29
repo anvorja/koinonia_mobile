@@ -22,8 +22,7 @@ class PolicyPage extends ConsumerWidget {
       title: policy?.title ?? 'Política de datos',
       description: policy == null
           ? null
-          : 'Versión ${policy.version}, publicada el '
-                '${formatDate(toChurchTime(policy.publishedAt))}.',
+          : 'Publicada el ${formatDate(toChurchTime(policy.publishedAt))}.',
       children: [
         if (policy != null)
           for (final (title, body) in policy.sections) ...[
