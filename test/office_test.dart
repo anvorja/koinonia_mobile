@@ -52,6 +52,7 @@ class _Auth implements AuthRepository {
   Map<String, Object?> flags = {
     'verifiesPeople': true,
     'suspendsPeople': true,
+    'closesAccounts': true,
     'attendsReports': true,
     'reviewsPrayers': true,
     'approvesGroups': true,
@@ -217,6 +218,10 @@ class _Office implements OfficeRepository {
         'displayName': 'Luis',
         'code': '0000AAAA',
         'suspended': done.contains('suspend Amenazas'),
+        'closed': done.lastOrNull == 'close Lo pidió 0000AAAA',
+        'closure': done.lastOrNull == 'close Lo pidió 0000AAAA'
+            ? {'reason': 'Lo pidió', 'lastDay': '2027-01-28'}
+            : null,
         'self': false,
         'superAdmin': false,
         'suspension': done.contains('suspend Amenazas')
@@ -256,6 +261,16 @@ class _Office implements OfficeRepository {
     }
     done.add('suspend $reason');
   }
+
+  @override
+  Future<void> closeAccount(
+    String personId,
+    String reason,
+    String code,
+  ) async => done.add('close $reason $code');
+
+  @override
+  Future<void> reopenAccount(String personId) async => done.add('reopen');
 
   @override
   Future<void> reactivate(String personId) async => done.add('reactivate');
@@ -880,6 +895,35 @@ void main() {
     await tap(tester, 'Terminar');
     expect(office.done.last, 'close MEASURES Gracias por avisar. 3');
     expect(find.text('Abrirla de nuevo'), findsOneWidget);
+  });
+
+  testWidgets('an account is deleted with its code, and that is undone', (
+    tester,
+  ) async {
+    await open(tester, '/personas');
+    await tap(tester, 'Desbloquear');
+    expect(find.text('Borrar cuenta'), findsNothing);
+    await tester.enterText(find.byType(TextField), 'luis');
+    await tap(tester, 'Buscar');
+    await tap(tester, 'Borrar cuenta');
+    // The search field above may be out of the screen.
+    Finder code() {
+      final fields = find.byType(TextField);
+      return fields.at(fields.evaluate().length - 2);
+    }
+
+    await tester.enterText(code(), '0000bbbb');
+    await tester.enterText(find.byType(TextField).last, 'Lo pidió');
+    await tap(tester, 'Borrar para siempre');
+    expect(find.text('Ese no es el código de esta persona.'), findsOneWidget);
+    await tester.enterText(code(), '0000aaaa');
+    await tap(tester, 'Borrar para siempre');
+    expect(office.done.last, 'close Lo pidió 0000AAAA');
+    expect(find.textContaining('28 de enero de 2027'), findsOneWidget);
+    expect(find.text('Suspender cuenta'), findsNothing);
+    await tap(tester, 'Deshacer el borrado');
+    await tap(tester, 'Sí, deshacer');
+    expect(office.done.last, 'reopen');
   });
 
   testWidgets('a person is found, suspended and given back the access', (

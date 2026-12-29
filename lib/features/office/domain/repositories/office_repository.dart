@@ -41,6 +41,11 @@ abstract interface class OfficeRepository {
 
   Future<void> suspend(String personId, String reason, {DateTime? lastDay});
 
+  /// Everything of the person is erased after a while. The [code] is theirs.
+  Future<void> closeAccount(String personId, String reason, String code);
+
+  Future<void> reopenAccount(String personId);
+
   Future<void> reactivate(String personId);
 
   Future<List<WaitingDeclaration>> declarations();

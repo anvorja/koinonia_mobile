@@ -11,6 +11,7 @@ import '../../../../core/widgets/sub_page.dart';
 import '../../../auth/domain/entities/account.dart';
 import '../../domain/entities/office_person.dart';
 import '../providers/office_providers.dart';
+import '../widgets/closure_action.dart';
 import '../widgets/give_role.dart';
 import '../widgets/office_gate.dart';
 import '../widgets/suspension_action.dart';
@@ -143,11 +144,18 @@ class _Person extends StatelessWidget {
               Text('Hasta el ${formatDate(day)}'),
             if (person.reason case final reason?) Text('Motivo: $reason'),
           ],
+          if (person.closed) ...[
+            const StatusTag('Cuenta borrada'),
+            if (person.undoUntil case final day?)
+              Text('Se puede deshacer hasta el ${formatDate(day)}.'),
+            if (person.closedReason case final reason?) Text('Motivo: $reason'),
+          ],
           if (offers.isNotEmpty) ...[
             const SizedBox(height: 8),
             GiveRole(person: person, options: offers),
           ],
           if (account.suspendsPeople &&
+              !person.closed &&
               person.isBelow(account.grantableRoles)) ...[
             const SizedBox(height: 8),
             SuspensionAction(
@@ -155,6 +163,11 @@ class _Person extends StatelessWidget {
               name: person.name,
               suspended: person.suspended,
             ),
+          ],
+          if (account.closesAccounts &&
+              person.isBelow(account.grantableRoles)) ...[
+            const SizedBox(height: 8),
+            ClosureAction(person: person),
           ],
         ],
       ),
