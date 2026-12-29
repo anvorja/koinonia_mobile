@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter_appauth/flutter_appauth.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:koinonia_mobile/core/config/app_config.dart';
 import 'package:koinonia_mobile/core/error/app_failure.dart';
 import 'package:koinonia_mobile/features/auth/data/datasources/identity_client.dart';
 import 'package:koinonia_mobile/features/auth/data/datasources/session_manager.dart';
@@ -24,6 +26,21 @@ class _Store implements TokenStore {
   Future<void> write(SessionTokens tokens) async => saved = tokens;
   @override
   Future<void> clear() async => saved = null;
+}
+
+/// Keeps what is asked, and answers as if the page had been closed.
+class _AppAuth extends FlutterAppAuth {
+  late AuthorizationTokenRequest asked;
+  @override
+  Future<AuthorizationTokenResponse> authorizeAndExchangeCode(
+    AuthorizationTokenRequest request,
+  ) {
+    asked = request;
+    throw FlutterAppAuthUserCancelledException(
+      code: 'x',
+      platformErrorDetails: FlutterAppAuthPlatformErrorDetails(),
+    );
+  }
 }
 
 class _Identity implements IdentityClient {
@@ -57,16 +74,57 @@ void main() {
     expect(email(null), isNull);
   });
 
-  test('each provider is asked for the second factor in its own way', () {
-    Map<String, String> ask({required bool cognito, required bool second}) =>
-        OidcIdentityClient.signInParameters(
-          cognito: cognito,
-          secondFactor: second,
-        );
-    expect(ask(cognito: false, second: false), isEmpty);
-    expect(ask(cognito: false, second: true), {'acr_values': '2'});
-    expect(ask(cognito: true, second: false), {'lang': 'es'});
-    expect(ask(cognito: true, second: true), {'lang': 'es', 'prompt': 'login'});
+  test('each provider is asked for the second factor in its own way', () async {
+    Future<AuthorizationTokenRequest> ask(
+      String issuer, {
+      required bool second,
+    }) async {
+      final appAuth = _AppAuth();
+      final client = OidcIdentityClient(
+        appAuth,
+        AppConfig(
+          backendUrl: 'https://koinonia.test',
+          identityIssuer: issuer,
+          identityClientId: 'app',
+          mapUrl: 'https://koinonia.test',
+        ),
+      );
+      expect(await client.signIn(secondFactor: second), isNull);
+      // AppAuth has its own fields for these, and on Android it closes the app
+      // when they come among the additional parameters.
+      expect(
+        appAuth.asked.additionalParameters!.keys.toSet().intersection(const {
+          'client_id',
+          'code_challenge',
+          'code_challenge_method',
+          'display',
+          'login_hint',
+          'nonce',
+          'prompt',
+          'redirect_uri',
+          'response_mode',
+          'response_type',
+          'scope',
+          'state',
+        }),
+        isEmpty,
+      );
+      return appAuth.asked;
+    }
+
+    const cognito = 'https://cognito-idp.us-east-2.amazonaws.com/pool';
+    const keycloak = 'https://id.koinonia.test/realms/koinonia';
+    var asked = await ask(cognito, second: true);
+    expect(asked.promptValues, ['login']);
+    expect(asked.additionalParameters, {'lang': 'es'});
+    asked = await ask(cognito, second: false);
+    expect(asked.promptValues, isNull);
+    expect(asked.additionalParameters, {'lang': 'es'});
+    asked = await ask(keycloak, second: true);
+    expect(asked.promptValues, isNull);
+    expect(asked.additionalParameters, {'acr_values': '2'});
+    asked = await ask(keycloak, second: false);
+    expect(asked.additionalParameters, isEmpty);
   });
 
   late _Identity identity;
