@@ -33,6 +33,12 @@ class PrivacyLinks extends StatelessWidget {
       '/perfil/visitas',
     ),
     (
+      Icons.home_outlined,
+      'Acompañamiento en casa',
+      'Compañía o ayuda en tu casa',
+      '/perfil/acompanamiento',
+    ),
+    (
       Icons.visibility_outlined,
       'Privacidad',
       'Decide quién ve lo tuyo',

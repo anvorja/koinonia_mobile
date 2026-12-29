@@ -41,7 +41,7 @@ class OfficeRepositoryImpl implements OfficeRepository {
     // These come with something else around them.
     final inside = switch (work) {
       OfficeWork.clearances => 'waiting',
-      OfficeWork.newcomers => 'cases',
+      OfficeWork.newcomers || OfficeWork.care => 'cases',
       _ => null,
     };
     final path = '$_admin/${work.path}';
@@ -50,7 +50,12 @@ class OfficeRepositoryImpl implements OfficeRepository {
         : ((await _api.get<Map<String, dynamic>>(path))[inside]
                   as List<dynamic>)
               .cast<Map<String, dynamic>>();
-    return items.where(work.waits).length;
+    final incidents = work == OfficeWork.care
+        ? (await _list(
+            '$_admin/care-incidents',
+          )).where((each) => each['reviewedAt'] == null).length
+        : 0;
+    return items.where(work.waits).length + incidents;
   }
 
   @override

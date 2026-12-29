@@ -171,6 +171,12 @@ class _NoticeRow extends StatelessWidget {
         Icons.waving_hand_outlined,
         '/inicio/acompanamiento',
       ),
+      'CARE_WAITING' || 'CARE_INCIDENT' => (
+        Icons.home_outlined,
+        '/perfil/administracion/acompanamiento',
+      ),
+      'CARE_VISIT' ||
+      'CARE_CHANGED' => (Icons.home_outlined, '/perfil/acompanamiento'),
       'TRIP_ASKED' ||
       'TRIP_LEFT' ||
       'TRIP_CHANGED' => (Icons.directions_car_outlined, '/inicio/transporte'),

@@ -11,7 +11,8 @@ enum OfficeWork {
   visits('Visitas', 'visits', 'visitas'),
   groups('Propuestas de grupos', 'groups', 'propuestas'),
   clearances('Tareas delicadas', 'clearances', 'autorizaciones'),
-  newcomers('Personas nuevas', 'newcomers', 'nuevos');
+  newcomers('Personas nuevas', 'newcomers', 'nuevos'),
+  care('Acompañamiento en casa', 'care', 'acompanamiento');
 
   const OfficeWork(this.label, this.path, [this.page]);
 
@@ -30,6 +31,7 @@ enum OfficeWork {
     groups => account.approvesGroups,
     clearances => account.clearsVolunteers,
     newcomers => account.welcomesPeople,
+    care => account.caresAtHome,
     _ => account.verifiesPeople,
   };
 
@@ -37,6 +39,9 @@ enum OfficeWork {
   bool waits(Map<String, dynamic> item) => switch (this) {
     prayers || groups || clearances => item['own'] != true,
     newcomers => item['waiting'] == true,
+    care =>
+      item['status'] == 'WAITING' ||
+          item['mine'] == true && item['talkPending'] == true,
     visits => item['status'] == 'REQUESTED',
     minors => item['status'] == 'OPEN',
     _ => true,
