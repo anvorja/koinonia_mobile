@@ -42,6 +42,9 @@ import 'package:koinonia_mobile/features/office/presentation/pages/office_report
 import 'package:koinonia_mobile/features/office/presentation/pages/office_reports_page.dart';
 import 'package:koinonia_mobile/features/office/presentation/pages/office_visits_page.dart';
 import 'package:koinonia_mobile/features/office/presentation/providers/office_providers.dart';
+import 'package:koinonia_mobile/features/territory/domain/entities/territory.dart';
+import 'package:koinonia_mobile/features/territory/presentation/pages/coverage_page.dart';
+import 'package:koinonia_mobile/features/territory/presentation/providers/territory_providers.dart';
 import 'package:koinonia_mobile/features/visits/domain/entities/visit.dart';
 import 'package:koinonia_mobile/features/volunteers/domain/entities/volunteering.dart';
 
@@ -74,6 +77,41 @@ class _Auth implements AuthRepository {
     ...flags,
   });
 }
+
+final summary = TerritorialSummary.fromJson({
+  'at': '2026-12-29T15:00:00Z',
+  'source': 'Alcaldía',
+  'needed': 15,
+  'wholeCity': false,
+  'sectors': ['Sur'],
+  'ownAreas': 2,
+  'interested': null,
+  'areas': [
+    {
+      'code': '1',
+      'name': 'San Antonio',
+      'comuna': '03',
+      'interested': 16,
+      'groups': 1,
+      'free': 2,
+      'near': 0,
+      'state': 'NEEDS_GROUP',
+    },
+    {
+      'code': '2',
+      'name': 'Meléndez',
+      'comuna': '19',
+      'interested': null,
+      'groups': 0,
+      'free': 0,
+      'near': 0,
+      'state': 'FEW',
+    },
+  ],
+  'unknown': null,
+  'outside': null,
+  'unplaced': null,
+});
 
 class _Lock implements PhoneLock {
   Unlock answer = Unlock.done;
@@ -683,6 +721,7 @@ void main() {
               builder: (_, _) => const OfficeClearancesPage(),
             ),
             GoRoute(path: 'nuevos', builder: (_, _) => const NewcomersPage()),
+            GoRoute(path: 'cobertura', builder: (_, _) => const CoveragePage()),
             GoRoute(
               path: 'agenda',
               builder: (_, _) => const OfficeEventsPage(),
@@ -722,6 +761,7 @@ void main() {
           officeRepositoryProvider.overrideWithValue(office),
           newcomersRepositoryProvider.overrideWithValue(newcomers),
           phoneLockProvider.overrideWithValue(lock),
+          territorialSummaryProvider.overrideWith((_) async => summary),
         ],
         child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
       ),
@@ -736,6 +776,24 @@ void main() {
     await tester.tap(target);
     await tester.pumpAndSettle();
   }
+
+  testWidgets('a coordinator only sees numbers, and never a small one', (
+    tester,
+  ) async {
+    auth.flags = {'seesCoverage': true};
+    await open(tester);
+    await tap(tester, 'Desbloquear');
+    expect(find.text('Fichas'), findsNothing);
+    await tap(tester, 'Dónde faltan grupos');
+    expect(find.text('Falta un grupo'), findsOneWidget);
+    expect(
+      find.text('16 esperan. 1 grupo con 2 cupos. 0 cupos en barrios vecinos.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Menos de 5 esperan'), findsOneWidget);
+    expect(find.textContaining('ni el total'), findsOneWidget);
+    expect(find.text('Sin contar en ningún barrio'), findsNothing);
+  });
 
   testWidgets('nothing is read until the phone is unlocked', (tester) async {
     lock.answer = Unlock.missing;
@@ -759,6 +817,7 @@ void main() {
     auth.flags = {'secondFactorNeeded': true};
     await open(tester);
     expect(find.text('Confirma que eres tú'), findsOneWidget);
+    expect(find.textContaining('en cada dispositivo'), findsOneWidget);
     expect(find.text('Desbloquear'), findsNothing);
   });
 

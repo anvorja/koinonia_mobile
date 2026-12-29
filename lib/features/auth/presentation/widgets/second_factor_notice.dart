@@ -35,6 +35,12 @@ class SecondFactorNotice extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           const SignInButton(secondFactor: true),
+          const SizedBox(height: 12),
+          Text(
+            'El código se confirma en cada dispositivo. Si ya lo hiciste en la '
+            'página web, falta hacerlo en este celular.',
+            style: theme.textTheme.bodySmall,
+          ),
         ],
       ),
     );
