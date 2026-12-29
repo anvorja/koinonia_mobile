@@ -1,31 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/widgets/attempt.dart';
 import '../../../../core/widgets/labeled_field.dart';
 import '../../domain/entities/visit.dart';
-import '../providers/visits_providers.dart';
 
 /// Each reading is recorded, so it happens only when asked for. The address is
 /// not kept anywhere.
-class AddressReader extends ConsumerStatefulWidget {
-  const AddressReader({super.key, required this.visitId});
+class AddressReader extends StatefulWidget {
+  const AddressReader({super.key, required this.read});
 
-  final String visitId;
+  final Future<HomeAddress> Function() read;
 
   @override
-  ConsumerState<AddressReader> createState() => _AddressReaderState();
+  State<AddressReader> createState() => _AddressReaderState();
 }
 
-class _AddressReaderState extends ConsumerState<AddressReader> with Attempt {
+class _AddressReaderState extends State<AddressReader> with Attempt {
   HomeAddress? _read;
 
-  Future<void> _open() => attempt(
-    () async => _read = await ref
-        .read(visitsRepositoryProvider)
-        .address(widget.visitId),
-  );
+  Future<void> _open() => attempt(() async => _read = await widget.read());
 
   @override
   Widget build(BuildContext context) {
