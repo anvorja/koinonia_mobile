@@ -188,6 +188,16 @@ class HomePage extends ConsumerWidget {
           const Divider(),
           const SizedBox(height: 12),
           SectionLink(
+            title: 'Talleres y mentorías',
+            text:
+                'Aprende de otras personas o enseña lo que sabes. Todo es '
+                'gratis.',
+            onTap: () => context.go('/inicio/talleres'),
+          ),
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 12),
+          SectionLink(
             title: 'Emergencias',
             text:
                 'Si pasa algo grave, aquí dices si estás bien, pides ayuda o '

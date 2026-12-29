@@ -50,6 +50,7 @@ class _Panel extends ConsumerWidget {
                       OfficeWork.clearances => Icons.verified_user_outlined,
                       OfficeWork.newcomers => Icons.waving_hand_outlined,
                       OfficeWork.care => Icons.home_outlined,
+                      OfficeWork.learning => Icons.school_outlined,
                       OfficeWork.sharing => Icons.card_giftcard_outlined,
                       OfficeWork.store => Icons.inventory_2_outlined,
                       _ => Icons.how_to_reg_outlined,
