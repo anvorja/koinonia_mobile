@@ -16,13 +16,11 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final account = ref.watch(authControllerProvider).value;
     final member = account?.communityAccess == true;
-    final technical = account?.technical ?? false;
-    // The community appears once the church has verified the account, and never
-    // for the one that only runs the platform.
+    // The community appears once the church has verified the account.
     final branches = [
       0,
-      for (final each in [1, 2])
-        if (!technical || shell.currentIndex == each) each,
+      1,
+      2,
       if (member || shell.currentIndex == _talents) _talents,
       4,
     ];
@@ -54,22 +52,20 @@ class AppShell extends ConsumerWidget {
               label: 'Inicio',
             ),
             // On narrow phones the name takes two lines, centered.
-            if (branches.contains(1))
-              const DefaultTextStyle(
-                style: TextStyle(),
-                textAlign: TextAlign.center,
-                child: NavigationDestination(
-                  icon: Icon(Icons.explore_outlined),
-                  selectedIcon: Icon(Icons.explore),
-                  label: 'Primeros Pasos',
-                ),
+            const DefaultTextStyle(
+              style: TextStyle(),
+              textAlign: TextAlign.center,
+              child: NavigationDestination(
+                icon: Icon(Icons.explore_outlined),
+                selectedIcon: Icon(Icons.explore),
+                label: 'Primeros Pasos',
               ),
-            if (branches.contains(2))
-              const NavigationDestination(
-                icon: Icon(Icons.calendar_month_outlined),
-                selectedIcon: Icon(Icons.calendar_month),
-                label: 'Agenda',
-              ),
+            ),
+            const NavigationDestination(
+              icon: Icon(Icons.calendar_month_outlined),
+              selectedIcon: Icon(Icons.calendar_month),
+              label: 'Agenda',
+            ),
             if (branches.contains(_talents))
               const NavigationDestination(
                 icon: Icon(Icons.handshake_outlined),

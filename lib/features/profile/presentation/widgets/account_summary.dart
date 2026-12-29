@@ -21,7 +21,7 @@ class AccountSummary extends ConsumerWidget {
       children: [
         Text(
           account.technical
-              ? 'Esta cuenta es solo para administrar.'
+              ? 'Cuidas la comunidad sin participar.'
               : 'Con tu código la iglesia te reconoce y tu familia puede '
                     'agregarte.',
           style: muted,

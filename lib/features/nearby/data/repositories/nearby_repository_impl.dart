@@ -34,6 +34,10 @@ class NearbyRepositoryImpl implements NearbyRepository {
   );
 
   @override
+  Future<Neighbours> everyone() async =>
+      Neighbours.fromJson(await _api.get('/api/v1/admin/nearby'));
+
+  @override
   Future<String> mapStyle({required bool dark}) async {
     try {
       final style = await _files.get<String>(

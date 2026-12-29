@@ -15,9 +15,9 @@ final eventsProvider = FutureProvider<List<ChurchEvent>>((ref) {
   return ref.watch(eventsRepositoryProvider).upcoming();
 });
 
-/// Where this person has a place; null for a visitor.
+/// Where this person has a place; null for who cannot have one.
 final ownSignUpsProvider = FutureProvider<OwnSignUps?>((ref) async {
   final account = await ref.watch(authControllerProvider.future);
-  if (account == null) return null;
+  if (account == null || account.technical) return null;
   return ref.watch(eventsRepositoryProvider).ownSignUps();
 });

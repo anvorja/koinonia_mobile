@@ -38,6 +38,7 @@ import 'package:koinonia_mobile/features/office/presentation/pages/office_record
 import 'package:koinonia_mobile/features/office/presentation/pages/office_records_page.dart';
 import 'package:koinonia_mobile/features/office/presentation/pages/office_people_page.dart';
 import 'package:koinonia_mobile/features/office/presentation/pages/office_prayers_page.dart';
+import 'package:koinonia_mobile/features/office/presentation/pages/published_prayers_page.dart';
 import 'package:koinonia_mobile/features/office/presentation/pages/office_report_page.dart';
 import 'package:koinonia_mobile/features/office/presentation/pages/office_reports_page.dart';
 import 'package:koinonia_mobile/features/office/presentation/pages/office_visits_page.dart';
@@ -388,6 +389,11 @@ class _Office implements OfficeRepository {
           'createdAt': '2026-12-27T15:00:00Z',
           'version': 1,
         }),
+  ];
+  @override
+  Future<List<OfficePrayer>> publishedPrayers() async => [
+    for (final each in await prayers())
+      if (each.id == 'o1') each,
   ];
   @override
   Future<void> publishPrayer(OfficePrayer prayer) async =>
@@ -769,6 +775,10 @@ void main() {
               ],
             ),
             GoRoute(
+              path: 'publicadas',
+              builder: (_, _) => const PublishedPrayersPage(),
+            ),
+            GoRoute(
               path: 'personas',
               builder: (_, _) => const OfficePeoplePage(),
             ),
@@ -1030,6 +1040,19 @@ void main() {
     await tester.enterText(find.byType(TextField).last, 'No te conocemos');
     await tap(tester, 'Responder');
     expect(office.done, ['reject No te conocemos']);
+  });
+
+  testWidgets('a published prayer is taken away with a reason', (tester) async {
+    await open(tester, '/publicadas');
+    expect(find.text('Petición o1'), findsNothing);
+    await tap(tester, 'Desbloquear');
+    expect(find.text('Petición o1'), findsOneWidget);
+    expect(find.text('Publicar'), findsNothing);
+    await tap(tester, 'Quitar de la comunidad');
+    await tester.enterText(find.byType(TextField), 'Nombra a otra persona');
+    await tap(tester, 'Quitar de la comunidad');
+    expect(office.done, ['return Nombra a otra persona o1']);
+    expect(find.text('Ahora no hay peticiones publicadas.'), findsOneWidget);
   });
 
   testWidgets('a pastor reads, publishes and returns prayers', (tester) async {

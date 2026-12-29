@@ -99,6 +99,10 @@ final officePrayersProvider = FutureProvider.autoDispose<List<OfficePrayer>>(
   (ref) => ref.watch(officeRepositoryProvider).prayers(),
 );
 
+final publishedPrayersProvider = FutureProvider.autoDispose<List<OfficePrayer>>(
+  (ref) => ref.watch(officeRepositoryProvider).publishedPrayers(),
+);
+
 final officeVisitsProvider = FutureProvider.autoDispose<List<OfficeVisit>>(
   (ref) => ref.watch(officeRepositoryProvider).visits(),
 );
@@ -150,6 +154,7 @@ Future<void> changeOffice(
       ..invalidate(officePeopleProvider)
       ..invalidate(officeDeclarationsProvider)
       ..invalidate(officePrayersProvider)
+      ..invalidate(publishedPrayersProvider)
       ..invalidate(officeVisitsProvider)
       ..invalidate(waitingGroupsProvider)
       ..invalidate(officialGroupsProvider)

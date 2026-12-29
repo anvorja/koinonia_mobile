@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 /// What each mark means, drawn as on the map.
 class MapLegend extends StatelessWidget {
-  const MapLegend({super.key});
+  const MapLegend({super.key, this.home = true});
+
+  final bool home;
 
   @override
   Widget build(BuildContext context) {
@@ -11,12 +13,13 @@ class MapLegend extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 8,
       children: [
-        _Mark(
-          size: 14,
-          fill: colors.onSurface,
-          line: colors.onSurface,
-          text: 'Tu casa. Solo la ves tú.',
-        ),
+        if (home)
+          _Mark(
+            size: 14,
+            fill: colors.onSurface,
+            line: colors.onSurface,
+            text: 'Tu casa. Solo la ves tú.',
+          ),
         _Mark(
           size: 20,
           fill: colors.secondary.withValues(alpha: 0.35),

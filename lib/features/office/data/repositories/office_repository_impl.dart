@@ -231,6 +231,12 @@ class OfficeRepositoryImpl implements OfficeRepository {
   ];
 
   @override
+  Future<List<OfficePrayer>> publishedPrayers() async => [
+    for (final item in await _list('$_prayers/published'))
+      OfficePrayer.fromJson(item),
+  ];
+
+  @override
   Future<void> publishPrayer(OfficePrayer prayer) => _api.post<Object?>(
     '$_prayers/${prayer.id}/publication',
     {'version': prayer.version},

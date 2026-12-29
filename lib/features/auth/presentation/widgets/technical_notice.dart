@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/page_body.dart';
 
-/// The server closes the community to this account; here it says why.
+/// The server lets this account look and correct, never take part.
 class TechnicalNotice extends StatelessWidget {
   const TechnicalNotice({super.key});
 
@@ -17,12 +17,13 @@ class TechnicalNotice extends StatelessWidget {
           spacing: 8,
           children: [
             Text(
-              'Esta cuenta es solo para administrar',
+              'Cuidas la comunidad sin participar',
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const Text(
-              'No aparece ni participa en la comunidad, y no te pide dónde '
-              'vives. Para participar, ingresa con tu cuenta personal.',
+              'Ves lo que se publica y quitas lo que no debería estar. No '
+              'apareces ante los demás ni te pide dónde vives. Para participar, '
+              'ingresa con tu cuenta personal.',
             ),
           ],
         ),

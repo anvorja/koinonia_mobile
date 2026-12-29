@@ -9,6 +9,9 @@ abstract interface class NearbyRepository {
 
   Future<Neighbours> search(Closeness within);
 
+  /// Everyone who chose to appear, for who watches over the community.
+  Future<Neighbours> everyone();
+
   /// How the map is drawn, ready for the library that draws it.
   Future<String> mapStyle({required bool dark});
 }

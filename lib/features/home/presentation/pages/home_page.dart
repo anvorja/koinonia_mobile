@@ -52,11 +52,28 @@ class HomePage extends ConsumerWidget {
           ],
           const TechnicalNotice(),
           const SizedBox(height: 28),
-          SectionLink(
-            title: 'Administración',
-            text: 'Lo que espera una respuesta de la iglesia.',
-            onTap: () => context.go('/perfil/administracion'),
-          ),
+          for (final (title, text, path) in const [
+            (
+              'Oración',
+              'Las peticiones que la comunidad lee ahora.',
+              '/inicio/oracion',
+            ),
+            (
+              'Cerca de Ti',
+              'Quienes aceptaron aparecer en el mapa.',
+              '/inicio/cerca',
+            ),
+            (
+              'Administración',
+              'Lo que espera una respuesta de la iglesia.',
+              '/perfil/administracion',
+            ),
+          ])
+            SectionLink(
+              title: title,
+              text: text,
+              onTap: () => context.go(path),
+            ),
         ],
       );
     }

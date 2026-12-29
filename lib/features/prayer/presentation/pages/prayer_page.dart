@@ -9,6 +9,7 @@ import '../../../../core/widgets/labeled_field.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../../../core/widgets/sub_page.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../office/presentation/pages/published_prayers_page.dart';
 import '../../domain/entities/prayer.dart';
 import '../providers/prayer_providers.dart';
 import '../widgets/shared_prayer_tile.dart';
@@ -18,8 +19,9 @@ class PrayerPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final member =
-        ref.watch(authControllerProvider).value?.communityAccess == true;
+    final account = ref.watch(authControllerProvider).value;
+    if (account?.technical ?? false) return const PublishedPrayersPage();
+    final member = account?.communityAccess == true;
     return SubPage(
       title: 'Oración',
       description:

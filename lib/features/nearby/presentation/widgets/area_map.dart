@@ -135,14 +135,20 @@ class _AreaMapState extends State<_AreaMap> {
   Future<void> _draw() async {
     final map = _map;
     final home = widget.view.home;
-    if (map == null || home == null) return;
+    // Who only chooses a place has nothing drawn on the map.
+    if (map == null || home == null && widget.view.onSelect == null) return;
     final dark = widget.view.dark;
     final accent = dark ? '#19e6a2' : '#00754f';
     final text = dark ? '#f2f3f3' : '#0c0d0d';
     final halo = dark ? '#070808' : '#ffffff';
     const chosen = ['get', 'selected'];
     await map.addGeoJsonSource('people', _people());
-    await map.addGeoJsonSource('home', _collection([_feature(home, const {})]));
+    if (home != null) {
+      await map.addGeoJsonSource(
+        'home',
+        _collection([_feature(home, const {})]),
+      );
+    }
     await map.addCircleLayer(
       'people',
       'people',
@@ -181,33 +187,35 @@ class _AreaMapState extends State<_AreaMap> {
       ),
       enableInteraction: false,
     );
-    await map.addCircleLayer(
-      'home',
-      'home',
-      CircleLayerProperties(
-        circleColor: text,
-        circleRadius: 7,
-        circleStrokeColor: halo,
-        circleStrokeWidth: 3,
-      ),
-      enableInteraction: false,
-    );
-    await map.addSymbolLayer(
-      'home',
-      'home-name',
-      SymbolLayerProperties(
-        textField: 'Tu casa',
-        textFont: const ['medium'],
-        textSize: 14,
-        textAnchor: 'top',
-        textOffset: const [0, 0.9],
-        textAllowOverlap: true,
-        textColor: text,
-        textHaloColor: halo,
-        textHaloWidth: 2,
-      ),
-      enableInteraction: false,
-    );
+    if (home != null) {
+      await map.addCircleLayer(
+        'home',
+        'home',
+        CircleLayerProperties(
+          circleColor: text,
+          circleRadius: 7,
+          circleStrokeColor: halo,
+          circleStrokeWidth: 3,
+        ),
+        enableInteraction: false,
+      );
+      await map.addSymbolLayer(
+        'home',
+        'home-name',
+        SymbolLayerProperties(
+          textField: 'Tu casa',
+          textFont: const ['medium'],
+          textSize: 14,
+          textAnchor: 'top',
+          textOffset: const [0, 0.9],
+          textAllowOverlap: true,
+          textColor: text,
+          textHaloColor: halo,
+          textHaloWidth: 2,
+        ),
+        enableInteraction: false,
+      );
+    }
     _drawn = true;
     // They may have arrived while the layers were being added.
     await map.setGeoJsonSource('people', _people());

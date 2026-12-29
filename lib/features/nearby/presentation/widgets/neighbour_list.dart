@@ -25,11 +25,13 @@ class NeighbourList extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final step in {for (final each in shown) each.closeness}) ...[
-          Semantics(
-            header: true,
-            child: Text(step.title, style: theme.textTheme.labelLarge),
-          ),
-          const SizedBox(height: 8),
+          if (step != null) ...[
+            Semantics(
+              header: true,
+              child: Text(step.title, style: theme.textTheme.labelLarge),
+            ),
+            const SizedBox(height: 8),
+          ],
           Panel(
             children: [
               for (final each in shown)
@@ -45,10 +47,15 @@ class NeighbourList extends StatelessWidget {
                       ),
                       null => null,
                     },
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.push(
-                      '/inicio/cerca/personas/${each.accountId}',
-                    ),
+                    // Their page is for who takes part in the community.
+                    trailing: step == null
+                        ? null
+                        : const Icon(Icons.chevron_right),
+                    onTap: step == null
+                        ? null
+                        : () => context.push(
+                            '/inicio/cerca/personas/${each.accountId}',
+                          ),
                   ),
             ],
           ),
