@@ -13,6 +13,7 @@ enum OfficeWork {
   clearances('Tareas delicadas', 'clearances', 'autorizaciones'),
   newcomers('Personas nuevas', 'newcomers', 'nuevos'),
   care('Acompañamiento en casa', 'care', 'acompanamiento'),
+  questions('Preguntas', 'assistant/requests', 'preguntas'),
   market('Emprendimientos y empleos', 'market', 'emprendimientos'),
   learning('Talleres y mentorías', 'learning', 'talleres'),
   sharing('Donaciones y préstamos', 'sharing', 'donaciones'),
@@ -36,7 +37,7 @@ enum OfficeWork {
     clearances => account.clearsVolunteers,
     newcomers => account.welcomesPeople,
     care => account.caresAtHome,
-    market || learning || sharing || store => account.attendsNeeds,
+    questions || market || learning || sharing || store => account.attendsNeeds,
     _ => account.verifiesPeople,
   };
 
@@ -49,6 +50,7 @@ enum OfficeWork {
           item['mine'] == true && item['talkPending'] == true,
     visits => item['status'] == 'REQUESTED',
     minors => item['status'] == 'OPEN',
+    questions => item['answer'] == null,
     market || learning => item['status'] == 'WAITING' && item['own'] != true,
     _ => true,
   };

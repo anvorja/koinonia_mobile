@@ -64,6 +64,11 @@ class HomePage extends ConsumerWidget {
               '/inicio/cerca',
             ),
             (
+              'Asistente',
+              'Prueba lo que responde sobre Koinonía y la iglesia.',
+              '/inicio/asistente',
+            ),
+            (
               'Administración',
               'Lo que espera una respuesta de la iglesia.',
               '/perfil/administracion',
@@ -254,6 +259,18 @@ class HomePage extends ConsumerWidget {
                 'Si pasa algo grave, aquí dices si estás bien, pides ayuda o '
                 'la ofreces.',
             onTap: () => context.go('/inicio/emergencias'),
+          ),
+        ],
+        if (account != null) ...[
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 12),
+          SectionLink(
+            title: 'Asistente',
+            text:
+                'Pregunta cómo usar Koinonía, a qué hora hay culto o quién ve '
+                'tus datos.',
+            onTap: () => context.go('/inicio/asistente'),
           ),
         ],
         if (account case Account(
