@@ -28,6 +28,21 @@ class FamilyRepositoryImpl implements FamilyRepository {
   Future<void> endRelative(String id) => _api.delete('$_own/relatives/$id');
 
   @override
+  Future<void> correctRelative(String id, TieKind kind) =>
+      _post('/relatives/$id/correction', {'kind': kind.code});
+
+  @override
+  Future<void> answerCorrection(String id, {required bool accepted}) =>
+      _post('/relatives/$id/correction/answer', {'accepted': accepted});
+
+  @override
+  Future<void> deletePast(String id) => _api.delete('$_own/history/$id');
+
+  @override
+  Future<void> renameHome(String name) =>
+      _api.put<Object?>('$_own/home', {'name': name});
+
+  @override
   Future<void> openHome(String name) => _post('/home', {'name': name});
 
   @override

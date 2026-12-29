@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/dates/church_dates.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/attempt.dart';
 import '../../../../core/widgets/confirm_button.dart';
@@ -27,7 +28,10 @@ class HouseholdSection extends StatelessWidget {
           : home == null
           ? 'Crear un hogar'
           : 'Invitar a un adulto',
-      form: (close) => _HomeForm(inviting: home != null, onClose: close),
+      form: (close) => _HomeForm(
+        purpose: home == null ? _HomePurpose.open : _HomePurpose.invite,
+        onClose: close,
+      ),
       children: [
         FamilyPanel(
           children: [
@@ -40,6 +44,13 @@ class HouseholdSection extends StatelessWidget {
           ],
         ),
         if (home != null) ...[
+          if (home.since case final since?)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                'Estás aquí desde el ${formatDate(toChurchTime(since))}',
+              ),
+            ),
           FamilyPanel(
             children: [
               for (final each in home.residents)
@@ -50,9 +61,11 @@ class HouseholdSection extends StatelessWidget {
                 ),
             ],
           ),
-          if (family.ready)
+          if (family.ready) ...[
             for (final minor in family.awayFromHome)
               _BringMinor(key: ValueKey(minor.id), minor: minor),
+            _Rename(name: home.name),
+          ],
         ],
       ],
     );
@@ -196,11 +209,59 @@ class _BringMinorState extends State<_BringMinor> with Attempt {
   );
 }
 
-/// Names a new home, or invites someone to the one there is.
-class _HomeForm extends StatefulWidget {
-  const _HomeForm({required this.inviting, required this.onClose});
+class _Rename extends StatefulWidget {
+  const _Rename({required this.name});
 
-  final bool inviting;
+  final String name;
+
+  @override
+  State<_Rename> createState() => _RenameState();
+}
+
+class _RenameState extends State<_Rename> {
+  bool _writing = false;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: _writing
+        ? _HomeForm(
+            purpose: _HomePurpose.rename,
+            initial: widget.name,
+            onClose: () {
+              if (mounted) setState(() => _writing = false);
+            },
+          )
+        : Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton(
+              onPressed: () => setState(() => _writing = true),
+              child: const Text('Cambiar el nombre'),
+            ),
+          ),
+  );
+}
+
+enum _HomePurpose {
+  open('Crear'),
+  rename('Guardar'),
+  invite('Invitar');
+
+  const _HomePurpose(this.action);
+
+  final String action;
+}
+
+/// Names a home, or invites someone to the one there is.
+class _HomeForm extends StatefulWidget {
+  const _HomeForm({
+    required this.purpose,
+    required this.onClose,
+    this.initial = '',
+  });
+
+  final _HomePurpose purpose;
+  final String initial;
   final VoidCallback onClose;
 
   @override
@@ -208,7 +269,9 @@ class _HomeForm extends StatefulWidget {
 }
 
 class _HomeFormState extends State<_HomeForm> with Attempt {
-  final _text = TextEditingController();
+  late final _text = TextEditingController(text: widget.initial);
+
+  bool get _inviting => widget.purpose == _HomePurpose.invite;
 
   @override
   void dispose() {
@@ -220,7 +283,7 @@ class _HomeFormState extends State<_HomeForm> with Attempt {
     final text = _text.text.trim();
     if (text.isEmpty) {
       setState(
-        () => error = widget.inviting
+        () => error = _inviting
             ? 'Escribe el código.'
             : 'Escribe un nombre para el hogar.',
       );
@@ -230,8 +293,11 @@ class _HomeFormState extends State<_HomeForm> with Attempt {
     final done = await attempt(
       () => changeFamily(
         context,
-        (family) =>
-            widget.inviting ? family.invite(text) : family.openHome(text),
+        (family) => switch (widget.purpose) {
+          _HomePurpose.open => family.openHome(text),
+          _HomePurpose.rename => family.renameHome(text),
+          _HomePurpose.invite => family.invite(text),
+        },
       ),
     );
     if (done) widget.onClose();
@@ -242,18 +308,18 @@ class _HomeFormState extends State<_HomeForm> with Attempt {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       LabeledField(
-        label: widget.inviting ? 'Código de su cuenta' : 'Nombre del hogar',
+        label: _inviting ? 'Código de su cuenta' : 'Nombre del hogar',
         controller: _text,
-        maxLength: widget.inviting ? 20 : 60,
-        capitalization: widget.inviting
+        maxLength: _inviting ? 20 : 60,
+        capitalization: _inviting
             ? TextCapitalization.characters
             : TextCapitalization.sentences,
-        help: widget.inviting
+        help: _inviting
             ? 'Está en su perfil. Entrará solo si acepta.'
             : 'Por ejemplo: Casa de los Pérez. No escribas la dirección.',
       ),
       FormActions(
-        label: widget.inviting ? 'Invitar' : 'Crear',
+        label: widget.purpose.action,
         busy: busy,
         error: error,
         onSend: _send,
