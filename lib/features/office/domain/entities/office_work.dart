@@ -9,7 +9,7 @@ enum OfficeWork {
   dataRequests('Solicitudes sobre datos', 'data-requests'),
   prayers('Peticiones de oración', 'prayers', 'oracion'),
   visits('Visitas', 'visits', 'visitas'),
-  groups('Propuestas de grupos', 'groups');
+  groups('Propuestas de grupos', 'groups', 'propuestas');
 
   const OfficeWork(this.label, this.path, [this.page]);
 

@@ -7,8 +7,10 @@ import '../../../../core/widgets/labeled_field.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../../../core/widgets/status_tag.dart';
 import '../../../../core/widgets/sub_page.dart';
+import '../../../auth/domain/entities/account.dart';
 import '../../domain/entities/office_person.dart';
 import '../providers/office_providers.dart';
+import '../widgets/give_role.dart';
 import '../widgets/office_gate.dart';
 import '../widgets/suspension_action.dart';
 
@@ -17,14 +19,16 @@ class OfficePeoplePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => OfficeGate(
-    title: 'Suspender o reactivar',
-    allowed: (account) => account.suspendsPeople,
-    builder: (_) => const _People(),
+    title: 'Personas y roles',
+    allowed: (account) => account.managesPeople,
+    builder: (account) => _People(account: account),
   );
 }
 
 class _People extends ConsumerStatefulWidget {
-  const _People();
+  const _People({required this.account});
+
+  final Account account;
 
   @override
   ConsumerState<_People> createState() => _PeopleState();
@@ -47,7 +51,7 @@ class _PeopleState extends ConsumerState<_People> {
 
   @override
   Widget build(BuildContext context) => SubPage(
-    title: 'Suspender o reactivar',
+    title: 'Personas y roles',
     description:
         'Dos personas pueden llamarse igual: confirma el código antes de '
         'hacer un cambio.',
@@ -74,7 +78,11 @@ class _PeopleState extends ConsumerState<_People> {
         builder: (people) => Panel(
           children: [
             for (final person in people)
-              _Person(key: ValueKey(person.id), person: person),
+              _Person(
+                key: ValueKey(person.id),
+                person: person,
+                account: widget.account,
+              ),
           ],
         ),
       ),
@@ -83,9 +91,10 @@ class _PeopleState extends ConsumerState<_People> {
 }
 
 class _Person extends StatelessWidget {
-  const _Person({super.key, required this.person});
+  const _Person({super.key, required this.person, required this.account});
 
   final OfficePerson person;
+  final Account account;
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +102,7 @@ class _Person extends StatelessWidget {
     final quiet = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    final roles = {for (final role in person.roles) role.label};
+    final offers = person.offers(account.grantableRoles);
     return Padding(
       padding: AppTheme.blockPadding,
       child: Column(
@@ -105,19 +114,38 @@ class _Person extends StatelessWidget {
             style: theme.textTheme.titleMedium,
           ),
           Text('Código ${person.code}', style: quiet),
-          Text(
-            person.superAdmin
-                ? 'Superadministrador'
-                : roles.isEmpty
-                ? 'Rol: ninguno'
-                : roles.join(', '),
-            style: quiet,
-          ),
+          if (person.superAdmin)
+            Text(
+              'Superadministrador. Su acceso se define en el servidor.',
+              style: quiet,
+            )
+          else if (person.roles.isEmpty)
+            Text('Rol: ninguno', style: quiet),
+          for (final held in person.roles)
+            HeldRoleRow(
+              key: ValueKey(held.id),
+              person: person,
+              held: held,
+              removable:
+                  person.canChange &&
+                  account.grantableRoles.contains(held.role),
+            ),
+          if (!person.verified && person.canChange)
+            Text(
+              'Sin verificar. Para darle un rol de la iglesia, primero se '
+              'verifica su cuenta.',
+              style: quiet,
+            ),
           if (person.suspended) ...[
             const StatusTag('Cuenta suspendida'),
             if (person.reason case final reason?) Text('Motivo: $reason'),
           ],
-          if (person.canChange) ...[
+          if (offers.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            GiveRole(person: person, options: offers),
+          ],
+          if (account.suspendsPeople &&
+              person.isBelow(account.grantableRoles)) ...[
             const SizedBox(height: 8),
             SuspensionAction(
               personId: person.id,

@@ -1,7 +1,11 @@
+import '../../../auth/domain/entities/church_role.dart';
 import '../../../visits/domain/entities/visit.dart';
 import '../entities/office_declaration.dart';
+import '../entities/office_event.dart';
+import '../entities/office_group.dart';
 import '../entities/office_person.dart';
 import '../entities/office_prayer.dart';
+import '../entities/office_record.dart';
 import '../entities/office_report.dart';
 import '../entities/office_visit.dart';
 import '../entities/office_work.dart';
@@ -76,4 +80,48 @@ abstract interface class OfficeRepository {
   Future<void> chooseVisitor(OfficeVisit visit, String code);
 
   Future<void> closeVisit(OfficeVisit visit, {required bool done});
+
+  Future<List<WaitingGroup>> waitingGroups();
+
+  Future<void> approveGroup(WaitingGroup group);
+
+  Future<void> refuseGroup(
+    WaitingGroup group,
+    GroupRefusal refusal,
+    String reason,
+  );
+
+  Future<List<OfficialGroup>> officialGroups();
+
+  Future<void> changeLeader(OfficialGroup group, String code);
+
+  Future<void> pauseGroup(OfficialGroup group, String reason);
+
+  Future<void> resumeGroup(OfficialGroup group);
+
+  Future<List<OfficeEvent>> events();
+
+  Future<void> saveEvent(OfficeEvent event, EventDetails details);
+
+  /// A draft, or one that had been cancelled.
+  Future<void> publishEvent(OfficeEvent event);
+
+  Future<void> cancelEvent(OfficeEvent event);
+
+  /// Without a last day it has no end.
+  Future<void> giveRole(
+    OfficePerson person,
+    ChurchRole role, {
+    ChurchScope? scope,
+    DateTime? lastDay,
+  });
+
+  Future<void> takeRole(OfficePerson person, HeldRole held);
+
+  Future<List<ChurchScope>> scopes();
+
+  Future<FoundRecords> records(String name);
+
+  /// The server records each reading.
+  Future<PersonFile> personFile(String recordId);
 }

@@ -14,9 +14,14 @@ import '../features/nearby/presentation/pages/nearby_page.dart';
 import '../features/notices/presentation/pages/notices_page.dart';
 import '../features/office/presentation/pages/office_declaration_page.dart';
 import '../features/office/presentation/pages/office_declarations_page.dart';
+import '../features/office/presentation/pages/office_event_page.dart';
+import '../features/office/presentation/pages/office_events_page.dart';
+import '../features/office/presentation/pages/office_groups_page.dart';
 import '../features/office/presentation/pages/office_page.dart';
 import '../features/office/presentation/pages/office_people_page.dart';
 import '../features/office/presentation/pages/office_prayers_page.dart';
+import '../features/office/presentation/pages/office_record_page.dart';
+import '../features/office/presentation/pages/office_records_page.dart';
 import '../features/office/presentation/pages/office_report_page.dart';
 import '../features/office/presentation/pages/office_reports_page.dart';
 import '../features/office/presentation/pages/office_visits_page.dart';
@@ -133,6 +138,21 @@ final routerProvider = Provider<GoRouter>((ref) {
                 route('oracion', const OfficePrayersPage()),
                 route('visitas', const OfficeVisitsPage()),
                 route('personas', const OfficePeoplePage()),
+                route('propuestas', const OfficeGroupsPage()),
+                route('agenda', const OfficeEventsPage(), [
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, state) =>
+                        OfficeEventPage(id: state.pathParameters['id']!),
+                  ),
+                ]),
+                route('fichas', const OfficeRecordsPage(), [
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, state) =>
+                        OfficeRecordPage(id: state.pathParameters['id']!),
+                  ),
+                ]),
               ]),
               GoRoute(
                 path: 'personas/:id',

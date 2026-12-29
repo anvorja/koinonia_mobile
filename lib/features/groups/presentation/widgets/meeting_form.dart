@@ -7,7 +7,7 @@ import '../../../../core/widgets/labeled_field.dart';
 import '../../domain/entities/meeting.dart';
 import '../providers/groups_providers.dart';
 import 'form_buttons.dart';
-import 'hour_field.dart';
+import '../../../../core/widgets/hour_field.dart';
 
 /// Without [meeting] it adds one more.
 class MeetingForm extends ConsumerStatefulWidget {

@@ -3,13 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:koinonia_mobile/core/dates/church_dates.dart';
 import 'package:koinonia_mobile/core/error/app_failure.dart';
 import 'package:koinonia_mobile/core/theme/app_theme.dart';
 import 'package:koinonia_mobile/features/auth/domain/entities/account.dart';
+import 'package:koinonia_mobile/features/auth/domain/entities/church_role.dart';
 import 'package:koinonia_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:koinonia_mobile/features/auth/presentation/providers/auth_providers.dart';
 import 'package:koinonia_mobile/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:koinonia_mobile/features/office/domain/entities/office_declaration.dart';
+import 'package:koinonia_mobile/features/office/domain/entities/office_event.dart';
+import 'package:koinonia_mobile/features/office/domain/entities/office_group.dart';
+import 'package:koinonia_mobile/features/office/domain/entities/office_record.dart';
 import 'package:koinonia_mobile/features/office/domain/entities/office_person.dart';
 import 'package:koinonia_mobile/features/office/domain/entities/office_prayer.dart';
 import 'package:koinonia_mobile/features/office/domain/entities/office_report.dart';
@@ -20,6 +25,11 @@ import 'package:koinonia_mobile/features/office/domain/repositories/phone_lock.d
 import 'package:koinonia_mobile/features/office/presentation/pages/office_declaration_page.dart';
 import 'package:koinonia_mobile/features/office/presentation/pages/office_declarations_page.dart';
 import 'package:koinonia_mobile/features/office/presentation/pages/office_page.dart';
+import 'package:koinonia_mobile/features/office/presentation/pages/office_event_page.dart';
+import 'package:koinonia_mobile/features/office/presentation/pages/office_events_page.dart';
+import 'package:koinonia_mobile/features/office/presentation/pages/office_groups_page.dart';
+import 'package:koinonia_mobile/features/office/presentation/pages/office_record_page.dart';
+import 'package:koinonia_mobile/features/office/presentation/pages/office_records_page.dart';
 import 'package:koinonia_mobile/features/office/presentation/pages/office_people_page.dart';
 import 'package:koinonia_mobile/features/office/presentation/pages/office_prayers_page.dart';
 import 'package:koinonia_mobile/features/office/presentation/pages/office_report_page.dart';
@@ -35,6 +45,8 @@ class _Auth implements AuthRepository {
     'attendsReports': true,
     'reviewsPrayers': true,
     'approvesGroups': true,
+    'editsAgenda': true,
+    'grantableRoles': ['SECRETARY', 'GROUP_LEADER', 'TECHNICAL_ADMIN'],
   };
   @override
   Future<bool> hasSession() async => true;
@@ -149,7 +161,7 @@ class _Office implements OfficeRepository {
       'superAdmin': false,
       'suspension': null,
       'roles': [
-        {'role': 'PASTOR'},
+        {'id': 'h1', 'role': 'PASTOR'},
       ],
     }),
     if (text == 'luis')
@@ -163,7 +175,18 @@ class _Office implements OfficeRepository {
         'suspension': done.contains('suspend Amenazas')
             ? {'reason': 'Amenazas'}
             : null,
-        'roles': <Object?>[],
+        'verification': verified ? 'VERIFIED' : 'NOT_STARTED',
+        'roles': [
+          if (done.any((each) => each.startsWith('give GROUP_LEADER')))
+            {
+              'id': 'h2',
+              'role': 'GROUP_LEADER',
+              'scopeId': 'g1',
+              'scopeName': 'Grupo Norte',
+              'lastDay': null,
+            },
+          if (outOfReach) {'id': 'h3', 'role': 'PASTOR'},
+        ],
       }),
   ];
   @override
@@ -331,6 +354,170 @@ class _Office implements OfficeRepository {
   @override
   Future<void> closeVisit(OfficeVisit visit, {required bool done}) async =>
       this.done.add('end $done');
+
+  bool verified = true;
+  bool outOfReach = false;
+
+  static const _group = {
+    'name': 'Grupo Norte',
+    'about': 'Lectura y oración.',
+    'zone': 'Barrio Inventado',
+    'day': 'THURSDAY',
+    'time': '19:00',
+    'capacity': 12,
+    'version': 4,
+  };
+
+  @override
+  Future<List<WaitingGroup>> waitingGroups() async => [
+    for (final (id, own, agreed) in [
+      ('w1', false, true),
+      ('w2', false, false),
+      ('w3', true, true),
+    ])
+      WaitingGroup.fromJson({
+        ..._group,
+        'id': id,
+        'name': 'Propuesta $id',
+        'proposer': 'Ana',
+        'host': 'Paola',
+        'hostAgreed': agreed,
+        'place': agreed ? 'Calle inventada 1' : null,
+        'own': own,
+        'neighbors': [
+          {'name': 'Grupo Sur', 'spots': 0},
+        ],
+        'createdAt': '2026-12-27T15:00:00Z',
+      }),
+  ];
+  @override
+  Future<void> approveGroup(WaitingGroup group) async =>
+      done.add('approve ${group.id} ${group.version}');
+  @override
+  Future<void> refuseGroup(
+    WaitingGroup group,
+    GroupRefusal refusal,
+    String reason,
+  ) async => done.add('${refusal.path} ${group.id} $reason');
+  @override
+  Future<List<OfficialGroup>> officialGroups() async => [
+    OfficialGroup.fromJson({
+      ..._group,
+      'id': 'g1',
+      'people': 5,
+      'leaders': ['Paola', null],
+      'paused': done.contains('pause Mudanza'),
+      'pausedWhy': done.contains('pause Mudanza') ? 'Mudanza' : null,
+      'own': false,
+      'version': done.length,
+    }),
+  ];
+  @override
+  Future<void> changeLeader(OfficialGroup group, String code) async =>
+      done.add('leader $code');
+  @override
+  Future<void> pauseGroup(OfficialGroup group, String reason) async =>
+      done.add('pause $reason');
+  @override
+  Future<void> resumeGroup(OfficialGroup group) async => done.add('resume');
+
+  EventDetails? saved;
+  String status = 'PUBLISHED';
+  static final _tomorrow = toIsoDay(
+    DateTime.now().add(const Duration(days: 1)),
+  );
+
+  @override
+  Future<List<OfficeEvent>> events() async => [
+    for (final (id, day) in [('e1', _tomorrow), ('e0', '2020-01-05')])
+      OfficeEvent.fromJson({
+        'id': id,
+        'title': id == 'e1' ? 'Culto' : 'Ya pasó',
+        'description': 'Trae tu Biblia.',
+        'place': 'Sede',
+        'startsAt': '${day}T10:00:00',
+        'endsAt': '${day}T12:00:00',
+        'audience': 'COMMUNITY',
+        'signUp': true,
+        'capacity': 80,
+        'status': status,
+        'signedUp': 3,
+        'version': 2 + done.length,
+      }),
+  ];
+  @override
+  Future<void> saveEvent(OfficeEvent event, EventDetails details) async {
+    if (details.title.isEmpty) {
+      throw const AppFailure(
+        status: 422,
+        code: 'INVALID',
+        message: 'Revisa los datos.',
+        details: {'title': 'Escribe el título.'},
+      );
+    }
+    saved = details;
+    done.add('save ${event.id}');
+  }
+
+  @override
+  Future<void> publishEvent(OfficeEvent event) async {
+    done.add('publish ${event.id}');
+    status = 'PUBLISHED';
+  }
+
+  @override
+  Future<void> cancelEvent(OfficeEvent event) async {
+    done.add('cancel ${event.id}');
+    status = 'CANCELLED';
+  }
+
+  @override
+  Future<void> giveRole(
+    OfficePerson person,
+    ChurchRole role, {
+    ChurchScope? scope,
+    DateTime? lastDay,
+  }) async => done.add('give ${role.code} ${person.id} ${scope?.id} $lastDay');
+  @override
+  Future<void> takeRole(OfficePerson person, HeldRole held) async =>
+      done.add('take ${held.id}');
+  @override
+  Future<List<ChurchScope>> scopes() async => [
+    for (final (id, kind) in [
+      ('g1', 'GROUP'),
+      ('g2', 'GROUP'),
+      ('m1', 'MINISTRY'),
+    ])
+      ChurchScope.fromJson({'id': id, 'name': 'Parte $id', 'kind': kind}),
+  ];
+
+  @override
+  Future<FoundRecords> records(String name) async {
+    done.add('records $name');
+    return FoundRecords(
+      total: 40,
+      items: [
+        ListedRecord.fromJson({
+          'id': 'f1',
+          'legalName': 'Sofía Inventada',
+          'hasAccount': true,
+          'campus': 'Centro',
+          'roles': ['SECRETARY'],
+        }),
+      ],
+    );
+  }
+
+  @override
+  Future<PersonFile> personFile(String recordId) async {
+    reads++;
+    return PersonFile.fromJson({
+      'displayName': 'Sofi',
+      'code': '0000CCCC',
+      'official': {'legalName': 'Sofía Inventada', 'membership': 'MEMBER'},
+      'contact': {'phone': '3000000000', 'mayContact': false},
+    });
+  }
 }
 
 void main() {
@@ -387,6 +574,32 @@ void main() {
             GoRoute(
               path: 'visitas',
               builder: (_, _) => const OfficeVisitsPage(),
+            ),
+            GoRoute(
+              path: 'propuestas',
+              builder: (_, _) => const OfficeGroupsPage(),
+            ),
+            GoRoute(
+              path: 'agenda',
+              builder: (_, _) => const OfficeEventsPage(),
+              routes: [
+                GoRoute(
+                  path: ':id',
+                  builder: (_, state) =>
+                      OfficeEventPage(id: state.pathParameters['id']!),
+                ),
+              ],
+            ),
+            GoRoute(
+              path: 'fichas',
+              builder: (_, _) => const OfficeRecordsPage(),
+              routes: [
+                GoRoute(
+                  path: ':id',
+                  builder: (_, state) =>
+                      OfficeRecordPage(id: state.pathParameters['id']!),
+                ),
+              ],
             ),
             GoRoute(
               path: 'personas',
@@ -450,7 +663,9 @@ void main() {
     await tap(tester, 'Desbloquear');
     expect(find.text('Verificaciones'), findsOneWidget);
     expect(find.text('Denuncias'), findsNothing);
-    expect(find.text('Suspender o reactivar'), findsNothing);
+    expect(find.text('Personas y roles'), findsNothing);
+    expect(find.text('Editar la agenda'), findsNothing);
+    expect(find.text('Fichas'), findsOneWidget);
     expect(find.text('Peticiones de oración'), findsNothing);
   });
 
@@ -459,6 +674,11 @@ void main() {
     await tap(tester, 'Desbloquear');
     expect(find.text('Todo está al día'), findsOneWidget);
     expect(find.text('1 por atender'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('No pudimos contar'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('No pudimos contar'), findsOneWidget);
   });
 
@@ -620,6 +840,155 @@ void main() {
     expect(find.textContaining('Nadie espera una visita'), findsOneWidget);
   });
 
+  testWidgets('roles are given with what they lead, and taken away', (
+    tester,
+  ) async {
+    await open(tester, '/personas');
+    await tap(tester, 'Desbloquear');
+    expect(find.text('Dar un rol'), findsNothing);
+    expect(find.textContaining('Quitar'), findsNothing);
+    await tester.enterText(find.byType(TextField), 'luis');
+    await tap(tester, 'Buscar');
+    await tap(tester, 'Dar un rol');
+    await tap(tester, 'Dar este rol');
+    expect(find.text('Elige un rol.'), findsOneWidget);
+    await tap(tester, 'Elige una opción');
+    expect(find.text('Superadministrador'), findsNothing);
+    await tap(tester, 'Líder de grupo');
+    await tap(tester, 'Dar este rol');
+    expect(find.text('Elige qué va a liderar.'), findsOneWidget);
+    expect(office.done, isEmpty);
+    await tap(tester, 'Elige una opción');
+    expect(find.text('Parte m1'), findsNothing);
+    await tap(tester, 'Parte g1');
+    await tap(tester, 'Dar este rol');
+    expect(office.done.last, 'give GROUP_LEADER p1 g1 null');
+    await tap(tester, 'Quitar Líder de grupo: Grupo Norte');
+    expect(office.done, hasLength(1));
+    await tap(tester, 'Quitar rol');
+    expect(office.done.last, 'take h2');
+  });
+
+  testWidgets('without verification only the technical role is offered', (
+    tester,
+  ) async {
+    office.verified = false;
+    await open(tester, '/personas');
+    await tap(tester, 'Desbloquear');
+    await tester.enterText(find.byType(TextField), 'luis');
+    await tap(tester, 'Buscar');
+    await tap(tester, 'Dar un rol');
+    await tap(tester, 'Elige una opción');
+    expect(find.text('Administrador técnico'), findsWidgets);
+    expect(find.text('Secretaría'), findsNothing);
+  });
+
+  testWidgets('who has a higher role is not changed', (tester) async {
+    office.outOfReach = true;
+    await open(tester, '/personas');
+    await tap(tester, 'Desbloquear');
+    await tester.enterText(find.byType(TextField), 'luis');
+    await tap(tester, 'Buscar');
+    expect(find.text('Quitar Pastor'), findsNothing);
+    expect(find.text('Suspender cuenta'), findsNothing);
+  });
+
+  testWidgets('a pastor decides about groups', (tester) async {
+    await open(tester, '/propuestas');
+    await tap(tester, 'Desbloquear');
+    // Only the one with a home, and never one's own.
+    expect(find.text('Aprobar'), findsOneWidget);
+    expect(find.text('No aprobar'), findsNWidgets(2));
+    await tap(tester, 'Aprobar');
+    expect(office.done.last, 'approve w1 4');
+    await tester.scrollUntilVisible(
+      find.text('Cambiar líder'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tap(tester, 'Suspender grupo');
+    await tester.enterText(find.byType(TextField).last, 'Mudanza');
+    await tap(tester, 'Sí, suspender');
+    expect(find.text('Motivo: Mudanza'), findsOneWidget);
+    await tap(tester, 'Reactivar grupo');
+    expect(office.done.last, 'resume');
+    await tap(tester, 'Cambiar líder');
+    await tester.enterText(find.byType(TextField).last, '0000AAAA');
+    await tap(tester, 'Sí, cambiar líder');
+    expect(office.done.last, 'leader 0000AAAA');
+  });
+
+  testWidgets('a proposal is sent back with a reason', (tester) async {
+    await open(tester, '/propuestas');
+    await tap(tester, 'Desbloquear');
+    await tester.ensureVisible(find.text('Pedir un cambio').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pedir un cambio').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Otro día');
+    await tap(tester, 'Pedir el cambio');
+    expect(office.done.last, 'return w1 Otro día');
+  });
+
+  testWidgets('an event is corrected without losing the rest', (tester) async {
+    await open(tester, '/agenda');
+    await tap(tester, 'Desbloquear');
+    expect(find.text('Ya pasó'), findsNothing);
+    await tap(tester, 'Culto');
+    await tester.enterText(find.byType(TextField).first, '');
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Sede'), 'Parque');
+    await tester.pumpAndSettle();
+    await tap(tester, 'Guardar cambios');
+    expect(find.text('Escribe el título.'), findsOneWidget);
+    // What was typed is still there.
+    expect(find.text('Parque'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, 'Culto especial');
+    await tester.pumpAndSettle();
+    await tap(tester, 'Guardar cambios');
+    expect(office.done, ['save e1']);
+    final saved = office.saved!;
+    expect(saved.title, 'Culto especial');
+    expect(saved.startsAt, endsWith('T10:00'));
+    expect(saved.endsAt, endsWith('T12:00'));
+    expect(saved.description, 'Trae tu Biblia.');
+    expect(saved.place, 'Parque');
+    expect(
+      (saved.forCommunity, saved.signUp, saved.capacity),
+      (true, true, 80),
+    );
+    expect(find.text('Editar la agenda'), findsOneWidget);
+  });
+
+  testWidgets('an event is cancelled and published again', (tester) async {
+    await open(tester, '/agenda/e1');
+    await tap(tester, 'Desbloquear');
+    await tap(tester, 'Cancelar el encuentro');
+    expect(office.done, isEmpty);
+    await tap(tester, 'Sí, cancelarlo');
+    expect(office.done.last, 'cancel e1');
+    expect(find.textContaining('Cancelado'), findsOneWidget);
+    await tap(tester, 'Culto');
+    await tap(tester, 'Publicar de nuevo');
+    expect(office.done.last, 'publish e1');
+  });
+
+  testWidgets('a record is looked for by name and only read', (tester) async {
+    await open(tester, '/fichas');
+    await tap(tester, 'Desbloquear');
+    expect(office.done, isEmpty);
+    await tester.enterText(find.byType(TextField), 'sofía');
+    await tap(tester, 'Buscar');
+    expect(find.textContaining('Hay 40 personas'), findsOneWidget);
+    expect(office.reads, 0);
+    await tap(tester, 'Sofía Inventada');
+    expect(office.reads, 1);
+    expect(find.text('Código 0000CCCC'), findsOneWidget);
+    expect(find.text('3000000000'), findsOneWidget);
+    expect(find.textContaining('No ha autorizado'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+  });
+
   testWidgets('it locks again after a while away', (tester) async {
     await open(tester);
     await tap(tester, 'Desbloquear');
@@ -653,6 +1022,11 @@ void main() {
       '/oracion',
       '/visitas',
       '/personas',
+      '/propuestas',
+      '/agenda',
+      '/agenda/e1',
+      '/fichas',
+      '/fichas/f1',
     ]) {
       await tester.pumpWidget(const SizedBox());
       await open(tester, path);

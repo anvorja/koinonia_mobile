@@ -33,30 +33,53 @@ class _Panel extends ConsumerWidget {
     final elsewhere = mine.where((work) => work.page == null);
     return SubPage(
       title: 'Administración',
-      description: 'Lo que espera una respuesta de la iglesia.',
+      description: 'Lo que espera respuesta y lo que puedes cambiar.',
       onRefresh: () async => ref.invalidate(waitingWorkProvider),
       children: [
+        if (mine.any((work) => work.page != null))
+          Panel(
+            children: [
+              for (final work in mine)
+                if (work.page case final page?)
+                  LinkRow(
+                    icon: switch (work) {
+                      OfficeWork.reports => Icons.shield_outlined,
+                      OfficeWork.prayers => Icons.volunteer_activism_outlined,
+                      OfficeWork.visits => Icons.door_front_door_outlined,
+                      OfficeWork.groups => Icons.groups_outlined,
+                      _ => Icons.how_to_reg_outlined,
+                    },
+                    title: work.label,
+                    text: _waiting(ref, work),
+                    onTap: () => context.go('/perfil/administracion/$page'),
+                  ),
+            ],
+          ),
+        const SizedBox(height: 28),
         Panel(
           children: [
-            for (final work in mine)
-              if (work.page case final page?)
-                LinkRow(
-                  icon: switch (work) {
-                    OfficeWork.reports => Icons.shield_outlined,
-                    OfficeWork.prayers => Icons.volunteer_activism_outlined,
-                    OfficeWork.visits => Icons.door_front_door_outlined,
-                    _ => Icons.how_to_reg_outlined,
-                  },
-                  title: work.label,
-                  text: _waiting(ref, work),
-                  onTap: () => context.go('/perfil/administracion/$page'),
-                ),
-            if (account.suspendsPeople)
+            if (account.managesPeople)
               LinkRow(
-                icon: Icons.person_off_outlined,
-                title: 'Suspender o reactivar',
-                text: 'Quitarle el acceso a una cuenta o devolvérselo',
+                icon: Icons.manage_accounts_outlined,
+                title: 'Personas y roles',
+                text: account.suspendsPeople
+                    ? 'Dar o quitar un rol, suspender o reactivar'
+                    : 'Dar o quitar un rol',
                 onTap: () => context.go('/perfil/administracion/personas'),
+              ),
+            if (account.verifiesPeople)
+              LinkRow(
+                icon: Icons.folder_shared_outlined,
+                title: 'Fichas',
+                text: 'Buscar a una persona y ver sus datos',
+                onTap: () => context.go('/perfil/administracion/fichas'),
+              ),
+            if (account.editsAgenda)
+              LinkRow(
+                icon: Icons.edit_calendar_outlined,
+                title: 'Editar la agenda',
+                text: 'Corregir o cancelar un encuentro',
+                onTap: () => context.go('/perfil/administracion/agenda'),
               ),
           ],
         ),
