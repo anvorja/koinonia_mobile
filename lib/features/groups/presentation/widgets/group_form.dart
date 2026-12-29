@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/attempt.dart';
 import '../../../../core/widgets/choice_field.dart';
 import '../../../../core/widgets/labeled_field.dart';
+import '../../../territory/presentation/widgets/area_field.dart';
 import '../../domain/entities/group.dart';
 import '../providers/groups_providers.dart';
 import 'form_buttons.dart';
@@ -101,11 +102,11 @@ class _GroupFormState extends ConsumerState<GroupForm>
           maxLines: 6,
           help: 'Por ejemplo: leemos la Biblia, oramos y compartimos un café.',
         ),
-        LabeledField(
-          label: 'Barrio',
+        AreaField(
           controller: _zone,
-          maxLength: 80,
-          help: 'Lo ve toda la comunidad. No escribas aquí la dirección.',
+          help:
+              'Elígelo de la lista si aparece. Lo ve toda la comunidad: no '
+              'escribas aquí la dirección.',
         ),
         ChoiceField<GroupDay>(
           label: 'Día',

@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../../../core/widgets/sub_page.dart';
+import '../../../territory/presentation/providers/territory_providers.dart';
+import '../../../territory/presentation/widgets/group_interest_card.dart';
 import '../../domain/entities/group.dart';
 import '../providers/groups_providers.dart';
 import '../widgets/community_group_tile.dart';
@@ -22,7 +24,11 @@ class GroupsPage extends ConsumerWidget {
       description:
           'Personas de la iglesia que se reúnen cada semana en una casa. La '
           'dirección la ven solo quienes entran.',
-      onRefresh: () async => ref.invalidate(groupBoardProvider),
+      onRefresh: () async {
+        ref
+          ..invalidate(groupBoardProvider)
+          ..invalidate(groupInterestProvider);
+      },
       children: [
         Align(
           alignment: Alignment.centerLeft,
@@ -50,6 +56,7 @@ class GroupsPage extends ConsumerWidget {
             ],
           ),
         ),
+        if (value.hasValue && need == null) const GroupInterestCard(),
       ],
     );
   }

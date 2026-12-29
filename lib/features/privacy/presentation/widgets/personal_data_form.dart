@@ -6,6 +6,7 @@ import '../../../../core/widgets/date_field.dart';
 import '../../../../core/widgets/labeled_field.dart';
 import '../../../family/presentation/providers/family_providers.dart';
 import '../../../nearby/presentation/providers/nearby_providers.dart';
+import '../../../territory/presentation/widgets/area_field.dart';
 import '../../domain/entities/own_data.dart';
 import '../providers/privacy_providers.dart';
 
@@ -90,12 +91,10 @@ class _PersonalDataFormState extends ConsumerState<PersonalDataForm> {
         autofillHints: const [AutofillHints.telephoneNumber],
         help: 'Nunca se muestra a la comunidad.',
       ),
-      LabeledField(
-        label: 'Barrio',
+      AreaField(
         controller: _place,
-        maxLength: 80,
-        capitalization: TextCapitalization.words,
-        help: 'Solo el barrio, sin la dirección.',
+        help:
+            'Elígelo de la lista si aparece. Solo el barrio, sin la dirección.',
       ),
       LabeledField(
         label: 'Dirección',
