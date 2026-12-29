@@ -11,8 +11,11 @@ import '../features/groups/presentation/pages/own_groups_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/manual/presentation/pages/manual_page.dart';
 import '../features/nearby/presentation/pages/nearby_page.dart';
+import '../features/care/presentation/pages/care_desk_page.dart';
+import '../features/care/presentation/pages/care_page.dart';
 import '../features/newcomers/presentation/pages/company_page.dart';
 import '../features/newcomers/presentation/pages/newcomers_page.dart';
+import '../features/notices/presentation/pages/notice_choices_page.dart';
 import '../features/notices/presentation/pages/notices_page.dart';
 import '../features/office/presentation/pages/office_clearances_page.dart';
 import '../features/office/presentation/pages/office_declaration_page.dart';
@@ -65,7 +68,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         branches: [
           branch(
             route('/inicio', const HomePage(), [
-              route('avisos', const NoticesPage()),
+              route('avisos', const NoticesPage(), [
+                route('preferencias', const NoticeChoicesPage()),
+              ]),
               route('acompanamiento', const CompanyPage()),
               route('oracion', const PrayerPage(), [
                 route('mias', const OwnPrayersPage()),
@@ -156,6 +161,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               route('talentos', const OwnTalentsPage()),
               route('familia', const FamilyPage()),
               route('visitas', const VisitsPage()),
+              route('acompanamiento', const CarePage()),
               route('manual', const ManualPage()),
               route('administracion', const OfficePage(), [
                 route('denuncias', const OfficeReportsPage(), [
@@ -174,6 +180,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                 ]),
                 route('oracion', const OfficePrayersPage()),
+                route('acompanamiento', const CareDeskPage()),
                 route('visitas', const OfficeVisitsPage()),
                 route('personas', const OfficePeoplePage()),
                 route('propuestas', const OfficeGroupsPage()),

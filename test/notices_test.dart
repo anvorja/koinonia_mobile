@@ -7,7 +7,9 @@ import 'package:koinonia_mobile/features/auth/domain/entities/account.dart';
 import 'package:koinonia_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:koinonia_mobile/features/auth/presentation/providers/auth_providers.dart';
 import 'package:koinonia_mobile/features/notices/domain/entities/notice.dart';
+import 'package:koinonia_mobile/features/notices/domain/entities/notice_choice.dart';
 import 'package:koinonia_mobile/features/notices/domain/repositories/notices_repository.dart';
+import 'package:koinonia_mobile/features/notices/presentation/pages/notice_choices_page.dart';
 import 'package:koinonia_mobile/features/notices/presentation/pages/notices_page.dart';
 import 'package:koinonia_mobile/features/notices/presentation/providers/notices_providers.dart';
 import 'package:koinonia_mobile/features/notices/domain/repositories/push_repository.dart';
@@ -74,6 +76,26 @@ class _Notices implements NoticesRepository {
     stored = [
       for (final each in stored) {...each, 'read': true},
     ];
+  }
+
+  final off = <String>{};
+
+  @override
+  Future<List<NoticeChoice>> choices() async => [
+    for (final (topic, title) in [('PRAYER', 'Oración'), ('OFFICE', 'Tareas')])
+      NoticeChoice(
+        topic: topic,
+        title: title,
+        text: 'Sobre $title.',
+        office: topic == 'OFFICE',
+        on: !off.contains(topic),
+      ),
+  ];
+
+  @override
+  Future<void> choose(String topic, {required bool on}) async {
+    if (failure case final error?) throw error;
+    on ? off.remove(topic) : off.add(topic);
   }
 }
 
@@ -152,6 +174,31 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('each person keeps a subject off their phone', (tester) async {
+    bool isOn() =>
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value;
+    await show(tester, const NoticeChoicesPage());
+    await tester.pumpAndSettle();
+    // Those of the office are for who has a role in it.
+    expect(find.text('Tareas'), findsNothing);
+    expect(isOn(), isTrue);
+
+    notices.failure = const AppFailure.offline();
+    await tester.tap(find.text('Oración'));
+    await tester.pumpAndSettle();
+    expect(isOn(), isTrue);
+    expect(
+      find.text(AppFailure.messageOf(const AppFailure.offline())),
+      findsOneWidget,
+    );
+
+    notices.failure = null;
+    await tester.tap(find.text('Oración'));
+    await tester.pumpAndSettle();
+    expect(isOn(), isFalse);
+    expect(notices.off, {'PRAYER'});
   });
 
   testWidgets('without a session nothing is asked, and a failure can heal', (

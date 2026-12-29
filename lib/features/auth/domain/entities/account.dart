@@ -17,6 +17,7 @@ class Account {
     this.organizesService = false,
     this.clearsVolunteers = false,
     this.welcomesPeople = false,
+    this.caresAtHome = false,
     this.editsAgenda = false,
     this.grantableRoles = const [],
   });
@@ -40,6 +41,7 @@ class Account {
     organizesService: json['organizesService'] as bool? ?? false,
     clearsVolunteers: json['clearsVolunteers'] as bool? ?? false,
     welcomesPeople: json['welcomesPeople'] as bool? ?? false,
+    caresAtHome: json['caresAtHome'] as bool? ?? false,
     editsAgenda: json['editsAgenda'] as bool? ?? false,
     grantableRoles: ChurchRole.fromCodes(
       json['grantableRoles'] as List<dynamic>? ?? const [],
@@ -89,6 +91,9 @@ class Account {
 
   /// Accompanies who is new in the church.
   final bool welcomesPeople;
+
+  /// Arranges the visits to who needs help at home.
+  final bool caresAtHome;
   final bool editsAgenda;
 
   /// Those that this person may give or take away.
@@ -106,6 +111,7 @@ class Account {
       seesCoverage ||
       clearsVolunteers ||
       welcomesPeople ||
+      caresAtHome ||
       editsAgenda;
 }
 
