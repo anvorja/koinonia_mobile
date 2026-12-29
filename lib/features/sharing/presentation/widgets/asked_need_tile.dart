@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/dates/church_dates.dart';
 import '../../../../core/widgets/attempt.dart';
@@ -9,9 +10,10 @@ import '../../../../core/widgets/labeled_field.dart';
 import '../../../office/presentation/widgets/text_action.dart';
 import '../../domain/entities/sharing.dart';
 import '../providers/sharing_providers.dart';
+import 'prepare_form.dart';
 import 'sharing_block.dart';
 
-enum _Form { gift, hand }
+enum _Form { gift, store, hand }
 
 /// Someone who asked the church for something.
 class AskedNeedTile extends StatefulWidget {
@@ -54,7 +56,7 @@ class _AskedNeedTileState extends State<AskedNeedTile> with Attempt {
         .firstOrNull;
     return switch (need.state) {
       NeedState.handed => 'Falta que la persona confirme que lo recibió.',
-      NeedState.assigned when need.ready =>
+      NeedState.assigned when need.ready || need.prepared =>
         'Ya le avisamos que puede recogerlo.',
       NeedState.assigned when gift?.atChurch == false =>
         'Falta que llegue a la iglesia.',
@@ -80,6 +82,7 @@ class _AskedNeedTileState extends State<AskedNeedTile> with Attempt {
       actions: switch (_open) {
         _ when need.mine => const [],
         _Form.gift => _assign(need),
+        _Form.store => [PrepareForm(need: need, onClose: _close)],
         _Form.hand => _hand(need),
         null => _actions(need),
       },
@@ -92,6 +95,10 @@ class _AskedNeedTileState extends State<AskedNeedTile> with Attempt {
         onPressed: () => setState(() => _open = _Form.gift),
         child: const Text('Elegir qué se le entrega'),
       ),
+      OutlinedButton(
+        onPressed: () => setState(() => _open = _Form.store),
+        child: const Text('Elegir del inventario'),
+      ),
       TextAction(
         label: 'No podemos ayudar',
         field: 'Qué le respondes',
@@ -102,6 +109,11 @@ class _AskedNeedTileState extends State<AskedNeedTile> with Attempt {
             changeSharing(context, (sharing) => sharing.decline(need, reason)),
       ),
     ],
+    if (need.prepared && need.state == NeedState.assigned)
+      OutlinedButton(
+        onPressed: () => context.go('/perfil/administracion/inventario'),
+        child: const Text('Entregar en el inventario'),
+      ),
     if (need.ready)
       FilledButton(
         style: goStyle(),
@@ -112,8 +124,8 @@ class _AskedNeedTileState extends State<AskedNeedTile> with Attempt {
       ConfirmButton(
         label: 'Liberar',
         message:
-            '${need.person} vuelve a la lista de espera y le avisamos. La '
-            'donación queda disponible.',
+            '${need.person} vuelve a la lista de espera y le avisamos. Lo '
+            'que era para esta persona queda disponible.',
         confirmLabel: 'Sí, liberar',
         onConfirm: () =>
             changeSharing(context, (sharing) => sharing.release(need)),

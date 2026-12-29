@@ -49,6 +49,8 @@ import '../features/visits/presentation/pages/visits_page.dart';
 import '../features/territory/presentation/pages/coverage_page.dart';
 import '../features/sharing/presentation/pages/sharing_desk_page.dart';
 import '../features/sharing/presentation/pages/sharing_page.dart';
+import '../features/sharing/presentation/pages/store_page.dart';
+import '../features/sharing/presentation/pages/wanted_page.dart';
 import '../features/trips/presentation/pages/passengers_page.dart';
 import '../features/trips/presentation/pages/trips_page.dart';
 import '../features/volunteers/presentation/pages/organize_service_page.dart';
@@ -123,7 +125,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                 ),
               ]),
-              route('donaciones', const MembersOnly(child: SharingPage())),
+              route('se-necesita', const WantedPage()),
+              route('donaciones', const MembersOnly(child: SharingPage()), [
+                route('inventario', const MembersOnly(child: StorePage())),
+              ]),
               route('cerca', const NearbyPage(), [
                 GoRoute(
                   path: 'personas/:id',
@@ -185,6 +190,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 route('oracion', const OfficePrayersPage()),
                 route('acompanamiento', const CareDeskPage()),
                 route('donaciones', const SharingDeskPage()),
+                route('inventario', const StorePage()),
                 route('visitas', const OfficeVisitsPage()),
                 route('personas', const OfficePeoplePage()),
                 route('propuestas', const OfficeGroupsPage()),

@@ -188,6 +188,10 @@ class _NoticeRow extends StatelessWidget {
         Icons.card_giftcard_outlined,
         '/inicio/donaciones',
       ),
+      'STORE_WAITING' => (
+        Icons.inventory_2_outlined,
+        '/inicio/donaciones/inventario',
+      ),
       'EVENT_CHANGED' => (Icons.event_outlined, '/agenda'),
       'VISIT_ASSIGNED' => (Icons.place_outlined, '/perfil/visitas'),
       _ => (Icons.notifications_outlined, null),

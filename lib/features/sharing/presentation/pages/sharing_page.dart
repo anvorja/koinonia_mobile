@@ -8,11 +8,13 @@ import '../../../office/presentation/widgets/action_button.dart';
 import '../../../volunteers/presentation/widgets/need_notice.dart';
 import '../../domain/entities/sharing.dart';
 import '../providers/sharing_providers.dart';
+import '../providers/store_providers.dart';
 import '../sharing_labels.dart';
 import '../widgets/medicines.dart';
 import '../widgets/own_items.dart';
 import '../widgets/sharing_block.dart';
 import '../widgets/sharing_forms.dart';
+import '../widgets/supplies.dart';
 
 enum _Form { give, need, lend }
 
@@ -33,7 +35,10 @@ class _SharingPageState extends ConsumerState<SharingPage> {
   void _refresh() => ref
     ..invalidate(catalogueProvider)
     ..invalidate(ownSharingProvider)
-    ..invalidate(medicinesProvider);
+    ..invalidate(medicinesProvider)
+    ..invalidate(ownOffersProvider)
+    ..invalidate(storeAccessProvider)
+    ..invalidate(wantedProvider);
 
   Widget _button(_Form form, String label, {bool main = true}) => main
       ? FilledButton(
@@ -71,9 +76,11 @@ class _SharingPageState extends ConsumerState<SharingPage> {
         ],
         if (need != null)
           VolunteerNeedNotice(need, purpose: 'donar, pedir o prestar'),
+        const StoreNotice(),
         if (medicines != null) Medicines(waiting: medicines),
         if (own != null) OwnItems(own: own),
-        const SectionTitle('Donaciones'),
+        Supplies(ready: ready),
+        const SectionTitle('Cosas para alguien'),
         const Text(
           'Las cosas se dejan y se recogen en la iglesia. Quien da no sabe '
           'quién lo recibe, y nadie más ve lo que pides.',

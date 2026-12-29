@@ -95,6 +95,16 @@ class HomePage extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         const EventList(limit: 3),
+        const SizedBox(height: 16),
+        const Divider(),
+        const SizedBox(height: 12),
+        SectionLink(
+          title: 'Qué se necesita hoy',
+          text:
+              'Alimentos, ropa, aseo y otras cosas que puedes llevar a la '
+              'iglesia para quien las necesita.',
+          onTap: () => context.go('/inicio/se-necesita'),
+        ),
         if (account != null) ...[
           const SizedBox(height: 16),
           const Divider(),

@@ -12,11 +12,13 @@ import 'package:koinonia_mobile/features/office/domain/entities/office_work.dart
 import 'package:koinonia_mobile/features/office/domain/repositories/phone_lock.dart';
 import 'package:koinonia_mobile/features/office/presentation/providers/office_providers.dart';
 import 'package:koinonia_mobile/features/sharing/data/repositories/sharing_repository_impl.dart';
+import 'package:koinonia_mobile/features/sharing/data/repositories/store_repository_impl.dart';
 import 'package:koinonia_mobile/features/sharing/domain/entities/sharing.dart';
 import 'package:koinonia_mobile/features/sharing/domain/repositories/sharing_repository.dart';
 import 'package:koinonia_mobile/features/sharing/presentation/pages/sharing_desk_page.dart';
 import 'package:koinonia_mobile/features/sharing/presentation/pages/sharing_page.dart';
 import 'package:koinonia_mobile/features/sharing/presentation/providers/sharing_providers.dart';
+import 'package:koinonia_mobile/features/sharing/presentation/providers/store_providers.dart';
 
 class _Auth implements AuthRepository {
   bool attendsNeeds = true;
@@ -182,6 +184,7 @@ void main() {
           sharingRepositoryProvider.overrideWithValue(
             SharingRepositoryImpl(api),
           ),
+          storeRepositoryProvider.overrideWithValue(StoreRepositoryImpl(api)),
           phoneLockProvider.overrideWithValue(_Lock()),
         ],
         child: MaterialApp(theme: AppTheme.light, home: page),
@@ -191,6 +194,14 @@ void main() {
   }
 
   Future<void> show(WidgetTester tester, Finder target) async {
+    if (target.evaluate().isEmpty) {
+      // It may be above: a form that closes leaves the page further down.
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .jumpTo(0);
+      await tester.pumpAndSettle();
+    }
     if (target.evaluate().isEmpty) {
       await tester.scrollUntilVisible(
         target,
@@ -285,6 +296,7 @@ void main() {
       _loan(status: 'LENT', out: true, phone: '+573001112233'),
     ];
     await tap(tester, 'Aceptar el préstamo');
+    await show(tester, find.text('Lo tiene Beto'));
     expect(find.text('Lo tiene Beto'), findsOneWidget);
     expect(find.text('Llamar al +573001112233'), findsOneWidget);
     expect(find.text('Cancelar el préstamo'), findsNothing);
