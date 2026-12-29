@@ -100,6 +100,16 @@ class HomePage extends ConsumerWidget {
           const Divider(),
           const SizedBox(height: 12),
           SectionLink(
+            title: 'Te acompañamos',
+            text:
+                'Si eres nuevo en la iglesia o vienes por primera vez, alguien '
+                'puede recibirte y acompañarte.',
+            onTap: () => context.go('/inicio/acompanamiento'),
+          ),
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 12),
+          SectionLink(
             title: 'Oración',
             text:
                 'Escribe una petición y elige quién la lee: solo tú, los '

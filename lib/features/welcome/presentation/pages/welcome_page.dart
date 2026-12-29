@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/page_body.dart';
+import '../../../../core/widgets/section_link.dart';
 import '../providers/welcome_providers.dart';
 
 class WelcomePage extends ConsumerWidget {
@@ -50,6 +52,14 @@ class WelcomePage extends ConsumerWidget {
                 ),
             ],
           ),
+        ),
+        const SizedBox(height: 28),
+        SectionLink(
+          title: 'Te acompañamos',
+          text:
+              'Si vienes por primera vez, alguien puede recibirte y '
+              'acompañarte.',
+          onTap: () => context.go('/inicio/acompanamiento'),
         ),
       ],
     );

@@ -46,6 +46,9 @@ import 'package:koinonia_mobile/features/groups/domain/entities/group.dart';
 import 'package:koinonia_mobile/features/groups/domain/entities/meeting.dart';
 import 'package:koinonia_mobile/features/groups/domain/repositories/groups_repository.dart';
 import 'package:koinonia_mobile/features/groups/presentation/providers/groups_providers.dart';
+import 'package:koinonia_mobile/features/newcomers/domain/entities/newcomer.dart';
+import 'package:koinonia_mobile/features/newcomers/domain/repositories/newcomers_repository.dart';
+import 'package:koinonia_mobile/features/newcomers/presentation/providers/newcomers_providers.dart';
 import 'package:koinonia_mobile/features/volunteers/domain/entities/volunteering.dart';
 import 'package:koinonia_mobile/features/volunteers/domain/repositories/volunteers_repository.dart';
 import 'package:koinonia_mobile/features/volunteers/presentation/providers/volunteers_providers.dart';
@@ -607,6 +610,40 @@ class _Volunteers implements VolunteersRepository {
       sent.add('dismiss $accountId');
 }
 
+class _Newcomers implements NewcomersRepository {
+  Company? company;
+  List<Newcomer> people = [];
+  List<Companion> team = [];
+  final sent = <Object?>[];
+
+  @override
+  Future<Company?> own() async => company;
+  @override
+  Future<void> ask(Reach reach, String message, {required bool adult}) async =>
+      sent.add((reach.channel, reach.phone, reach.wishes, message, adult));
+  @override
+  Future<void> leave() async => sent.add('leave');
+  @override
+  Future<NewcomerDesk> desk() async => NewcomerDesk(people: people, team: team);
+  @override
+  Future<void> register(
+    String name,
+    Reach reach, {
+    required bool allowed,
+  }) async => sent.add((name, reach.channel, allowed));
+  @override
+  Future<void> give(Newcomer person, {String? companion}) async =>
+      sent.add(('give', person.id, companion));
+  @override
+  Future<void> release(Newcomer person) async =>
+      sent.add(('release', person.id));
+  @override
+  Future<void> contacted(Newcomer person, String nextStep) async =>
+      sent.add((person.id, nextStep));
+  @override
+  Future<void> end(Newcomer person) async => sent.add(('end', person.id));
+}
+
 class _Talents implements TalentsRepository {
   OwnTalents mine = const OwnTalents(shown: false, talents: []);
   List<Contact> all = [];
@@ -973,6 +1010,7 @@ void main() {
   late _Prayers prayers;
   late _Groups groups;
   late _Volunteers volunteers;
+  late _Newcomers newcomers;
   late _Talents talents;
   late _Family family;
   late _Nearby nearby;
@@ -990,6 +1028,7 @@ void main() {
     prayers = _Prayers();
     groups = _Groups();
     volunteers = _Volunteers();
+    newcomers = _Newcomers();
     talents = _Talents();
     family = _Family();
     nearby = _Nearby();
@@ -1012,6 +1051,7 @@ void main() {
       prayerRepositoryProvider.overrideWithValue(prayers),
       groupsRepositoryProvider.overrideWithValue(groups),
       volunteersRepositoryProvider.overrideWithValue(volunteers),
+      newcomersRepositoryProvider.overrideWithValue(newcomers),
       talentsRepositoryProvider.overrideWithValue(talents),
       familyRepositoryProvider.overrideWithValue(family),
       nearbyRepositoryProvider.overrideWithValue(nearby),
@@ -2383,6 +2423,78 @@ void main() {
     await open(tester);
     for (final icon in [Icons.calendar_month_outlined, Icons.person_outline]) {
       await tester.tap(find.byIcon(icon));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('someone new asks for company without a verified account', (
+    tester,
+  ) async {
+    auth.session = true;
+    await open(tester);
+    await visit(tester, '/inicio/acompanamiento');
+    expect(find.text('Pedir que me acompañen'), findsNothing);
+    expect(
+      find.text('Para contactarte, primero danos permiso.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
+    privacy.given.add(Purpose.personalData);
+    await visit(tester, '/inicio/acompanamiento');
+    await tapText(tester, 'Pedir que me acompañen');
+    expect(find.textContaining('Elige cómo prefieres'), findsOneWidget);
+    expect(find.text('Teléfono'), findsNothing);
+    await tapText(tester, 'Elige una opción');
+    await tester.tap(find.text('WhatsApp').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Teléfono'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, '3001234567');
+    await tapText(tester, 'Conocer la iglesia');
+    await tapText(tester, 'Soy mayor de edad');
+    await tapText(tester, 'Pedir que me acompañen');
+    expect(newcomers.sent, [
+      (Channel.whatsApp, '3001234567', 'Conocer la iglesia', '', true),
+    ]);
+  });
+
+  testWidgets('who asked reads the next step, corrects it and leaves', (
+    tester,
+  ) async {
+    newcomers.company = const Company(
+      reach: Reach(channel: Channel.inPerson, interests: {Interest.learn}),
+      waiting: false,
+      companion: 'Luz',
+      nextStep: 'El domingo a las 9:45',
+    );
+    auth.session = true;
+    await open(tester);
+    await visit(tester, '/inicio/acompanamiento');
+    expect(find.text('Te acompaña Luz'), findsOneWidget);
+    expect(find.text('Próximo paso: El domingo a las 9:45'), findsOneWidget);
+    await tapText(tester, 'Cambiar lo que pedí');
+    expect(find.text('Soy mayor de edad'), findsNothing);
+    await tapText(tester, 'Guardar');
+    await tapText(tester, 'Ya no lo necesito');
+    await tapText(tester, 'Sí, borrarla');
+    expect(newcomers.sent, [
+      (Channel.inPerson, '', 'Aprender más de la fe', '', true),
+      'leave',
+    ]);
+  });
+
+  testWidgets('asking for company fits with text at double size', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    privacy.given.add(Purpose.personalData);
+    auth.session = true;
+    await open(tester);
+    await visit(tester, '/inicio/acompanamiento');
+    for (var step = 0; step < 8; step++) {
+      await tester.drag(find.byType(ListView).last, const Offset(0, -500));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     }
