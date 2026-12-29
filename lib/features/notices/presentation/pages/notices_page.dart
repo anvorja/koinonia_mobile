@@ -192,6 +192,10 @@ class _NoticeRow extends StatelessWidget {
         Icons.inventory_2_outlined,
         '/inicio/donaciones/inventario',
       ),
+      'EMERGENCY' ||
+      'EMERGENCY_HELP' ||
+      'EMERGENCY_TASK' ||
+      'EMERGENCY_CHANGED' => (Icons.emergency_outlined, '/inicio/emergencias'),
       'EVENT_CHANGED' => (Icons.event_outlined, '/agenda'),
       'VISIT_ASSIGNED' => (Icons.place_outlined, '/perfil/visitas'),
       _ => (Icons.notifications_outlined, null),

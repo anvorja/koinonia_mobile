@@ -12,6 +12,8 @@ import '../../../auth/domain/entities/account.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../auth/presentation/widgets/second_factor_notice.dart';
 import '../../../auth/presentation/widgets/sign_in_button.dart';
+import '../../../emergency/presentation/providers/emergency_providers.dart';
+import '../../../emergency/presentation/widgets/emergency_notice.dart';
 import '../../../privacy/presentation/providers/privacy_providers.dart';
 import '../../../privacy/presentation/widgets/review_record_notice.dart';
 import '../../../profile/presentation/widgets/profile_name_form.dart';
@@ -53,6 +55,8 @@ class HomePage extends ConsumerWidget {
             ..invalidate(waitingContactsProvider)
             ..invalidate(waitingFamilyProvider)
             ..invalidate(assignedVisitsProvider)
+            ..invalidate(emergenciesProvider)
+            ..invalidate(emergencyTasksProvider)
             ..invalidate(inboxProvider)
             ..invalidate(eventsProvider);
           await ref.read(eventsProvider.future);
@@ -74,6 +78,8 @@ class HomePage extends ConsumerWidget {
           const _AskName(),
           const SizedBox(height: 28),
         ],
+        if (account case Account(communityAccess: true))
+          const EmergencyNotice(),
         if (account case Account(secondFactorNeeded: true)) ...[
           const SecondFactorNotice(),
           const SizedBox(height: 28),
@@ -177,6 +183,16 @@ class HomePage extends ConsumerWidget {
                 'Mira quién de la comunidad vive en tu cuadra o en tu barrio. '
                 'En el mapa nadie ve la casa de nadie.',
             onTap: () => context.go('/inicio/cerca'),
+          ),
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 12),
+          SectionLink(
+            title: 'Emergencias',
+            text:
+                'Si pasa algo grave, aquí dices si estás bien, pides ayuda o '
+                'la ofreces.',
+            onTap: () => context.go('/inicio/emergencias'),
           ),
         ],
         if (account case Account(

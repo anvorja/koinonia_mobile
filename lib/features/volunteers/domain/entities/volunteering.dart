@@ -5,7 +5,9 @@ enum Risk {
   money('MONEY', 'Con dinero'),
   driving('DRIVING', 'Llevar personas en carro'),
   medicines('MEDICINES', 'Revisar medicinas'),
-  store('STORE', 'Llevar el inventario de donaciones');
+  store('STORE', 'Llevar el inventario de donaciones'),
+  emergency('EMERGENCY', 'Activar y dirigir emergencias'),
+  rescue('RESCUE', 'Ir a ayudar en emergencias');
 
   const Risk(this.code, this.label);
 

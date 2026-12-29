@@ -13,6 +13,8 @@ import '../features/manual/presentation/pages/manual_page.dart';
 import '../features/nearby/presentation/pages/nearby_page.dart';
 import '../features/care/presentation/pages/care_desk_page.dart';
 import '../features/care/presentation/pages/care_page.dart';
+import '../features/emergency/presentation/pages/emergencies_page.dart';
+import '../features/emergency/presentation/pages/emergency_board_page.dart';
 import '../features/newcomers/presentation/pages/company_page.dart';
 import '../features/newcomers/presentation/pages/newcomers_page.dart';
 import '../features/notices/presentation/pages/notice_choices_page.dart';
@@ -125,6 +127,20 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                 ),
               ]),
+              route(
+                'emergencias',
+                const MembersOnly(child: EmergenciesPage()),
+                [
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, state) => MembersOnly(
+                      child: EmergencyBoardPage(
+                        id: state.pathParameters['id']!,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
               route('se-necesita', const WantedPage()),
               route('donaciones', const MembersOnly(child: SharingPage()), [
                 route('inventario', const MembersOnly(child: StorePage())),
