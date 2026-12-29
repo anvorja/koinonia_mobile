@@ -5,6 +5,7 @@ import '../../../../core/network/network_providers.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../data/repositories/notices_repository_impl.dart';
 import '../../domain/entities/notice.dart';
+import '../../domain/entities/notice_choice.dart';
 import '../../domain/repositories/notices_repository.dart';
 
 final noticesRepositoryProvider = Provider<NoticesRepository>(
@@ -21,4 +22,15 @@ final inboxProvider = FutureProvider.autoDispose<Inbox>((ref) async {
   final listener = AppLifecycleListener(onResume: ref.invalidateSelf);
   ref.onDispose(listener.dispose);
   return ref.watch(noticesRepositoryProvider).inbox();
+});
+
+/// Without those of the office for who has no role in it.
+final noticeChoicesProvider = FutureProvider.autoDispose<List<NoticeChoice>>((
+  ref,
+) async {
+  final office = ref.watch(
+    authControllerProvider.select((auth) => auth.value?.opensOffice ?? false),
+  );
+  final choices = await ref.watch(noticesRepositoryProvider).choices();
+  return [...choices.where((choice) => office || !choice.office)];
 });

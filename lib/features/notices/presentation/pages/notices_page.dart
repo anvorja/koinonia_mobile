@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/dates/church_dates.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/async_section.dart';
+import '../../../../core/widgets/link_row.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../../../core/widgets/sub_page.dart';
+import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../domain/entities/notice.dart';
 import '../providers/notices_providers.dart';
 import '../widgets/push_choice.dart';
@@ -53,6 +55,9 @@ class _NoticesPageState extends ConsumerState<NoticesPage> {
   @override
   Widget build(BuildContext context) {
     final inbox = ref.watch(inboxProvider);
+    final signedIn = ref.watch(
+      authControllerProvider.select((auth) => auth.value != null),
+    );
     return SubPage(
       title: 'Avisos',
       onRefresh: () async {
@@ -65,6 +70,18 @@ class _NoticesPageState extends ConsumerState<NoticesPage> {
       },
       children: [
         const PushChoice(),
+        if (signedIn) ...[
+          Panel(
+            children: [
+              LinkRow(
+                icon: Icons.tune,
+                title: 'Elegir qué avisos llegan al celular',
+                onTap: () => context.go('/inicio/avisos/preferencias'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+        ],
         AsyncSection(
           value: inbox.whenData((inbox) => inbox.notices),
           empty: 'No tienes avisos. Aquí verás lo que espera tu respuesta.',

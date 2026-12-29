@@ -13,6 +13,7 @@ import '../features/manual/presentation/pages/manual_page.dart';
 import '../features/nearby/presentation/pages/nearby_page.dart';
 import '../features/newcomers/presentation/pages/company_page.dart';
 import '../features/newcomers/presentation/pages/newcomers_page.dart';
+import '../features/notices/presentation/pages/notice_choices_page.dart';
 import '../features/notices/presentation/pages/notices_page.dart';
 import '../features/office/presentation/pages/office_clearances_page.dart';
 import '../features/office/presentation/pages/office_declaration_page.dart';
@@ -65,7 +66,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         branches: [
           branch(
             route('/inicio', const HomePage(), [
-              route('avisos', const NoticesPage()),
+              route('avisos', const NoticesPage(), [
+                route('preferencias', const NoticeChoicesPage()),
+              ]),
               route('acompanamiento', const CompanyPage()),
               route('oracion', const PrayerPage(), [
                 route('mias', const OwnPrayersPage()),

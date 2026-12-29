@@ -41,6 +41,7 @@ import 'package:koinonia_mobile/features/nearby/domain/repositories/nearby_repos
 import 'package:koinonia_mobile/features/nearby/presentation/providers/nearby_providers.dart';
 import 'package:koinonia_mobile/features/nearby/presentation/widgets/area_map.dart';
 import 'package:koinonia_mobile/features/notices/domain/entities/notice.dart';
+import 'package:koinonia_mobile/features/notices/domain/entities/notice_choice.dart';
 import 'package:koinonia_mobile/features/notices/domain/repositories/notices_repository.dart';
 import 'package:koinonia_mobile/features/groups/domain/entities/group.dart';
 import 'package:koinonia_mobile/features/groups/domain/entities/meeting.dart';
@@ -1088,6 +1089,12 @@ class _Notices implements NoticesRepository {
 
   @override
   Future<void> markRead(DateTime until) async {}
+
+  @override
+  Future<List<NoticeChoice>> choices() async => [];
+
+  @override
+  Future<void> choose(String topic, {required bool on}) async {}
 }
 
 class _NoPush implements PushRepository {
