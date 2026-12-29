@@ -2,6 +2,8 @@ import '../../../../core/dates/church_dates.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../auth/domain/entities/church_role.dart';
 import '../../../visits/domain/entities/visit.dart';
+import '../../../volunteers/domain/entities/volunteering.dart';
+import '../../domain/entities/office_clearance.dart';
 import '../../domain/entities/office_declaration.dart';
 import '../../domain/entities/office_event.dart';
 import '../../domain/entities/office_group.dart';
@@ -25,6 +27,7 @@ class OfficeRepositoryImpl implements OfficeRepository {
   static const _groups = '$_admin/groups';
   static const _events = '$_admin/events';
   static const _records = '$_admin/records';
+  static const _clearances = '$_admin/clearances';
 
   final ApiClient _api;
 
@@ -34,8 +37,14 @@ class OfficeRepositoryImpl implements OfficeRepository {
   ];
 
   @override
-  Future<int> waiting(OfficeWork work) async =>
-      (await _list('$_admin/${work.path}')).where(work.waits).length;
+  Future<int> waiting(OfficeWork work) async {
+    final items = work == OfficeWork.clearances
+        ? ((await _api.get<Map<String, dynamic>>(_clearances))['waiting']
+                  as List<dynamic>)
+              .cast<Map<String, dynamic>>()
+        : await _list('$_admin/${work.path}');
+    return items.where(work.waits).length;
+  }
 
   @override
   Future<List<ListedReport>> reports({required bool closed}) async => [
@@ -262,6 +271,27 @@ class OfficeRepositoryImpl implements OfficeRepository {
     '$_groups/${group.id}/resumption',
     {'version': group.version},
   );
+
+  @override
+  Future<ClearanceDesk> clearances() async =>
+      ClearanceDesk.fromJson(await _api.get(_clearances));
+
+  @override
+  Future<void> clearVolunteer(
+    String code,
+    Risk risk,
+    String basis,
+    DateTime until,
+  ) => _api.post<Object?>(_clearances, {
+    'code': code,
+    'risk': risk.code,
+    'basis': basis,
+    'until': toIsoDay(until),
+  });
+
+  @override
+  Future<void> revokeClearance(Clearance clearance) =>
+      _api.delete('$_clearances/${clearance.accountId}/${clearance.risk.code}');
 
   @override
   Future<List<OfficeEvent>> events() async => [

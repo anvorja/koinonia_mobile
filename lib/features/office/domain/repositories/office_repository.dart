@@ -1,5 +1,7 @@
 import '../../../auth/domain/entities/church_role.dart';
 import '../../../visits/domain/entities/visit.dart';
+import '../../../volunteers/domain/entities/volunteering.dart';
+import '../entities/office_clearance.dart';
 import '../entities/office_declaration.dart';
 import '../entities/office_event.dart';
 import '../entities/office_group.dart';
@@ -98,6 +100,17 @@ abstract interface class OfficeRepository {
   Future<void> pauseGroup(OfficialGroup group, String reason);
 
   Future<void> resumeGroup(OfficialGroup group);
+
+  Future<ClearanceDesk> clearances();
+
+  Future<void> clearVolunteer(
+    String code,
+    Risk risk,
+    String basis,
+    DateTime until,
+  );
+
+  Future<void> revokeClearance(Clearance clearance);
 
   Future<List<OfficeEvent>> events();
 

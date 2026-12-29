@@ -6,6 +6,7 @@ import '../../../agenda/presentation/providers/events_providers.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../data/datasources/device_phone_lock.dart';
 import '../../data/repositories/office_repository_impl.dart';
+import '../../domain/entities/office_clearance.dart';
 import '../../domain/entities/office_declaration.dart';
 import '../../domain/entities/office_event.dart';
 import '../../domain/entities/office_group.dart';
@@ -110,6 +111,10 @@ final officialGroupsProvider = FutureProvider.autoDispose<List<OfficialGroup>>(
   (ref) => ref.watch(officeRepositoryProvider).officialGroups(),
 );
 
+final clearancesProvider = FutureProvider.autoDispose<ClearanceDesk>(
+  (ref) => ref.watch(officeRepositoryProvider).clearances(),
+);
+
 final officeEventsProvider = FutureProvider.autoDispose<List<OfficeEvent>>(
   (ref) => ref.watch(officeRepositoryProvider).events(),
 );
@@ -148,6 +153,7 @@ Future<void> changeOffice(
       ..invalidate(officeVisitsProvider)
       ..invalidate(waitingGroupsProvider)
       ..invalidate(officialGroupsProvider)
+      ..invalidate(clearancesProvider)
       ..invalidate(officeEventsProvider)
       // The agenda that everyone reads.
       ..invalidate(eventsProvider);

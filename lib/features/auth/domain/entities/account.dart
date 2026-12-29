@@ -13,6 +13,8 @@ class Account {
     this.attendsReports = false,
     this.reviewsPrayers = false,
     this.approvesGroups = false,
+    this.organizesService = false,
+    this.clearsVolunteers = false,
     this.editsAgenda = false,
     this.grantableRoles = const [],
   });
@@ -32,6 +34,8 @@ class Account {
     attendsReports: json['attendsReports'] as bool? ?? false,
     reviewsPrayers: json['reviewsPrayers'] as bool? ?? false,
     approvesGroups: json['approvesGroups'] as bool? ?? false,
+    organizesService: json['organizesService'] as bool? ?? false,
+    clearsVolunteers: json['clearsVolunteers'] as bool? ?? false,
     editsAgenda: json['editsAgenda'] as bool? ?? false,
     grantableRoles: ChurchRole.fromCodes(
       json['grantableRoles'] as List<dynamic>? ?? const [],
@@ -69,6 +73,12 @@ class Account {
   final bool attendsReports;
   final bool reviewsPrayers;
   final bool approvesGroups;
+
+  /// Leads a ministry, or is a pastor.
+  final bool organizesService;
+
+  /// Says who may do delicate tasks.
+  final bool clearsVolunteers;
   final bool editsAgenda;
 
   /// Those that this person may give or take away.
@@ -83,6 +93,7 @@ class Account {
       attendsReports ||
       reviewsPrayers ||
       approvesGroups ||
+      clearsVolunteers ||
       editsAgenda;
 }
 

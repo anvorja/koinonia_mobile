@@ -46,6 +46,9 @@ import 'package:koinonia_mobile/features/groups/domain/entities/group.dart';
 import 'package:koinonia_mobile/features/groups/domain/entities/meeting.dart';
 import 'package:koinonia_mobile/features/groups/domain/repositories/groups_repository.dart';
 import 'package:koinonia_mobile/features/groups/presentation/providers/groups_providers.dart';
+import 'package:koinonia_mobile/features/volunteers/domain/entities/volunteering.dart';
+import 'package:koinonia_mobile/features/volunteers/domain/repositories/volunteers_repository.dart';
+import 'package:koinonia_mobile/features/volunteers/presentation/providers/volunteers_providers.dart';
 import 'package:koinonia_mobile/features/notices/presentation/providers/notices_providers.dart';
 import 'package:koinonia_mobile/features/notices/domain/repositories/push_repository.dart';
 import 'package:koinonia_mobile/features/notices/presentation/providers/push_providers.dart';
@@ -420,7 +423,9 @@ class _Groups implements GroupsRepository {
     String? place,
     int waiting = 0,
     String? pausedWhy,
+    String? chat,
   }) => OwnGroup(
+    chat: chat,
     paused: pausedWhy != null,
     pausedWhy: pausedWhy,
     id: 'g1',
@@ -507,6 +512,9 @@ class _Groups implements GroupsRepository {
   Future<void> stopHosting(String id) async => mine = [];
 
   @override
+  Future<void> linkChat(String id, String link) async => sent.add(link);
+
+  @override
   Future<List<GroupMember>> members(String id) async => [
     GroupMember(
       accountId: 'a1',
@@ -527,6 +535,76 @@ class _Groups implements GroupsRepository {
 
   @override
   Future<void> remove(String id, String accountId) async => sent.add(accountId);
+}
+
+class _Volunteers implements VolunteersRepository {
+  VolunteerNeed? need;
+  List<Service> services = [];
+  List<OrganizedService> organized = [];
+  List<Volunteer> offered = [];
+  final sent = <Object?>[];
+
+  static final about = ServiceAbout(
+    title: 'Coro',
+    tasks: 'Acompañar los ensayos',
+    schedule: 'Sábados',
+    place: 'Sede',
+    capacity: 3,
+    until: DateTime(2027, 2),
+  );
+
+  @override
+  Future<VolunteerBoard> board() async => VolunteerBoard(
+    services: services,
+    need: need,
+    cleared: [
+      OwnClearance(
+        risk: Risk.money,
+        until: DateTime(2027, 6),
+        basis: 'Entrevista hecha',
+      ),
+    ],
+  );
+  @override
+  Future<void> offer(String id, String message) async => sent.add(message);
+  @override
+  Future<void> leave(String id) async => sent.add('leave $id');
+  @override
+  Future<ServiceDesk> desk() async => ServiceDesk(
+    ministries: const [Ministry(id: 'm1', name: 'Alabanza')],
+    services: organized,
+  );
+  @override
+  Future<void> publish(Ministry ministry, Risk risk, ServiceDraft draft) async {
+    if (draft.title.isEmpty) {
+      throw const AppFailure(
+        status: 422,
+        code: 'INVALID_SERVICE',
+        message: 'Título: escribe al menos 3 caracteres.',
+      );
+    }
+    sent.add((ministry.id, risk, draft.title, draft.capacity));
+  }
+
+  @override
+  Future<void> edit(OrganizedService service, ServiceDraft draft) async =>
+      sent.add((service.version, draft.title));
+  @override
+  Future<void> close(OrganizedService service) async => sent.add('close');
+  @override
+  Future<void> cancel(OrganizedService service, String reason) async =>
+      sent.add('cancel $reason');
+  @override
+  Future<List<Volunteer>> people(String id) async => offered;
+  @override
+  Future<void> answer(
+    String id,
+    String accountId, {
+    required bool accepted,
+  }) async => sent.add((accountId, accepted));
+  @override
+  Future<void> dismiss(String id, String accountId) async =>
+      sent.add('dismiss $accountId');
 }
 
 class _Talents implements TalentsRepository {
@@ -894,6 +972,7 @@ void main() {
   late _Safety safety;
   late _Prayers prayers;
   late _Groups groups;
+  late _Volunteers volunteers;
   late _Talents talents;
   late _Family family;
   late _Nearby nearby;
@@ -910,6 +989,7 @@ void main() {
     safety = _Safety();
     prayers = _Prayers();
     groups = _Groups();
+    volunteers = _Volunteers();
     talents = _Talents();
     family = _Family();
     nearby = _Nearby();
@@ -931,6 +1011,7 @@ void main() {
       safetyRepositoryProvider.overrideWithValue(safety),
       prayerRepositoryProvider.overrideWithValue(prayers),
       groupsRepositoryProvider.overrideWithValue(groups),
+      volunteersRepositoryProvider.overrideWithValue(volunteers),
       talentsRepositoryProvider.overrideWithValue(talents),
       familyRepositoryProvider.overrideWithValue(family),
       nearbyRepositoryProvider.overrideWithValue(nearby),
@@ -1671,6 +1752,146 @@ void main() {
     expect(find.text('Todavía no estás en ningún grupo.'), findsOneWidget);
   });
 
+  testWidgets('the WhatsApp group is for who is in, and the leader sets it', (
+    tester,
+  ) async {
+    const link = 'https://chat.whatsapp.com/ABCDEF123456';
+    groups.mine = [_Groups.group(status: MemberStatus.inside, chat: link)];
+    enterAsMember();
+    await open(tester);
+    await visit(tester, '/inicio/grupos/mios');
+    expect(find.text('Abrir en WhatsApp'), findsOneWidget);
+    expect(find.text('Grupo de WhatsApp'), findsNothing);
+
+    groups.mine = [_Groups.group(leading: true)];
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
+    await visit(tester, '/inicio/grupos/mios');
+    expect(find.text('Abrir en WhatsApp'), findsNothing);
+    await tapText(tester, 'Grupo de WhatsApp');
+    await tester.enterText(find.byType(TextField), link);
+    await tapText(tester, 'Guardar');
+    expect(groups.sent, [link]);
+  });
+
+  testWidgets('someone offers themselves, and only who serves sees WhatsApp', (
+    tester,
+  ) async {
+    Service service(
+      String id, {
+      OfferStatus? status,
+      ServiceAbout? about,
+      Risk risk = Risk.none,
+    }) => Service(
+      id: id,
+      about: about ?? _Volunteers.about,
+      ministry: 'Alabanza',
+      leaders: const ['Lucía'],
+      risk: risk,
+      spots: 2,
+      receives: true,
+      status: status,
+    );
+    volunteers.services = [service('s1', risk: Risk.minors)];
+    enterAsMember();
+    await open(tester);
+    await visit(tester, '/inicio/voluntariado');
+    expect(find.text('Pedir voluntarios'), findsNothing);
+    expect(find.text('Entrevista hecha'), findsOneWidget);
+    expect(find.text('Abrir en WhatsApp'), findsNothing);
+    await tapText(tester, 'Ofrecerme');
+    expect(
+      find.textContaining('un pastor hablará primero contigo'),
+      findsOneWidget,
+    );
+    await tester.enterText(find.byType(TextField), 'Canto');
+    await tapText(tester, 'Enviar');
+    expect(volunteers.sent, ['Canto']);
+
+    volunteers
+      ..sent.clear()
+      ..services = [
+        service(
+          's2',
+          status: OfferStatus.assigned,
+          about: ServiceAbout(
+            title: 'Café',
+            tasks: 'Servir el café',
+            schedule: 'Domingos',
+            place: 'Sede',
+            capacity: 2,
+            until: DateTime(2027, 2),
+            chat: 'https://chat.whatsapp.com/ABCDEF123456',
+          ),
+        ),
+      ];
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
+    await visit(tester, '/inicio/voluntariado');
+    expect(find.text('Estás sirviendo aquí'), findsOneWidget);
+    expect(find.text('Abrir en WhatsApp'), findsOneWidget);
+    await tapText(tester, 'Dejar de servir aquí');
+    await tapText(tester, 'Sí, dejar de servir');
+    expect(volunteers.sent, ['leave s2']);
+  });
+
+  testWidgets('a ministry leader asks for people and answers them', (
+    tester,
+  ) async {
+    volunteers
+      ..organized = [
+        OrganizedService(
+          id: 's1',
+          about: _Volunteers.about,
+          ministry: 'Alabanza',
+          risk: Risk.minors,
+          state: ServiceState.open,
+          assigned: 1,
+          waiting: 1,
+          version: 4,
+        ),
+      ]
+      ..offered = [
+        for (final (id, cleared) in [('a1', false), ('a2', true)])
+          Volunteer(
+            accountId: id,
+            name: 'Persona $id',
+            code: '0000BETO',
+            status: OfferStatus.asked,
+            cleared: cleared,
+            since: DateTime.utc(2026, 12, 27, 15),
+          ),
+      ];
+    auth
+      ..session = true
+      ..account = Account.fromJson({
+        'displayName': 'Lucía',
+        'code': '00000007',
+        'communityAccess': true,
+        'organizesService': true,
+        'roles': ['MINISTRY_LEADER'],
+      });
+    await open(tester);
+    await visit(tester, '/inicio/voluntariado');
+    await tapText(tester, 'Pedir voluntarios');
+    expect(find.text('1 persona espera tu respuesta'), findsOneWidget);
+    await tapText(tester, 'Cancelar el servicio');
+    await tester.enterText(find.byType(TextField), 'Se aplazó');
+    await tapText(tester, 'Sí, cancelar');
+    await tapText(tester, 'Personas');
+    // Nobody is accepted for a delicate task without a pastor.
+    expect(find.text('Aceptar'), findsOneWidget);
+    expect(find.textContaining('Falta que un pastor autorice'), findsOneWidget);
+    await tapText(tester, 'Aceptar');
+    expect(volunteers.sent, ['cancel Se aplazó', ('a2', true)]);
+
+    await visit(tester, '/inicio/voluntariado/pedir');
+    await tester.tap(find.widgetWithText(FilledButton, 'Pedir voluntarios'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Publicar');
+    expect(find.text('Elige si es una tarea delicada.'), findsOneWidget);
+  });
+
   testWidgets('each one says whether they go, and may take it back', (
     tester,
   ) async {
@@ -2164,6 +2385,47 @@ void main() {
       await tester.tap(find.byIcon(icon));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('volunteering fits with text at double size', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    volunteers
+      ..need = VolunteerNeed.adult
+      ..services = [
+        Service(
+          id: 's1',
+          about: _Volunteers.about,
+          ministry: 'Alabanza',
+          leaders: const ['Lucía'],
+          risk: Risk.minors,
+          spots: 2,
+          receives: true,
+        ),
+      ]
+      ..organized = [
+        OrganizedService(
+          id: 's1',
+          about: _Volunteers.about,
+          ministry: 'Alabanza',
+          risk: Risk.minors,
+          state: ServiceState.open,
+          assigned: 1,
+          waiting: 0,
+          version: 4,
+        ),
+      ];
+    enterAsMember();
+    await open(tester);
+    for (final path in ['', '/pedir', '/pedir/s1']) {
+      await visit(tester, '/inicio/voluntariado$path');
+      if (path == '/pedir') await tapText(tester, 'Cambiar');
+      for (var step = 0; step < 8; step++) {
+        await tester.drag(find.byType(ListView).last, const Offset(0, -500));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: path);
+      }
     }
   });
 

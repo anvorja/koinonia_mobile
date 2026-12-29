@@ -12,6 +12,7 @@ import '../features/home/presentation/pages/home_page.dart';
 import '../features/manual/presentation/pages/manual_page.dart';
 import '../features/nearby/presentation/pages/nearby_page.dart';
 import '../features/notices/presentation/pages/notices_page.dart';
+import '../features/office/presentation/pages/office_clearances_page.dart';
 import '../features/office/presentation/pages/office_declaration_page.dart';
 import '../features/office/presentation/pages/office_declarations_page.dart';
 import '../features/office/presentation/pages/office_event_page.dart';
@@ -40,6 +41,9 @@ import '../features/talents/presentation/pages/talents_page.dart';
 import '../features/talents/presentation/widgets/members_only.dart';
 import '../features/verification/presentation/pages/verification_page.dart';
 import '../features/visits/presentation/pages/visits_page.dart';
+import '../features/volunteers/presentation/pages/organize_service_page.dart';
+import '../features/volunteers/presentation/pages/volunteer_list_page.dart';
+import '../features/volunteers/presentation/pages/volunteers_page.dart';
 import '../features/welcome/presentation/pages/welcome_page.dart';
 import 'app_shell.dart';
 
@@ -78,6 +82,26 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                 ]),
               ]),
+              route(
+                'voluntariado',
+                const MembersOnly(child: VolunteersPage()),
+                [
+                  route(
+                    'pedir',
+                    const MembersOnly(child: OrganizeServicePage()),
+                    [
+                      GoRoute(
+                        path: ':id',
+                        builder: (_, state) => MembersOnly(
+                          child: VolunteerListPage(
+                            id: state.pathParameters['id']!,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
               route('cerca', const NearbyPage(), [
                 GoRoute(
                   path: 'personas/:id',
@@ -139,6 +163,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 route('visitas', const OfficeVisitsPage()),
                 route('personas', const OfficePeoplePage()),
                 route('propuestas', const OfficeGroupsPage()),
+                route('autorizaciones', const OfficeClearancesPage()),
                 route('agenda', const OfficeEventsPage(), [
                   GoRoute(
                     path: ':id',

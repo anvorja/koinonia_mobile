@@ -122,6 +122,16 @@ class HomePage extends ConsumerWidget {
           const Divider(),
           const SizedBox(height: 12),
           SectionLink(
+            title: 'Voluntariado',
+            text:
+                'Mira qué hace falta en los ministerios de la iglesia y '
+                'ofrécete a servir.',
+            onTap: () => context.go('/inicio/voluntariado'),
+          ),
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 12),
+          SectionLink(
             title: 'Cerca de Ti',
             text:
                 'Mira quién de la comunidad vive en tu cuadra o en tu barrio. '
