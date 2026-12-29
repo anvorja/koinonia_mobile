@@ -13,6 +13,12 @@ import '../features/manual/presentation/pages/manual_page.dart';
 import '../features/nearby/presentation/pages/nearby_page.dart';
 import '../features/care/presentation/pages/care_desk_page.dart';
 import '../features/care/presentation/pages/care_page.dart';
+import '../features/emergency/presentation/pages/emergencies_page.dart';
+import '../features/emergency/presentation/pages/emergency_board_page.dart';
+import '../features/learning/presentation/pages/learning_desk_page.dart';
+import '../features/learning/presentation/pages/learning_page.dart';
+import '../features/market/presentation/pages/market_desk_page.dart';
+import '../features/market/presentation/pages/market_page.dart';
 import '../features/newcomers/presentation/pages/company_page.dart';
 import '../features/newcomers/presentation/pages/newcomers_page.dart';
 import '../features/notices/presentation/pages/notice_choices_page.dart';
@@ -125,6 +131,22 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                 ),
               ]),
+              route(
+                'emergencias',
+                const MembersOnly(child: EmergenciesPage()),
+                [
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, state) => MembersOnly(
+                      child: EmergencyBoardPage(
+                        id: state.pathParameters['id']!,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              route('talleres', const MembersOnly(child: LearningPage())),
+              route('emprendimientos', const MembersOnly(child: MarketPage())),
               route('se-necesita', const WantedPage()),
               route('donaciones', const MembersOnly(child: SharingPage()), [
                 route('inventario', const MembersOnly(child: StorePage())),
@@ -189,6 +211,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                 ]),
                 route('oracion', const OfficePrayersPage()),
                 route('acompanamiento', const CareDeskPage()),
+                route('talleres', const LearningDeskPage()),
+                route('emprendimientos', const MarketDeskPage()),
                 route('donaciones', const SharingDeskPage()),
                 route('inventario', const StorePage()),
                 route('visitas', const OfficeVisitsPage()),

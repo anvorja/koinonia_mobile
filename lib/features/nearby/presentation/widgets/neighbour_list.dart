@@ -18,6 +18,9 @@ class NeighbourList extends StatelessWidget {
       for (final each in found)
         if (selected == null || each.point == selected) each,
     ];
+    if (shown.isEmpty) {
+      return const Text('Nadie de la lista tiene ese nombre o ese barrio.');
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

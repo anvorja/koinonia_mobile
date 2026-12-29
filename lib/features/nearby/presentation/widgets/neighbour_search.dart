@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/widgets/async_section.dart';
+import '../../../../core/widgets/labeled_field.dart';
+import '../../../../core/widgets/page_body.dart';
 import '../../domain/entities/nearby.dart';
 import '../providers/nearby_providers.dart';
 import 'area_map.dart';
@@ -21,8 +23,21 @@ class NeighbourSearch extends ConsumerStatefulWidget {
 class _NeighbourSearchState extends ConsumerState<NeighbourSearch> {
   static const _nobody = <Neighbour>[];
 
+  final _words = TextEditingController();
   Closeness _within = Closeness.oneKm;
   Place? _selected;
+
+  @override
+  void initState() {
+    super.initState();
+    _words.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _words.dispose();
+    super.dispose();
+  }
 
   void _select(Place? point) => setState(() => _selected = point);
 
@@ -82,6 +97,14 @@ class _NeighbourSearchState extends ConsumerState<NeighbourSearch> {
         const SizedBox(height: 16),
         const MapLegend(),
         const SizedBox(height: 24),
+        const SectionTitle('Lista de personas'),
+        if (found.isNotEmpty)
+          LabeledField(
+            label: 'Buscar por nombre o barrio',
+            controller: _words,
+            capitalization: TextCapitalization.words,
+            autocorrect: false,
+          ),
         if (_selected != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 16),
@@ -103,7 +126,13 @@ class _NeighbourSearchState extends ConsumerState<NeighbourSearch> {
             'tus vecinos de la iglesia a aparecer.',
           )
         else
-          NeighbourList(found: found, selected: _selected),
+          NeighbourList(
+            found: [
+              for (final each in found)
+                if (each.answersTo(_words.text)) each,
+            ],
+            selected: _selected,
+          ),
         if (result?.more ?? false)
           const Text(
             'Hay más personas. Elige una distancia menor para verlas.',

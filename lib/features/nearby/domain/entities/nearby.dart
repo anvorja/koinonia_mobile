@@ -103,6 +103,19 @@ class Neighbour {
     closeness: Closeness.of(json['closeness']),
   );
 
+  static String _plain(String text) => text
+      .trim()
+      .toLowerCase()
+      .replaceAll('á', 'a')
+      .replaceAll('é', 'e')
+      .replaceAll('í', 'i')
+      .replaceAll('ó', 'o')
+      .replaceAll(RegExp('[úü]'), 'u');
+
+  /// Their name or their neighborhood has [words], with accents or without.
+  bool answersTo(String words) =>
+      _plain('$name\n${neighborhood ?? ''}').contains(_plain(words));
+
   final String accountId;
   final String name;
 

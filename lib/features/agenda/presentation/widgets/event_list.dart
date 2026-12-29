@@ -7,6 +7,7 @@ import '../../../../core/widgets/page_body.dart';
 import '../../../../core/widgets/status_tag.dart';
 import '../../domain/entities/church_event.dart';
 import '../providers/events_providers.dart';
+import 'directions.dart';
 import 'sign_up.dart';
 
 /// Upcoming events grouped by day, or only the first [limit].
@@ -123,6 +124,11 @@ class _EventRow extends StatelessWidget {
                     ],
                   ),
           ),
+          if (directionsTo(event) case final link?)
+            Padding(
+              padding: EdgeInsets.only(left: largeText ? 0 : 88, top: 12),
+              child: DirectionsButton(link),
+            ),
           Padding(
             padding: EdgeInsets.only(left: largeText ? 0 : 88),
             child: SignUp(event),
