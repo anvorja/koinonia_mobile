@@ -11,6 +11,7 @@ import '../../../agenda/presentation/widgets/event_list.dart';
 import '../../../auth/domain/entities/account.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../auth/presentation/widgets/second_factor_notice.dart';
+import '../../../auth/presentation/widgets/technical_notice.dart';
 import '../../../auth/presentation/widgets/sign_in_button.dart';
 import '../../../emergency/presentation/providers/emergency_providers.dart';
 import '../../../emergency/presentation/widgets/emergency_notice.dart';
@@ -36,6 +37,29 @@ class HomePage extends ConsumerWidget {
     final auth = ref.watch(authControllerProvider);
     final account = auth.value;
     final name = account?.displayName;
+    if (account case Account(technical: true)) {
+      return PageBody(
+        greeting: true,
+        action: const NoticeBell(),
+        title: name == null ? 'Hola' : 'Hola, $name',
+        onRefresh: () async => ref
+          ..invalidate(authControllerProvider)
+          ..invalidate(inboxProvider),
+        children: [
+          if (account.secondFactorNeeded) ...[
+            const SecondFactorNotice(),
+            const SizedBox(height: 28),
+          ],
+          const TechnicalNotice(),
+          const SizedBox(height: 28),
+          SectionLink(
+            title: 'Administración',
+            text: 'Lo que espera una respuesta de la iglesia.',
+            onTap: () => context.go('/perfil/administracion'),
+          ),
+        ],
+      );
+    }
     return PageBody(
       greeting: true,
       action: account == null ? null : const NoticeBell(),

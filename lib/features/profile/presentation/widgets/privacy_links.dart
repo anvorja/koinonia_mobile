@@ -5,7 +5,10 @@ import '../../../../core/widgets/link_row.dart';
 import '../../../../core/widgets/page_body.dart';
 
 class PrivacyLinks extends StatelessWidget {
-  const PrivacyLinks({super.key});
+  const PrivacyLinks({super.key, this.technical = false});
+
+  /// That account has nothing of its own to show in the community.
+  final bool technical;
 
   static const _links = [
     (
@@ -61,7 +64,7 @@ class PrivacyLinks extends StatelessWidget {
         Semantics(
           header: true,
           child: Text(
-            'Tus datos y tu privacidad',
+            technical ? 'Seguridad de tu cuenta' : 'Tus datos y tu privacidad',
             style: theme.textTheme.titleLarge,
           ),
         ),
@@ -69,12 +72,13 @@ class PrivacyLinks extends StatelessWidget {
         Panel(
           children: [
             for (final (icon, title, text, path) in _links)
-              LinkRow(
-                icon: icon,
-                title: title,
-                text: text,
-                onTap: () => context.push(path),
-              ),
+              if (!technical || path == '/perfil/seguridad')
+                LinkRow(
+                  icon: icon,
+                  title: title,
+                  text: text,
+                  onTap: () => context.push(path),
+                ),
           ],
         ),
       ],

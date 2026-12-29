@@ -20,7 +20,10 @@ class AccountSummary extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Con tu código la iglesia te reconoce y tu familia puede agregarte.',
+          account.technical
+              ? 'Esta cuenta es solo para administrar.'
+              : 'Con tu código la iglesia te reconoce y tu familia puede '
+                    'agregarte.',
           style: muted,
         ),
         if (email != null) ...[

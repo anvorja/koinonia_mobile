@@ -1254,6 +1254,28 @@ void main() {
     expect(find.byTooltip('Copiar tu código'), findsOneWidget);
   });
 
+  testWidgets('the account that runs the platform takes no part', (
+    tester,
+  ) async {
+    auth
+      ..session = true
+      ..account = Account.fromJson({
+        'displayName': 'Kandres',
+        'code': '00000013',
+        'communityAccess': false,
+        'roles': ['SUPER_ADMIN'],
+      });
+    await open(tester);
+    expect(find.text('Esta cuenta es solo para administrar'), findsOneWidget);
+    expect(find.text('Agenda'), findsNothing);
+    expect(find.text('Oración'), findsNothing);
+    expect(find.text('Todo a su tiempo'), findsNothing);
+    await tapText(tester, 'Perfil');
+    expect(find.text('Seguridad'), findsOneWidget);
+    expect(find.text('Tus datos'), findsNothing);
+    expect(find.text('Privacidad'), findsNothing);
+  });
+
   testWidgets('an invitation verifies the account and refreshes the agenda', (
     tester,
   ) async {

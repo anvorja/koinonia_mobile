@@ -62,6 +62,9 @@ class Account {
 
   final List<ChurchRole> roles;
 
+  /// Only runs the platform: it takes no part in the community.
+  bool get technical => roles.contains(ChurchRole.superAdmin);
+
   /// Groups, ministries and sectors this person leads.
   final List<Responsibility> responsibilities;
 
