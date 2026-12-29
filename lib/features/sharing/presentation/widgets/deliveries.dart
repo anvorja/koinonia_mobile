@@ -9,6 +9,7 @@ import '../../../../core/widgets/labeled_field.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../domain/entities/store.dart';
 import '../providers/store_providers.dart';
+import 'kit_picker.dart';
 import 'lot_picker.dart';
 import 'sharing_block.dart';
 
@@ -219,6 +220,7 @@ class _DeliveryFormState extends State<_DeliveryForm> with Attempt {
               'Por ejemplo, jornada del sábado. No escribas nombres de '
               'personas.',
         ),
+      KitPicker(onPick: _picked.fill),
       LotPicker(lots: _offered, picked: _picked),
       if (error case final error?) FormError(error),
       FormButtons(

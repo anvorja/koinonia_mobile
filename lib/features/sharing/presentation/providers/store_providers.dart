@@ -28,6 +28,10 @@ final storeProvider = FutureProvider.autoDispose<Store>(
   (ref) => ref.watch(storeRepositoryProvider).store(),
 );
 
+final kitsProvider = FutureProvider.autoDispose<List<Kit>>(
+  (ref) => ref.watch(storeRepositoryProvider).kits(),
+);
+
 final deliveriesProvider = FutureProvider.autoDispose<List<Delivery>>(
   (ref) => ref.watch(storeRepositoryProvider).deliveries(),
 );
@@ -56,6 +60,7 @@ Future<void> changeStore(
       ..invalidate(ownOffersProvider)
       ..invalidate(storeAccessProvider)
       ..invalidate(storeProvider)
+      ..invalidate(kitsProvider)
       ..invalidate(deliveriesProvider)
       ..invalidate(handoversProvider)
       ..invalidate(movementsProvider)

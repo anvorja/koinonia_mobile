@@ -14,6 +14,7 @@ import '../providers/store_providers.dart';
 import '../widgets/arrival_form.dart';
 import '../widgets/deliveries.dart';
 import '../widgets/handovers.dart';
+import '../widgets/kits.dart';
 import '../widgets/lot_tile.dart';
 import '../widgets/sharing_block.dart';
 import '../widgets/wanted_desk.dart';
@@ -43,6 +44,7 @@ class _StoreDesk extends ConsumerWidget {
       onRefresh: () async => ref
         ..invalidate(storeAccessProvider)
         ..invalidate(storeProvider)
+        ..invalidate(kitsProvider)
         ..invalidate(handoversProvider)
         ..invalidate(deliveriesProvider)
         ..invalidate(wantedProvider),
@@ -99,6 +101,8 @@ class _StoreDesk extends ConsumerWidget {
       ],
       const Handovers(),
       _Shelves(lots: store.lots, access: access),
+      if (access.officer || access.keeper)
+        Kits(lots: store.lots, officer: access.officer),
       Deliveries(lots: store.lots, health: access.health),
       if (access.officer) WantedDesk(store: store),
     ];

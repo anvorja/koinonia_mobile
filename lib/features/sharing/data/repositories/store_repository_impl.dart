@@ -145,4 +145,42 @@ class StoreRepositoryImpl implements StoreRepository {
     '$_base/admin/needs/${need.id}/supplies',
     {'version': need.version, 'lines': _lines(wishes)},
   );
+
+  @override
+  Future<List<Kit>> kits() => _list('$_store/kits', Kit.fromJson);
+
+  @override
+  Future<void> saveKit(
+    Kit? kit, {
+    required String name,
+    required int families,
+    required List<Supply> supplies,
+  }) async {
+    final body = {
+      'name': name,
+      'families': families,
+      'version': kit?.version ?? 0,
+      'lines': [for (final each in supplies) each.toJson()],
+    };
+    if (kit == null) {
+      await _post('$_base/admin/kits', body);
+    } else {
+      await _api.put<Object?>('$_base/admin/kits/${kit.id}', body);
+    }
+  }
+
+  @override
+  Future<void> deleteKit(String kitId) =>
+      _api.delete('$_base/admin/kits/$kitId');
+
+  @override
+  Future<void> askForKit(String kitId) =>
+      _post('$_base/admin/kits/$kitId/request', const {});
+
+  @override
+  Future<List<Wish>> pickKit(String kitId, int families) => _list(
+    '$_store/kits/$kitId/pick?families=$families',
+    (json) =>
+        (lotId: json['lotId'] as String, quantity: json['quantity'] as int),
+  );
 }

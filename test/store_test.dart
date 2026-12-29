@@ -161,6 +161,7 @@ void main() {
         'lots': <Object?>[_supply()],
       }
       ..answers['store/handovers'] = <Object?>[]
+      ..answers['store/kits'] = <Object?>[]
       ..answers['store/deliveries'] = <Object?>[];
   });
 
@@ -186,6 +187,14 @@ void main() {
   }
 
   Future<void> show(WidgetTester tester, Finder target) async {
+    if (target.evaluate().isEmpty) {
+      // It may be above.
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .jumpTo(0);
+      await tester.pumpAndSettle();
+    }
     if (target.evaluate().isEmpty) {
       await tester.scrollUntilVisible(
         target,
@@ -465,6 +474,99 @@ void main() {
         {'lotId': 'l1', 'quantity': 2},
       ],
     });
+  });
+
+  final kit = {
+    'id': 'k1',
+    'name': 'Mercado básico',
+    'families': 10,
+    'complete': 4,
+    'version': 2,
+    'lines': [
+      {..._supply(quantity: 3), 'have': 12, 'missing': 18},
+    ],
+  };
+
+  testWidgets('the office sees for how many families there is enough', (
+    tester,
+  ) async {
+    api
+      ..answers['me/store'] = _access(officer: true)
+      ..answers['store/kits'] = [kit];
+    await open(tester, const StorePage());
+    await tap(tester, 'Desbloquear');
+    await show(tester, find.text('Alcanza para 4 de 10 familias'));
+    expect(
+      find.text('Atún: 3 latas por familia. Hay 12. Falta: 18 latas'),
+      findsOneWidget,
+    );
+    await tap(tester, 'Pedir lo que falta');
+    expect(find.textContaining('hace falta: Atún.'), findsOneWidget);
+    await tap(tester, 'Pedirlo');
+    expect(api.sent.single.$1, 'POST admin/kits/k1/request');
+
+    await tap(tester, 'Nuevo mercado');
+    await tap(tester, 'Guardar mercado');
+    expect(api.sent, hasLength(1));
+    await write(tester, 'Nombre', 'Mercado grande');
+    await write(tester, 'Para cuántas familias lo quieres', '5');
+    await tap(tester, 'Elige una cosa');
+    await tap(tester, 'Atún, por latas');
+    await write(tester, 'Cantidad por familia', '6');
+    await tap(tester, 'Agregar');
+    expect(find.text('Atún: 6 latas'), findsOneWidget);
+    await tap(tester, 'Elige una');
+    await tap(tester, 'Aseo');
+    await write(tester, 'Qué es', 'Jabón');
+    // It is saved even without pressing the button to add it.
+    await write(tester, 'Cantidad por familia', '1');
+    await tap(tester, 'Guardar mercado');
+    expect(api.sent.last.$1, 'POST admin/kits');
+    expect(api.sent.last.$2, {
+      'name': 'Mercado grande',
+      'families': 5,
+      'version': 0,
+      'lines': [
+        {
+          'category': 'FOOD',
+          'name': 'Atún',
+          'size': '',
+          'measure': 'CAN',
+          'quantity': 6,
+        },
+        {
+          'category': 'HYGIENE',
+          'name': 'Jabón',
+          'size': '',
+          'measure': 'UNIT',
+          'quantity': 1,
+        },
+      ],
+    });
+    await tap(tester, 'Quitar');
+    await tap(tester, 'Quitar mercado');
+    expect(api.sent.last.$1, 'DELETE admin/kits/k1');
+  });
+
+  testWidgets('a delivery is filled with what some families receive', (
+    tester,
+  ) async {
+    api
+      ..answers['me/store'] = _access(keeper: true)
+      ..answers['store/kits'] = [kit]
+      ..answers['store/kits/k1/pick?families=2'] = [
+        {'lotId': 'l1', 'quantity': 6},
+      ];
+    await open(tester, const StorePage());
+    await tap(tester, 'Desbloquear');
+    await tap(tester, 'Nueva entrega');
+    expect(find.text('Nuevo mercado'), findsNothing);
+    await tap(tester, 'Ninguno');
+    await tap(tester, 'Mercado básico: alcanza para 4');
+    await write(tester, 'Para cuántas familias', '2');
+    await tap(tester, 'Llenar cantidades');
+    expect(find.text('6'), findsOneWidget);
+    expect(api.sent, isEmpty);
   });
 
   testWidgets('it is closed for who has nothing to do in it', (tester) async {

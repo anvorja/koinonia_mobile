@@ -48,11 +48,13 @@ class SupplyFields extends StatelessWidget {
     required this.draft,
     required this.onChanged,
     this.allowed = Category.values,
+    this.quantityLabel = 'Cantidad',
   });
 
   final SupplyDraft draft;
   final VoidCallback onChanged;
   final List<Category> allowed;
+  final String quantityLabel;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -81,7 +83,7 @@ class SupplyFields extends StatelessWidget {
           maxLength: 20,
         ),
       LabeledField(
-        label: 'Cantidad',
+        label: quantityLabel,
         controller: draft.quantity,
         maxLength: 6,
         keyboardType: TextInputType.number,
