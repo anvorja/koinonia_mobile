@@ -2,12 +2,16 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/network_providers.dart';
+import '../../../agenda/presentation/providers/events_providers.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../data/datasources/device_phone_lock.dart';
 import '../../data/repositories/office_repository_impl.dart';
 import '../../domain/entities/office_declaration.dart';
+import '../../domain/entities/office_event.dart';
+import '../../domain/entities/office_group.dart';
 import '../../domain/entities/office_person.dart';
 import '../../domain/entities/office_prayer.dart';
+import '../../domain/entities/office_record.dart';
 import '../../domain/entities/office_report.dart';
 import '../../domain/entities/office_visit.dart';
 import '../../domain/entities/office_work.dart';
@@ -98,6 +102,32 @@ final officeVisitsProvider = FutureProvider.autoDispose<List<OfficeVisit>>(
   (ref) => ref.watch(officeRepositoryProvider).visits(),
 );
 
+final waitingGroupsProvider = FutureProvider.autoDispose<List<WaitingGroup>>(
+  (ref) => ref.watch(officeRepositoryProvider).waitingGroups(),
+);
+
+final officialGroupsProvider = FutureProvider.autoDispose<List<OfficialGroup>>(
+  (ref) => ref.watch(officeRepositoryProvider).officialGroups(),
+);
+
+final officeEventsProvider = FutureProvider.autoDispose<List<OfficeEvent>>(
+  (ref) => ref.watch(officeRepositoryProvider).events(),
+);
+
+final scopesProvider = FutureProvider.autoDispose<List<ChurchScope>>(
+  (ref) => ref.watch(officeRepositoryProvider).scopes(),
+);
+
+final officeRecordsProvider = FutureProvider.autoDispose
+    .family<FoundRecords, String>(
+      (ref, name) => ref.watch(officeRepositoryProvider).records(name),
+    );
+
+final personFileProvider = FutureProvider.autoDispose
+    .family<PersonFile, String>(
+      (ref, id) => ref.watch(officeRepositoryProvider).personFile(id),
+    );
+
 /// Does something and reads again. Any answer, good or bad, may mean that the
 /// screen is out of date.
 Future<void> changeOffice(
@@ -115,6 +145,11 @@ Future<void> changeOffice(
       ..invalidate(officePeopleProvider)
       ..invalidate(officeDeclarationsProvider)
       ..invalidate(officePrayersProvider)
-      ..invalidate(officeVisitsProvider);
+      ..invalidate(officeVisitsProvider)
+      ..invalidate(waitingGroupsProvider)
+      ..invalidate(officialGroupsProvider)
+      ..invalidate(officeEventsProvider)
+      // The agenda that everyone reads.
+      ..invalidate(eventsProvider);
   }
 }

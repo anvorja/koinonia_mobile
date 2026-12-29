@@ -127,8 +127,10 @@ class _NoticeRow extends StatelessWidget {
         Icons.volunteer_activism_outlined,
         '/inicio/oracion',
       ),
-      // Pastors decide on the web.
-      'GROUP_WAITING' => (Icons.groups_outlined, null),
+      'GROUP_WAITING' => (
+        Icons.groups_outlined,
+        '/perfil/administracion/propuestas',
+      ),
       'GROUP_HOST_ASKED' ||
       'GROUP_JOIN_ASKED' ||
       'GROUP_CHANGED' => (Icons.groups_outlined, '/inicio/grupos/mios'),
@@ -164,11 +166,6 @@ class _NoticeRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(notice.text, style: quiet),
-          if (notice.kind == 'GROUP_WAITING')
-            Text(
-              'Se decide desde la web, en «Propuestas de grupos».',
-              style: quiet,
-            ),
           const SizedBox(height: 2),
           Text(
             '${formatDay(notice.sentAt)}, ${formatTime(notice.sentAt)}',

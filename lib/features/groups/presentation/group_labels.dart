@@ -4,19 +4,6 @@ import '../domain/entities/group.dart';
 String describeWhen(GroupAbout about) =>
     '${about.day.label}, ${describeHour(about.time)}';
 
-String describeHour(String time) {
-  final [hour, minute, ...] = time.split(':');
-  // The church is five hours behind, all year long.
-  final instant = DateTime.utc(
-    2000,
-    1,
-    1,
-    int.parse(hour) + 5,
-    int.parse(minute),
-  );
-  return formatTime(instant);
-}
-
 String describeSpots(int spots) => switch (spots) {
   0 => 'Sin cupos',
   1 => 'Queda 1 cupo',

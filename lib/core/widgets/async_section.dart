@@ -11,6 +11,7 @@ class AsyncSection<T> extends StatelessWidget {
     required this.empty,
     required this.onRetry,
     required this.builder,
+    this.only,
   });
 
   final AsyncValue<List<T>> value;
@@ -18,9 +19,13 @@ class AsyncSection<T> extends StatelessWidget {
   final VoidCallback onRetry;
   final Widget Function(List<T> items) builder;
 
+  /// Leaves the others out.
+  final bool Function(T item)? only;
+
   @override
   Widget build(BuildContext context) {
-    if (value.value case final items?) {
+    if (value.value case final all?) {
+      final items = only == null ? all : [...all.where(only!)];
       return items.isEmpty ? Text(empty) : builder(items);
     }
     if (value.error case final error? when !value.isLoading) {

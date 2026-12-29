@@ -1,11 +1,22 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/widgets/labeled_field.dart';
-import '../group_labels.dart';
+import '../dates/church_dates.dart';
+import 'labeled_field.dart';
 
 /// An hour of the church, chosen in the clock of the phone.
 class HourField extends StatefulWidget {
-  const HourField({super.key, required this.value, required this.onChanged});
+  const HourField({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.label = 'Hora',
+    this.question = 'Hora en que se reúnen',
+  });
+
+  final String label;
+
+  /// What the clock of the phone says above.
+  final String question;
 
   /// HH:mm, or null while nobody chooses it.
   final String? value;
@@ -32,7 +43,7 @@ class _HourFieldState extends State<HourField> {
     final chosen = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: int.parse(hour), minute: int.parse(minute)),
-      helpText: 'Hora en que se reúnen',
+      helpText: widget.question,
     );
     if (chosen == null || !mounted) return;
     String two(int number) => '$number'.padLeft(2, '0');
@@ -43,7 +54,7 @@ class _HourFieldState extends State<HourField> {
 
   @override
   Widget build(BuildContext context) => LabeledField(
-    label: 'Hora',
+    label: widget.label,
     controller: _text,
     onTap: _choose,
     tapIcon: Icons.schedule_outlined,

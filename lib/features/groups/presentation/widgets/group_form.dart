@@ -8,7 +8,7 @@ import '../../domain/entities/group.dart';
 import '../providers/groups_providers.dart';
 import 'form_buttons.dart';
 import 'home_fields.dart';
-import 'hour_field.dart';
+import '../../../../core/widgets/hour_field.dart';
 
 /// Without [group] it proposes another one.
 class GroupForm extends ConsumerStatefulWidget {

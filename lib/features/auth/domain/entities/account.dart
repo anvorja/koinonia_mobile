@@ -13,6 +13,8 @@ class Account {
     this.attendsReports = false,
     this.reviewsPrayers = false,
     this.approvesGroups = false,
+    this.editsAgenda = false,
+    this.grantableRoles = const [],
   });
 
   factory Account.fromJson(Map<String, dynamic> json) => Account(
@@ -30,6 +32,10 @@ class Account {
     attendsReports: json['attendsReports'] as bool? ?? false,
     reviewsPrayers: json['reviewsPrayers'] as bool? ?? false,
     approvesGroups: json['approvesGroups'] as bool? ?? false,
+    editsAgenda: json['editsAgenda'] as bool? ?? false,
+    grantableRoles: ChurchRole.fromCodes(
+      json['grantableRoles'] as List<dynamic>? ?? const [],
+    ),
   );
 
   final String? displayName;
@@ -63,10 +69,21 @@ class Account {
   final bool attendsReports;
   final bool reviewsPrayers;
   final bool approvesGroups;
+  final bool editsAgenda;
+
+  /// Those that this person may give or take away.
+  final List<ChurchRole> grantableRoles;
+
+  bool get managesPeople => suspendsPeople || grantableRoles.isNotEmpty;
 
   /// Has something to do in the administration of the phone.
   bool get opensOffice =>
-      verifiesPeople || suspendsPeople || attendsReports || reviewsPrayers;
+      verifiesPeople ||
+      managesPeople ||
+      attendsReports ||
+      reviewsPrayers ||
+      approvesGroups ||
+      editsAgenda;
 }
 
 /// A role that only works in one group, ministry or sector.

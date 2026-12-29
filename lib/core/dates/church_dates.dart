@@ -8,6 +8,20 @@ DateTime toChurchTime(DateTime date) =>
 String formatTime(DateTime date) =>
     DateFormat('h:mm a', 'es_CO').format(toChurchTime(date));
 
+/// An hour written as HH:mm, which has no day.
+String describeHour(String time) {
+  final [hour, minute, ...] = time.split(':');
+  // The church is five hours behind, all year long.
+  final instant = DateTime.utc(
+    2000,
+    1,
+    1,
+    int.parse(hour) + 5,
+    int.parse(minute),
+  );
+  return formatTime(instant);
+}
+
 /// A calendar day without hour, such as a birthday: no time zone moves it.
 String formatDate(DateTime day) =>
     DateFormat("d 'de' MMMM 'de' y", 'es_CO').format(day);

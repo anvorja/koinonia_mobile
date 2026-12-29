@@ -49,11 +49,14 @@ class _DateFieldState extends State<DateField> {
   Future<void> _choose() async {
     final today = DateTime.now();
     final ahead = widget.daysAhead;
+    var start =
+        widget.value ??
+        (ahead == null ? DateTime(today.year - widget.startYearsAgo) : today);
+    // Something kept from before may already have passed.
+    if (ahead != null && start.isBefore(today)) start = today;
     final chosen = await showDatePicker(
       context: context,
-      initialDate:
-          widget.value ??
-          (ahead == null ? DateTime(today.year - widget.startYearsAgo) : today),
+      initialDate: start,
       firstDate: ahead == null ? DateTime(today.year - 119) : today,
       lastDate: ahead == null ? today : today.add(Duration(days: ahead)),
       initialDatePickerMode: ahead == null
