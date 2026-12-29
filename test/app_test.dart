@@ -49,6 +49,9 @@ import 'package:koinonia_mobile/features/groups/presentation/providers/groups_pr
 import 'package:koinonia_mobile/features/newcomers/domain/entities/newcomer.dart';
 import 'package:koinonia_mobile/features/newcomers/domain/repositories/newcomers_repository.dart';
 import 'package:koinonia_mobile/features/newcomers/presentation/providers/newcomers_providers.dart';
+import 'package:koinonia_mobile/features/trips/domain/entities/trip.dart';
+import 'package:koinonia_mobile/features/trips/domain/repositories/trips_repository.dart';
+import 'package:koinonia_mobile/features/trips/presentation/providers/trips_providers.dart';
 import 'package:koinonia_mobile/features/volunteers/domain/entities/volunteering.dart';
 import 'package:koinonia_mobile/features/volunteers/domain/repositories/volunteers_repository.dart';
 import 'package:koinonia_mobile/features/volunteers/presentation/providers/volunteers_providers.dart';
@@ -610,6 +613,73 @@ class _Volunteers implements VolunteersRepository {
       sent.add('dismiss $accountId');
 }
 
+class _Trips implements TripsRepository {
+  TripBoard current = const TripBoard(trips: []);
+  List<Passenger> going = [];
+  final sent = <Object?>[];
+
+  static Trip trip({
+    String sector = 'Meléndez',
+    SeatStatus? status,
+    bool own = false,
+    int waiting = 0,
+  }) => Trip(
+    id: 't1',
+    driver: 'Andrés',
+    event: 'Culto',
+    eventStartsAt: DateTime.utc(2099, 1, 4, 15),
+    sector: sector,
+    leavesAt: DateTime.utc(2099, 1, 4, 14),
+    seats: 3,
+    spots: 2,
+    receives: true,
+    version: 4,
+    status: status,
+    own: own,
+    waiting: waiting,
+    inside: own || status == SeatStatus.confirmed
+        ? const InsideTrip(
+            meeting: 'Portería de Unicentro',
+            car: 'Renault gris',
+            phone: '+573001234567',
+          )
+        : null,
+  );
+
+  @override
+  Future<TripBoard> board() async => current;
+  @override
+  Future<void> ask(
+    String id, {
+    required int places,
+    required String phone,
+    required String message,
+  }) async => sent.add((places, phone, message));
+  @override
+  Future<void> leave(String id) async => sent.add('leave');
+  @override
+  Future<void> publish(Destination event, TripDraft draft) async =>
+      sent.add((event.id, draft.leavesAt, draft.seats));
+  @override
+  Future<void> edit(Trip trip, TripDraft draft) async =>
+      sent.add((trip.version, draft.leavesAt, draft.meeting));
+  @override
+  Future<void> close(Trip trip) async => sent.add('close');
+  @override
+  Future<void> cancel(Trip trip, String reason) async => sent.add(reason);
+  @override
+  Future<List<Passenger>> people(String id) async => going;
+  @override
+  Future<void> answer(
+    String id,
+    String accountId, {
+    required bool accepted,
+  }) async => sent.add((accountId, accepted));
+  @override
+  Future<void> dismiss(String id, String accountId) async =>
+      sent.add('dismiss $accountId');
+}
+
 class _Newcomers implements NewcomersRepository {
   Company? company;
   List<Newcomer> people = [];
@@ -1010,6 +1080,7 @@ void main() {
   late _Prayers prayers;
   late _Groups groups;
   late _Volunteers volunteers;
+  late _Trips trips;
   late _Newcomers newcomers;
   late _Talents talents;
   late _Family family;
@@ -1028,6 +1099,7 @@ void main() {
     prayers = _Prayers();
     groups = _Groups();
     volunteers = _Volunteers();
+    trips = _Trips();
     newcomers = _Newcomers();
     talents = _Talents();
     family = _Family();
@@ -1051,6 +1123,7 @@ void main() {
       prayerRepositoryProvider.overrideWithValue(prayers),
       groupsRepositoryProvider.overrideWithValue(groups),
       volunteersRepositoryProvider.overrideWithValue(volunteers),
+      tripsRepositoryProvider.overrideWithValue(trips),
       newcomersRepositoryProvider.overrideWithValue(newcomers),
       talentsRepositoryProvider.overrideWithValue(talents),
       familyRepositoryProvider.overrideWithValue(family),
@@ -1930,6 +2003,92 @@ void main() {
     await tester.pumpAndSettle();
     await tapText(tester, 'Publicar');
     expect(find.text('Elige si es una tarea delicada.'), findsOneWidget);
+  });
+
+  testWidgets('someone asks for a place, and once confirmed sees where', (
+    tester,
+  ) async {
+    trips.current = TripBoard(trips: [_Trips.trip()]);
+    enterAsMember();
+    await open(tester);
+    await visit(tester, '/inicio/transporte');
+    expect(find.text('Punto de encuentro'), findsNothing);
+    expect(find.textContaining('un pastor debe autorizarte'), findsOneWidget);
+    await tapText(tester, 'Pedir cupo');
+    await tester.enterText(find.byType(TextField).last, 'Voy con mi hija');
+    await tapText(tester, 'Enviar');
+    expect(trips.sent, [(1, '', 'Voy con mi hija')]);
+
+    trips
+      ..sent.clear()
+      ..current = TripBoard(trips: [_Trips.trip(status: SeatStatus.confirmed)]);
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
+    await visit(tester, '/inicio/transporte');
+    expect(find.text('Portería de Unicentro'), findsOneWidget);
+    expect(find.text('Llamar al +573001234567'), findsOneWidget);
+    expect(find.text('Cómo llegar'), findsOneWidget);
+    await tapText(tester, 'Ya no voy');
+    await tapText(tester, 'Sí, ya no voy');
+    expect(trips.sent, ['leave']);
+  });
+
+  testWidgets('nobody travels without the consent', (tester) async {
+    trips.current = TripBoard(
+      trips: [_Trips.trip()],
+      need: VolunteerNeed.consent,
+    );
+    enterAsMember();
+    await open(tester);
+    await visit(tester, '/inicio/transporte');
+    expect(
+      find.textContaining('Para viajar con otras personas, primero'),
+      findsOneWidget,
+    );
+    expect(find.text('Pedir cupo'), findsNothing);
+  });
+
+  testWidgets('a driver changes the trip, confirms people and ends it', (
+    tester,
+  ) async {
+    trips
+      ..current = TripBoard(
+        trips: [_Trips.trip(own: true, waiting: 1)],
+        driving: true,
+        events: [
+          Destination(
+            id: 'e1',
+            title: 'Vigilia',
+            startsAt: DateTime.utc(2099, 2, 1, 0, 30),
+          ),
+        ],
+      )
+      ..going = const [
+        Passenger(
+          accountId: 'a1',
+          name: 'Camilo',
+          code: '0000BETO',
+          places: 2,
+          status: SeatStatus.asked,
+        ),
+      ];
+    enterAsMember();
+    await open(tester);
+    tester.view.physicalSize = const Size(1220, 9000);
+    await visit(tester, '/inicio/transporte');
+    await tapText(tester, 'Cambiar');
+    await tapText(tester, 'Guardar cambios');
+    expect(trips.sent, [(4, '2099-01-04T09:00', 'Portería de Unicentro')]);
+    trips.sent.clear();
+    await tapText(tester, 'El viaje terminó');
+    await tapText(tester, 'Sí, terminó');
+    await tapText(tester, 'Ofrecer mi carro');
+    await tapText(tester, 'Publicar');
+    expect(find.text('Elige el encuentro.'), findsOneWidget);
+    await tapText(tester, 'Personas');
+    expect(find.text('Pide 2 cupos'), findsOneWidget);
+    await tapText(tester, 'Confirmar');
+    expect(trips.sent, ['close', ('a1', true)]);
   });
 
   testWidgets('each one says whether they go, and may take it back', (

@@ -6,21 +6,28 @@ import '../../domain/entities/volunteering.dart';
 
 /// What is missing before offering oneself, and where it is done.
 class VolunteerNeedNotice extends StatelessWidget {
-  const VolunteerNeedNotice(this.need, {super.key});
+  const VolunteerNeedNotice(
+    this.need, {
+    super.key,
+    this.purpose = 'ofrecerte a servir',
+  });
 
   final VolunteerNeed need;
+
+  /// What this person wants to do.
+  final String purpose;
 
   @override
   Widget build(BuildContext context) {
     final (text, label, path) = switch (need) {
       VolunteerNeed.consent => (
-        'Para ofrecerte a servir, primero activa «Guardar mis datos».',
+        'Para $purpose, primero activa «Guardar mis datos».',
         'Ir a Privacidad',
         '/perfil/privacidad',
       ),
       VolunteerNeed.adult => (
-        'Por ahora solo se ofrecen personas mayores de edad. Escribe tu fecha '
-            'de nacimiento.',
+        'Para $purpose, debes ser mayor de edad. Escribe tu fecha de '
+            'nacimiento.',
         'Ir a Tus datos',
         '/perfil/datos',
       ),

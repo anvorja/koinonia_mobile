@@ -43,6 +43,8 @@ import '../features/talents/presentation/pages/talents_page.dart';
 import '../features/talents/presentation/widgets/members_only.dart';
 import '../features/verification/presentation/pages/verification_page.dart';
 import '../features/visits/presentation/pages/visits_page.dart';
+import '../features/trips/presentation/pages/passengers_page.dart';
+import '../features/trips/presentation/pages/trips_page.dart';
 import '../features/volunteers/presentation/pages/organize_service_page.dart';
 import '../features/volunteers/presentation/pages/volunteer_list_page.dart';
 import '../features/volunteers/presentation/pages/volunteers_page.dart';
@@ -105,6 +107,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                 ],
               ),
+              route('transporte', const MembersOnly(child: TripsPage()), [
+                GoRoute(
+                  path: ':id',
+                  builder: (_, state) => MembersOnly(
+                    child: PassengersPage(id: state.pathParameters['id']!),
+                  ),
+                ),
+              ]),
               route('cerca', const NearbyPage(), [
                 GoRoute(
                   path: 'personas/:id',

@@ -7,6 +7,7 @@ import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/confirm_button.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../../../core/widgets/sub_page.dart';
+import '../../../volunteers/domain/entities/volunteering.dart';
 import '../../domain/entities/office_clearance.dart';
 import '../../domain/entities/office_work.dart';
 import '../providers/office_providers.dart';
@@ -34,8 +35,8 @@ class _Clearances extends ConsumerWidget {
     return SubPage(
       title: OfficeWork.clearances.label,
       description:
-          'Quién puede servir con niños, con personas vulnerables o con dinero. '
-          'Ser miembro o estar bautizado no basta: habla antes con la persona.',
+          'Quién puede servir con niños, con personas vulnerables, con dinero o '
+          'llevar personas en carro. Ser miembro o estar bautizado no basta: habla antes con la persona.',
       onRefresh: () async => again(),
       children: [
         const SectionTitle('Esperan tu autorización'),
@@ -151,9 +152,11 @@ class _Cleared extends StatelessWidget {
           ConfirmButton(
             removes: true,
             label: 'Quitar la autorización',
-            message:
-                '${clearance.name} deja de servir ahora mismo en las tareas de '
-                'este tipo, y le avisamos.',
+            message: clearance.risk == Risk.driving
+                ? 'Los viajes que ${clearance.name} publicó se cancelan en '
+                      'unos minutos y avisamos a los pasajeros.'
+                : '${clearance.name} deja de servir ahora mismo en las tareas '
+                      'de este tipo, y le avisamos.',
             confirmLabel: 'Sí, quitarla',
             onConfirm: () => changeOffice(
               context,

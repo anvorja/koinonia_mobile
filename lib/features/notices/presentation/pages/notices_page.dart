@@ -154,6 +154,9 @@ class _NoticeRow extends StatelessWidget {
         Icons.waving_hand_outlined,
         '/inicio/acompanamiento',
       ),
+      'TRIP_ASKED' ||
+      'TRIP_LEFT' ||
+      'TRIP_CHANGED' => (Icons.directions_car_outlined, '/inicio/transporte'),
       'EVENT_CHANGED' => (Icons.event_outlined, '/agenda'),
       'VISIT_ASSIGNED' => (Icons.place_outlined, '/perfil/visitas'),
       _ => (Icons.notifications_outlined, null),

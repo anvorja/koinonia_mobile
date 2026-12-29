@@ -2,7 +2,8 @@ enum Risk {
   none('NONE', 'No es una tarea delicada'),
   minors('MINORS', 'Con niños o adolescentes'),
   vulnerable('VULNERABLE', 'Con personas vulnerables'),
-  money('MONEY', 'Con dinero');
+  money('MONEY', 'Con dinero'),
+  driving('DRIVING', 'Llevar personas en carro');
 
   const Risk(this.code, this.label);
 
@@ -40,7 +41,16 @@ enum OfferStatus {
 }
 
 /// What is still missing before offering oneself.
-enum VolunteerNeed { consent, adult }
+enum VolunteerNeed {
+  consent,
+  adult;
+
+  static VolunteerNeed? of(Object? code) => switch (code) {
+    'CONSENT' => consent,
+    'ADULT' => adult,
+    _ => null,
+  };
+}
 
 /// What someone needs to know before deciding.
 class ServiceAbout {
@@ -169,11 +179,7 @@ class VolunteerBoard {
       for (final item in json['cleared'] as List<dynamic>)
         OwnClearance.fromJson(item as Map<String, dynamic>),
     ],
-    need: switch (json['need']) {
-      'CONSENT' => VolunteerNeed.consent,
-      'ADULT' => VolunteerNeed.adult,
-      _ => null,
-    },
+    need: VolunteerNeed.of(json['need']),
   );
 
   final List<Service> services;
