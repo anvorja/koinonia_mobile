@@ -84,6 +84,7 @@ class _OwnNameState extends State<OwnName> {
         IconButton(
           onPressed: _copyCode,
           tooltip: 'Copiar tu código',
+          color: Theme.of(context).colorScheme.secondary,
           icon: const Icon(Icons.copy_outlined, size: 22),
         ),
         IconButton(
