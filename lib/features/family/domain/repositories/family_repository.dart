@@ -9,7 +9,16 @@ abstract interface class FamilyRepository {
 
   Future<void> endRelative(String id);
 
+  /// The other person has to agree.
+  Future<void> correctRelative(String id, TieKind kind);
+
+  Future<void> answerCorrection(String id, {required bool accepted});
+
+  Future<void> deletePast(String id);
+
   Future<void> openHome(String name);
+
+  Future<void> renameHome(String name);
 
   Future<void> invite(String code);
 

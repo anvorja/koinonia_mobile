@@ -8,6 +8,7 @@ import '../providers/family_providers.dart';
 import '../widgets/family_needs.dart';
 import '../widgets/household_section.dart';
 import '../widgets/minors_section.dart';
+import '../widgets/past_section.dart';
 import '../widgets/relatives_section.dart';
 
 class FamilyPage extends ConsumerWidget {
@@ -57,6 +58,7 @@ class FamilyPage extends ConsumerWidget {
             HouseholdSection(family: family),
           if (family.ready || family.minors.isNotEmpty)
             MinorsSection(family: family),
+          if (family.past.isNotEmpty) PastSection(past: family.past),
         ],
       ],
     );

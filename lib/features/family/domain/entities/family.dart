@@ -49,6 +49,8 @@ class Relative {
     required this.kind,
     required this.confirmed,
     required this.sent,
+    this.since,
+    this.change,
   });
 
   factory Relative.fromJson(Map<String, dynamic> json) => Relative(
@@ -57,6 +59,17 @@ class Relative {
     kind: TieKind.of(json['kind']),
     confirmed: json['status'] == 'CONFIRMED',
     sent: json['sent'] == true,
+    since: switch (json['since']) {
+      final String at => DateTime.parse(at),
+      _ => null,
+    },
+    change: switch (json['change']) {
+      final Map<String, dynamic> change => TieChange(
+        kind: TieKind.of(change['kind']),
+        sent: change['sent'] == true,
+      ),
+      _ => null,
+    },
   );
 
   final String id;
@@ -67,7 +80,50 @@ class Relative {
   final bool confirmed;
   final bool sent;
 
+  /// Since when it counts.
+  final DateTime? since;
+
+  /// A correction that waits for one of the two.
+  final TieChange? change;
+
   bool get waitsForMe => !sent && !confirmed;
+
+  bool get changeWaitsForMe => change != null && !change!.sent;
+}
+
+class TieChange {
+  const TieChange({required this.kind, required this.sent});
+
+  /// What that person would be to the one who looks at it.
+  final TieKind kind;
+  final bool sent;
+}
+
+/// A tie that ended or a home this person left.
+class PastFamily {
+  const PastFamily({
+    required this.id,
+    required this.name,
+    required this.kind,
+    required this.since,
+    required this.until,
+  });
+
+  factory PastFamily.fromJson(Map<String, dynamic> json) => PastFamily(
+    id: json['id'] as String,
+    name: json['name'] as String? ?? 'Sin nombre',
+    kind: json['kind'] == null ? null : TieKind.of(json['kind']),
+    since: DateTime.parse(json['since'] as String),
+    until: DateTime.parse(json['until'] as String),
+  );
+
+  final String id;
+  final String name;
+
+  /// Null for a home.
+  final TieKind? kind;
+  final DateTime since;
+  final DateTime until;
 }
 
 class Resident {
@@ -105,7 +161,7 @@ class Resident {
 }
 
 class Home {
-  const Home({required this.name, required this.residents});
+  const Home({required this.name, required this.residents, this.since});
 
   factory Home.fromJson(Map<String, dynamic> json) => Home(
     name: json['name'] as String,
@@ -113,10 +169,17 @@ class Home {
       for (final item in json['residents'] as List<dynamic>)
         Resident.fromJson(item as Map<String, dynamic>),
     ],
+    since: switch (json['since']) {
+      final String at => DateTime.parse(at),
+      _ => null,
+    },
   );
 
   final String name;
   final List<Resident> residents;
+
+  /// When this person entered.
+  final DateTime? since;
 
   bool get hasOneAdult =>
       residents.where((each) => !each.minor && each.active).length == 1;
@@ -217,6 +280,7 @@ class Family {
     this.home,
     this.invitations = const [],
     this.minors = const [],
+    this.past = const [],
   });
 
   factory Family.fromJson(Map<String, dynamic> json) => Family(
@@ -242,6 +306,10 @@ class Family {
       for (final item in json['minors'] as List<dynamic>)
         Minor.fromJson(item as Map<String, dynamic>),
     ],
+    past: [
+      for (final item in json['past'] as List<dynamic>? ?? const [])
+        PastFamily.fromJson(item as Map<String, dynamic>),
+    ],
   );
 
   final FamilyNeed? needs;
@@ -250,10 +318,16 @@ class Family {
   final List<HomeInvitation> invitations;
   final List<Minor> minors;
 
+  /// What ended in the last year.
+  final List<PastFamily> past;
+
   bool get ready => needs == null;
 
   int get waiting =>
-      invitations.length + relatives.where((each) => each.waitsForMe).length;
+      invitations.length +
+      relatives
+          .where((each) => each.waitsForMe || each.changeWaitsForMe)
+          .length;
 
   /// Confirmed minors who are not in the home yet.
   List<Minor> get awayFromHome => [

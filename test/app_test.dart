@@ -841,6 +841,24 @@ class _Family implements FamilyRepository {
     'attendingSince': '2019-02-03',
   });
 
+  static final past = PastFamily.fromJson(const {
+    'id': 'p1',
+    'name': 'Casa de la abuela',
+    'kind': null,
+    'since': '2026-01-05T15:00:00Z',
+    'until': '2026-10-01T15:00:00Z',
+  });
+
+  static final confirmed = Relative.fromJson(const {
+    'id': 'r3',
+    'name': 'Paola',
+    'kind': 'STEP_PARENT',
+    'status': 'CONFIRMED',
+    'sent': true,
+    'since': '2026-10-01T15:00:00Z',
+    'change': null,
+  });
+
   /// Something of everything, with long names.
   static final full = Family(
     relatives: const [
@@ -857,8 +875,10 @@ class _Family implements FamilyRepository {
         kind: TieKind.halfSibling,
         confirmed: true,
         sent: true,
+        change: TieChange(kind: TieKind.stepSibling, sent: false),
       ),
     ],
+    past: [past],
     home: const Home(
       name: 'Casa de los Pérez',
       residents: [
@@ -895,6 +915,23 @@ class _Family implements FamilyRepository {
 
   @override
   Future<void> bring(String minorId) async => sent.add(minorId);
+
+  @override
+  Future<void> correctRelative(String id, TieKind kind) async =>
+      sent.add((id, kind));
+
+  @override
+  Future<void> answerCorrection(String id, {required bool accepted}) async =>
+      sent.add(('cambio $id', accepted));
+
+  @override
+  Future<void> deletePast(String id) async {
+    sent.add('borrar $id');
+    mine = const Family();
+  }
+
+  @override
+  Future<void> renameHome(String name) async => sent.add('nombre $name');
 
   @override
   Future<void> openHome(String name) async => mine = Family(
@@ -2335,6 +2372,56 @@ void main() {
     await tapText(tester, 'Confirmar');
     expect(family.sent, [('r1', true)]);
     expect(find.text('Paola'), findsNothing);
+  });
+
+  testWidgets('a tie is corrected and what ended is deleted', (tester) async {
+    tester.view.physicalSize = const Size(1220, 9000);
+    addTearDown(tester.view.resetPhysicalSize);
+    enterAsMember();
+    family.mine = Family(
+      relatives: [_Family.confirmed],
+      home: _Family.full.home,
+      past: [_Family.past],
+    );
+    await open(tester);
+    await visit(tester, '/perfil/familia');
+    expect(find.text('Desde el 1 de octubre de 2026'), findsOneWidget);
+    await tapText(tester, 'Corregir');
+    await tapText(tester, 'Pedir que confirme');
+    expect(find.text('Elige el parentesco correcto.'), findsOneWidget);
+    final chosen = find.text('Padrastro o madrastra').last;
+    await tester.ensureVisible(chosen);
+    await tester.pumpAndSettle();
+    await tester.tap(chosen);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hijastro o hijastra').last);
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Pedir que confirme');
+    expect(family.sent, [('r3', TieKind.stepChild)]);
+    await tapText(tester, 'Cambiar el nombre');
+    await tapText(tester, 'Guardar');
+    expect(family.sent.last, 'nombre Casa de los Pérez');
+    expect(
+      find.text('Del 5 de enero de 2026 al 1 de octubre de 2026'),
+      findsOneWidget,
+    );
+    await tapText(tester, 'Borrar');
+    await tapText(tester, 'Sí, borrar');
+    expect(family.sent.last, 'borrar p1');
+    expect(find.text('Lo que terminó'), findsNothing);
+  });
+
+  testWidgets('a correction from the other person is answered', (tester) async {
+    enterAsMember();
+    family.mine = Family(relatives: [_Family.full.relatives.last]);
+    await open(tester);
+    expect(
+      find.text('Tienes una solicitud de familia u hogar'),
+      findsOneWidget,
+    );
+    await tapText(tester, 'Ver y responder');
+    await tapText(tester, 'Confirmar cambio');
+    expect(family.sent, [('cambio r2', true)]);
   });
 
   testWidgets('a relative is asked for by code', (tester) async {

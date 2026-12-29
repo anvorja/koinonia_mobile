@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/dates/church_dates.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/attempt.dart';
 import '../../../../core/widgets/choice_field.dart';
@@ -28,22 +29,42 @@ class RelativesSection extends StatelessWidget {
       FamilyPanel(
         children: [
           for (final relative in family.relatives)
-            _RelativeTile(key: ValueKey(relative.id), relative: relative),
+            _RelativeTile(
+              key: ValueKey(relative.id),
+              relative: relative,
+              ready: family.ready,
+            ),
         ],
       ),
     ],
   );
 }
 
-class _RelativeTile extends StatelessWidget {
-  const _RelativeTile({super.key, required this.relative});
+class _RelativeTile extends StatefulWidget {
+  const _RelativeTile({super.key, required this.relative, required this.ready});
 
   final Relative relative;
+  final bool ready;
+
+  @override
+  State<_RelativeTile> createState() => _RelativeTileState();
+}
+
+class _RelativeTileState extends State<_RelativeTile> {
+  bool _correcting = false;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final Relative(:id, :name, :kind, :confirmed, :waitsForMe) = relative;
+    final Relative(
+      :id,
+      :name,
+      :kind,
+      :confirmed,
+      :waitsForMe,
+      :since,
+      :change,
+    ) = widget.relative;
     return Padding(
       padding: AppTheme.blockPadding,
       child: Column(
@@ -58,6 +79,20 @@ class _RelativeTile extends StatelessWidget {
             ),
           ),
           if (!confirmed && !waitsForMe) const Text('Esperas su respuesta'),
+          if (since != null)
+            Text(
+              'Desde el ${formatDate(toChurchTime(since))}',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          if (change != null)
+            Text(
+              change.sent
+                  ? 'Esperas que confirme el cambio a: ${change.kind.label}'
+                  : 'Pide cambiarlo. Dice que para ti es: '
+                        '${change.kind.label}',
+            ),
           const SizedBox(height: 6),
           if (waitsForMe)
             YesOrNo(
@@ -68,7 +103,32 @@ class _RelativeTile extends StatelessWidget {
                 (family) => family.answerRelative(id, accepted: accepted),
               ),
             )
-          else
+          else if (_correcting)
+            _CorrectionForm(
+              relative: widget.relative,
+              onClose: () {
+                if (mounted) setState(() => _correcting = false);
+              },
+            )
+          else ...[
+            if (change != null && !change.sent)
+              YesOrNo(
+                yes: 'Confirmar cambio',
+                about: name,
+                onAnswer: (accepted) => changeFamily(
+                  context,
+                  (family) => family.answerCorrection(id, accepted: accepted),
+                ),
+              ),
+            if (change != null && change.sent) _CancelCorrection(id: id),
+            if (confirmed && change == null && widget.ready)
+              OutlinedButton(
+                onPressed: () => setState(() => _correcting = true),
+                child: Text(
+                  'Corregir',
+                  semanticsLabel: 'Corregir el parentesco con $name',
+                ),
+              ),
             ConfirmButton(
               removes: true,
               label: confirmed ? 'Quitar' : 'Cancelar solicitud',
@@ -80,10 +140,95 @@ class _RelativeTile extends StatelessWidget {
               onConfirm: () =>
                   changeFamily(context, (family) => family.endRelative(id)),
             ),
+          ],
         ],
       ),
     );
   }
+}
+
+class _CancelCorrection extends StatefulWidget {
+  const _CancelCorrection({required this.id});
+
+  final String id;
+
+  @override
+  State<_CancelCorrection> createState() => _CancelCorrectionState();
+}
+
+class _CancelCorrectionState extends State<_CancelCorrection> with Attempt {
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      OutlinedButton(
+        onPressed: busy
+            ? null
+            : () => attempt(
+                () => changeFamily(
+                  context,
+                  (family) =>
+                      family.answerCorrection(widget.id, accepted: false),
+                ),
+              ),
+        child: const Text('Cancelar cambio'),
+      ),
+      if (error case final error?) FormError(error),
+    ],
+  );
+}
+
+class _CorrectionForm extends StatefulWidget {
+  const _CorrectionForm({required this.relative, required this.onClose});
+
+  final Relative relative;
+  final VoidCallback onClose;
+
+  @override
+  State<_CorrectionForm> createState() => _CorrectionFormState();
+}
+
+class _CorrectionFormState extends State<_CorrectionForm> with Attempt {
+  late TieKind _kind = widget.relative.kind;
+
+  Future<void> _send() async {
+    if (_kind == widget.relative.kind) {
+      setState(() => error = 'Elige el parentesco correcto.');
+      return;
+    }
+    final done = await attempt(
+      () => changeFamily(
+        context,
+        (family) => family.correctRelative(widget.relative.id, _kind),
+      ),
+    );
+    if (done) widget.onClose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Text('Cambia cuando la otra persona lo confirme.'),
+      const SizedBox(height: 12),
+      ChoiceField<TieKind>(
+        label: '¿Qué es de ti?',
+        value: _kind,
+        options: {for (final each in TieKind.values) each: each.label},
+        onChanged: (chosen) => setState(() {
+          _kind = chosen ?? _kind;
+          error = null;
+        }),
+      ),
+      FormActions(
+        label: 'Pedir que confirme',
+        busy: busy,
+        error: error,
+        onSend: _send,
+        onClose: widget.onClose,
+      ),
+    ],
+  );
 }
 
 class _RelativeForm extends StatefulWidget {
