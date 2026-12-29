@@ -1025,6 +1025,8 @@ void main() {
 
   testWidgets('a pastor clears someone, never themselves', (tester) async {
     await open(tester, '/autorizaciones');
+    tester.view.physicalSize = const Size(1220, 9000);
+    await tester.pumpAndSettle();
     await tap(tester, 'Desbloquear');
     expect(find.text('A ti te debe autorizar otro pastor.'), findsOneWidget);
     expect(find.text('Autorizar'), findsOneWidget);

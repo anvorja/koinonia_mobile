@@ -142,6 +142,16 @@ class HomePage extends ConsumerWidget {
           const Divider(),
           const SizedBox(height: 12),
           SectionLink(
+            title: 'Transporte',
+            text:
+                'Pide un cupo en el carro de alguien de la comunidad para ir '
+                'a un encuentro.',
+            onTap: () => context.go('/inicio/transporte'),
+          ),
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 12),
+          SectionLink(
             title: 'Cerca de Ti',
             text:
                 'Mira quién de la comunidad vive en tu cuadra o en tu barrio. '
