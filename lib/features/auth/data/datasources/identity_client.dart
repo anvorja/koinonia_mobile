@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_appauth/flutter_appauth.dart';
 
@@ -19,6 +18,9 @@ abstract interface class IdentityClient {
 }
 
 /// Opens the system browser with PKCE: the app never sees the password.
+///
+/// Cognito always asks for the second factor of who has one, and fails when a
+/// level is requested for who has none: there, signing in again is enough.
 class OidcIdentityClient implements IdentityClient {
   const OidcIdentityClient(this._appAuth, this._config);
 
@@ -39,10 +41,14 @@ class OidcIdentityClient implements IdentityClient {
             _redirect,
             issuer: _config.identityIssuer,
             scopes: _scopes,
-            additionalParameters: signInParameters(
-              cognito: _config.usesCognito,
-              secondFactor: secondFactor,
-            ),
+            // Among the additional parameters, Android closes the app.
+            promptValues: _config.usesCognito && secondFactor
+                ? const ['login']
+                : null,
+            additionalParameters: {
+              if (_config.usesCognito) 'lang': 'es',
+              if (!_config.usesCognito && secondFactor) 'acr_values': '2',
+            },
             allowInsecureConnections: _config.allowInsecureIdentity,
           ),
         ),
@@ -98,18 +104,6 @@ class OidcIdentityClient implements IdentityClient {
           : null,
     ),
   );
-
-  /// Cognito always asks for the second factor of who has one, and fails when
-  /// a level is requested for who has none: there, signing in again is enough.
-  @visibleForTesting
-  static Map<String, String> signInParameters({
-    required bool cognito,
-    required bool secondFactor,
-  }) => {
-    if (cognito) 'lang': 'es',
-    if (cognito && secondFactor) 'prompt': 'login',
-    if (!cognito && secondFactor) 'acr_values': '2',
-  };
 
   static SessionTokens _tokens(
     TokenResponse response, {
