@@ -133,6 +133,7 @@ class OwnGroup {
     this.waiting = 0,
     this.paused = false,
     this.pausedWhy,
+    this.chat,
   });
 
   factory OwnGroup.fromJson(Map<String, dynamic> json) => OwnGroup(
@@ -154,6 +155,7 @@ class OwnGroup {
     waiting: json['waiting'] as int? ?? 0,
     paused: json['paused'] == true,
     pausedWhy: json['pausedWhy'] as String?,
+    chat: json['chat'] as String?,
   );
 
   final String id;
@@ -186,6 +188,9 @@ class OwnGroup {
 
   /// Only for its leader.
   final String? pausedWhy;
+
+  /// WhatsApp group, only for those who are in.
+  final String? chat;
 
   bool get official => state == GroupState.official;
   bool get rejected => state == GroupState.rejected;

@@ -11,6 +11,7 @@ import 'package:koinonia_mobile/features/auth/domain/entities/church_role.dart';
 import 'package:koinonia_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:koinonia_mobile/features/auth/presentation/providers/auth_providers.dart';
 import 'package:koinonia_mobile/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:koinonia_mobile/features/office/domain/entities/office_clearance.dart';
 import 'package:koinonia_mobile/features/office/domain/entities/office_declaration.dart';
 import 'package:koinonia_mobile/features/office/domain/entities/office_event.dart';
 import 'package:koinonia_mobile/features/office/domain/entities/office_group.dart';
@@ -22,6 +23,7 @@ import 'package:koinonia_mobile/features/office/domain/entities/office_visit.dar
 import 'package:koinonia_mobile/features/office/domain/entities/office_work.dart';
 import 'package:koinonia_mobile/features/office/domain/repositories/office_repository.dart';
 import 'package:koinonia_mobile/features/office/domain/repositories/phone_lock.dart';
+import 'package:koinonia_mobile/features/office/presentation/pages/office_clearances_page.dart';
 import 'package:koinonia_mobile/features/office/presentation/pages/office_declaration_page.dart';
 import 'package:koinonia_mobile/features/office/presentation/pages/office_declarations_page.dart';
 import 'package:koinonia_mobile/features/office/presentation/pages/office_page.dart';
@@ -37,6 +39,7 @@ import 'package:koinonia_mobile/features/office/presentation/pages/office_report
 import 'package:koinonia_mobile/features/office/presentation/pages/office_visits_page.dart';
 import 'package:koinonia_mobile/features/office/presentation/providers/office_providers.dart';
 import 'package:koinonia_mobile/features/visits/domain/entities/visit.dart';
+import 'package:koinonia_mobile/features/volunteers/domain/entities/volunteering.dart';
 
 class _Auth implements AuthRepository {
   Map<String, Object?> flags = {
@@ -45,6 +48,7 @@ class _Auth implements AuthRepository {
     'attendsReports': true,
     'reviewsPrayers': true,
     'approvesGroups': true,
+    'clearsVolunteers': true,
     'editsAgenda': true,
     'grantableRoles': ['SECRETARY', 'GROUP_LEADER', 'TECHNICAL_ADMIN'],
   };
@@ -421,6 +425,44 @@ class _Office implements OfficeRepository {
   @override
   Future<void> resumeGroup(OfficialGroup group) async => done.add('resume');
 
+  @override
+  Future<ClearanceDesk> clearances() async => ClearanceDesk.fromJson({
+    'waiting': [
+      for (final own in [false, true])
+        {
+          'name': own ? 'Esteban' : 'Beto',
+          'code': own ? '00000010' : '0000BETO',
+          'risk': 'MINORS',
+          'service': 'Niños',
+          'ministry': 'Enseñanza',
+          'own': own,
+        },
+    ],
+    'cleared': [
+      if (!done.any((each) => each.startsWith('revoke')))
+        {
+          'accountId': 'a3',
+          'name': 'Gloria',
+          'code': '0000GLOR',
+          'risk': 'MONEY',
+          'basis': 'Entrevista hecha',
+          'until': '2026-01-01',
+          'by': 'Esteban',
+          'current': false,
+        },
+    ],
+  });
+  @override
+  Future<void> clearVolunteer(
+    String code,
+    Risk risk,
+    String basis,
+    DateTime until,
+  ) async => done.add('clear $code ${risk.code} $basis');
+  @override
+  Future<void> revokeClearance(Clearance clearance) async =>
+      done.add('revoke ${clearance.accountId} ${clearance.risk.code}');
+
   EventDetails? saved;
   String status = 'PUBLISHED';
   static final _tomorrow = toIsoDay(
@@ -578,6 +620,10 @@ void main() {
             GoRoute(
               path: 'propuestas',
               builder: (_, _) => const OfficeGroupsPage(),
+            ),
+            GoRoute(
+              path: 'autorizaciones',
+              builder: (_, _) => const OfficeClearancesPage(),
             ),
             GoRoute(
               path: 'agenda',
@@ -918,6 +964,35 @@ void main() {
     expect(office.done.last, 'leader 0000AAAA');
   });
 
+  testWidgets('a pastor clears someone, never themselves', (tester) async {
+    await open(tester, '/autorizaciones');
+    await tap(tester, 'Desbloquear');
+    expect(find.text('A ti te debe autorizar otro pastor.'), findsOneWidget);
+    expect(find.text('Autorizar'), findsOneWidget);
+    expect(find.textContaining('Venció el'), findsOneWidget);
+    await tap(tester, 'Autorizar');
+    await tester.enterText(find.byType(TextField).first, 'Entrevista hecha');
+    await tester.pumpAndSettle();
+    await tap(tester, 'Autorizar');
+    expect(find.textContaining('Elige el último día'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.calendar_month_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.text(
+        MaterialLocalizations.of(
+          tester.element(find.byType(DatePickerDialog)),
+        ).okButtonLabel,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tap(tester, 'Autorizar');
+    expect(office.done, ['clear 0000BETO MINORS Entrevista hecha']);
+    await tap(tester, 'Quitar la autorización');
+    await tap(tester, 'Sí, quitarla');
+    expect(office.done.last, 'revoke a3 MONEY');
+    expect(find.text('Todavía no hay personas autorizadas.'), findsOneWidget);
+  });
+
   testWidgets('a proposal is sent back with a reason', (tester) async {
     await open(tester, '/propuestas');
     await tap(tester, 'Desbloquear');
@@ -1023,6 +1098,7 @@ void main() {
       '/visitas',
       '/personas',
       '/propuestas',
+      '/autorizaciones',
       '/agenda',
       '/agenda/e1',
       '/fichas',

@@ -58,6 +58,10 @@ class GroupsRepositoryImpl implements GroupsRepository {
   Future<void> stopHosting(String id) => _api.delete('$_groups/$id/hosting');
 
   @override
+  Future<void> linkChat(String id, String link) =>
+      _api.put<Object?>('$_groups/$id/chat', {'link': link});
+
+  @override
   Future<List<GroupMember>> members(String id) async => [
     for (final item in await _api.get<List<dynamic>>('$_groups/$id/members'))
       GroupMember.fromJson(item as Map<String, dynamic>),

@@ -4,14 +4,16 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/confirm_button.dart';
+import '../../../../core/widgets/whats_app_group.dart';
 import '../../domain/entities/group.dart';
 import '../group_labels.dart';
 import '../providers/groups_providers.dart';
+import 'chat_form.dart';
 import 'group_form.dart';
 import 'host_answer.dart';
 import 'move_form.dart';
 
-enum _Open { details, home }
+enum _Open { details, home, chat }
 
 class OwnGroupTile extends ConsumerStatefulWidget {
   const OwnGroupTile({super.key, required this.group});
@@ -45,8 +47,12 @@ class _OwnGroupTileState extends ConsumerState<OwnGroupTile> {
           ..._about(context, group),
           if (group.hosting && !group.hostAgreed && !group.rejected)
             HostAnswer(group.id),
+          if (group.chat case final chat? when _open != _Open.chat)
+            WhatsAppGroup(chat),
           if (_open == _Open.home)
             MoveForm(group: group, onClose: _close)
+          else if (_open == _Open.chat)
+            ChatForm(group: group, onClose: _close)
           else
             Wrap(spacing: 12, runSpacing: 4, children: _actions(group)),
         ],
@@ -123,6 +129,11 @@ class _OwnGroupTileState extends ConsumerState<OwnGroupTile> {
           onPressed: () => setState(() => _open = _Open.home),
           child: const Text('Cambiar la casa'),
         ),
+        if (group.official)
+          OutlinedButton(
+            onPressed: () => setState(() => _open = _Open.chat),
+            child: const Text('Grupo de WhatsApp'),
+          ),
       ],
       if (group.hosting && group.hostAgreed && !group.rejected)
         ConfirmButton(

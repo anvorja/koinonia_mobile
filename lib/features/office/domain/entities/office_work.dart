@@ -9,7 +9,8 @@ enum OfficeWork {
   dataRequests('Solicitudes sobre datos', 'data-requests'),
   prayers('Peticiones de oración', 'prayers', 'oracion'),
   visits('Visitas', 'visits', 'visitas'),
-  groups('Propuestas de grupos', 'groups', 'propuestas');
+  groups('Propuestas de grupos', 'groups', 'propuestas'),
+  clearances('Tareas delicadas', 'clearances', 'autorizaciones');
 
   const OfficeWork(this.label, this.path, [this.page]);
 
@@ -26,12 +27,13 @@ enum OfficeWork {
     reports => account.attendsReports,
     prayers => account.reviewsPrayers,
     groups => account.approvesGroups,
+    clearances => account.clearsVolunteers,
     _ => account.verifiesPeople,
   };
 
   /// Some lists also have what does not wait, or what someone else must answer.
   bool waits(Map<String, dynamic> item) => switch (this) {
-    prayers || groups => item['own'] != true,
+    prayers || groups || clearances => item['own'] != true,
     visits => item['status'] == 'REQUESTED',
     minors => item['status'] == 'OPEN',
     _ => true,

@@ -59,7 +59,8 @@ class _MemberTileState extends ConsumerState<MemberTile> with Attempt {
               label: 'Retirar',
               message:
                   '${member.name} deja de ver la dirección. No le decimos el '
-                  'motivo.',
+                  'motivo. Si está en el grupo de WhatsApp, retira también a '
+                  'esta persona allí: la aplicación no puede hacerlo.',
               confirmLabel: 'Sí, retirar',
               onConfirm: () =>
                   _change(() => repository.remove(groupId, member.accountId)),

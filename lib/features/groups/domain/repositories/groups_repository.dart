@@ -24,6 +24,9 @@ abstract interface class GroupsRepository {
 
   Future<void> stopHosting(String id);
 
+  /// The WhatsApp group of the leader; an empty link takes it away.
+  Future<void> linkChat(String id, String link);
+
   Future<List<GroupMember>> members(String id);
 
   Future<void> answer(String id, String accountId, {required bool accepted});
