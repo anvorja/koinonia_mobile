@@ -313,3 +313,41 @@ class Handover {
 
 /// How much is taken of a lot.
 typedef Wish = ({String lotId, int quantity});
+
+/// One thing of a [Kit]. The quantity of [supply] is for one family.
+class KitLine {
+  KitLine.fromJson(Map<String, dynamic> json)
+    : supply = Supply.fromJson(json),
+      have = json['have'] as int,
+      missing = json['missing'] as int;
+
+  final Supply supply;
+  final int have;
+
+  /// To reach every family.
+  final int missing;
+
+  String get stock => missing > 0
+      ? 'Hay $have. Falta: ${supply.measure.amount(missing)}'
+      : 'Hay $have. Alcanza';
+}
+
+/// What each family receives, and for how many there is enough today.
+class Kit {
+  Kit.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as String,
+      name = json['name'] as String,
+      families = json['families'] as int,
+      complete = json['complete'] as int,
+      lines = _list(json['lines'], KitLine.fromJson),
+      version = json['version'] as int;
+
+  final String id;
+  final String name;
+
+  /// How many the church wants to reach.
+  final int families;
+  final int complete;
+  final List<KitLine> lines;
+  final int version;
+}

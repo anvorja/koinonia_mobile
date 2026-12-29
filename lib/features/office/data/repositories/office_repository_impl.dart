@@ -130,8 +130,22 @@ class OfficeRepositoryImpl implements OfficeRepository {
   ];
 
   @override
-  Future<void> suspend(String personId, String reason) =>
-      _api.put<Object?>('$_accounts/$personId/suspension', {'reason': reason});
+  Future<void> suspend(String personId, String reason, {DateTime? lastDay}) =>
+      _api.put<Object?>('$_accounts/$personId/suspension', {
+        'reason': reason,
+        'lastDay': lastDay == null ? null : toIsoDay(lastDay),
+      });
+
+  @override
+  Future<void> closeAccount(String personId, String reason, String code) =>
+      _api.put<Object?>('$_accounts/$personId/closure', {
+        'reason': reason,
+        'code': code,
+      });
+
+  @override
+  Future<void> reopenAccount(String personId) =>
+      _api.delete('$_accounts/$personId/closure');
 
   @override
   Future<void> reactivate(String personId) =>

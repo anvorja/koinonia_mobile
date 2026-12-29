@@ -52,6 +52,7 @@ class _Auth implements AuthRepository {
   Map<String, Object?> flags = {
     'verifiesPeople': true,
     'suspendsPeople': true,
+    'closesAccounts': true,
     'attendsReports': true,
     'reviewsPrayers': true,
     'approvesGroups': true,
@@ -217,10 +218,17 @@ class _Office implements OfficeRepository {
         'displayName': 'Luis',
         'code': '0000AAAA',
         'suspended': done.contains('suspend Amenazas'),
+        'closed': done.lastOrNull == 'close Lo pidió 0000AAAA',
+        'closure': done.lastOrNull == 'close Lo pidió 0000AAAA'
+            ? {'reason': 'Lo pidió', 'lastDay': '2027-01-28'}
+            : null,
         'self': false,
         'superAdmin': false,
         'suspension': done.contains('suspend Amenazas')
-            ? {'reason': 'Amenazas'}
+            ? {
+                'reason': 'Amenazas',
+                'lastDay': suspendedUntil?.toIso8601String().substring(0, 10),
+              }
             : null,
         'verification': verified ? 'VERIFIED' : 'NOT_STARTED',
         'roles': [
@@ -237,7 +245,12 @@ class _Office implements OfficeRepository {
       }),
   ];
   @override
-  Future<void> suspend(String personId, String reason) async {
+  Future<void> suspend(
+    String personId,
+    String reason, {
+    DateTime? lastDay,
+  }) async {
+    suspendedUntil = lastDay;
     if (reason.isEmpty) {
       throw const AppFailure(
         status: 422,
@@ -250,8 +263,19 @@ class _Office implements OfficeRepository {
   }
 
   @override
+  Future<void> closeAccount(
+    String personId,
+    String reason,
+    String code,
+  ) async => done.add('close $reason $code');
+
+  @override
+  Future<void> reopenAccount(String personId) async => done.add('reopen');
+
+  @override
   Future<void> reactivate(String personId) async => done.add('reactivate');
 
+  DateTime? suspendedUntil;
   bool answered = false;
   bool repeated = false;
   bool assigned = false;
@@ -873,6 +897,35 @@ void main() {
     expect(find.text('Abrirla de nuevo'), findsOneWidget);
   });
 
+  testWidgets('an account is deleted with its code, and that is undone', (
+    tester,
+  ) async {
+    await open(tester, '/personas');
+    await tap(tester, 'Desbloquear');
+    expect(find.text('Borrar cuenta'), findsNothing);
+    await tester.enterText(find.byType(TextField), 'luis');
+    await tap(tester, 'Buscar');
+    await tap(tester, 'Borrar cuenta');
+    // The search field above may be out of the screen.
+    Finder code() {
+      final fields = find.byType(TextField);
+      return fields.at(fields.evaluate().length - 2);
+    }
+
+    await tester.enterText(code(), '0000bbbb');
+    await tester.enterText(find.byType(TextField).last, 'Lo pidió');
+    await tap(tester, 'Borrar para siempre');
+    expect(find.text('Ese no es el código de esta persona.'), findsOneWidget);
+    await tester.enterText(code(), '0000aaaa');
+    await tap(tester, 'Borrar para siempre');
+    expect(office.done.last, 'close Lo pidió 0000AAAA');
+    expect(find.textContaining('28 de enero de 2027'), findsOneWidget);
+    expect(find.text('Suspender cuenta'), findsNothing);
+    await tap(tester, 'Deshacer el borrado');
+    await tap(tester, 'Sí, deshacer');
+    expect(office.done.last, 'reopen');
+  });
+
   testWidgets('a person is found, suspended and given back the access', (
     tester,
   ) async {
@@ -883,8 +936,20 @@ void main() {
     await tester.enterText(find.byType(TextField), 'luis');
     await tap(tester, 'Buscar');
     await tap(tester, 'Suspender cuenta');
+    expect(
+      find.textContaining('hasta que alguien la reactive'),
+      findsOneWidget,
+    );
     await tester.enterText(find.byType(TextField).last, 'Amenazas');
+    await tap(tester, 'Hasta que la reactiven');
+    await tap(tester, 'Hasta una fecha');
     await tap(tester, 'Suspender');
+    expect(find.text('Elige el último día de la suspensión.'), findsOneWidget);
+    await tap(tester, 'Hasta una fecha');
+    await tap(tester, 'Una semana');
+    await tap(tester, 'Suspender');
+    expect(office.suspendedUntil, isNotNull);
+    expect(find.textContaining('Hasta el '), findsOneWidget);
     expect(find.text('Motivo: Amenazas'), findsOneWidget);
     await tap(tester, 'Reactivar cuenta');
     await tap(tester, 'Sí, reactivar');

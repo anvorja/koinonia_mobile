@@ -7,6 +7,7 @@ import '../../../../core/widgets/labeled_field.dart';
 import '../../domain/entities/sharing.dart';
 import '../../domain/entities/store.dart';
 import '../providers/store_providers.dart';
+import 'kit_picker.dart';
 import 'lot_picker.dart';
 import 'sharing_block.dart';
 
@@ -61,6 +62,7 @@ class _PrepareFormState extends ConsumerState<PrepareForm> with Attempt {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        KitPicker(single: true, onPick: _picked.fill),
         LotPicker(lots: lots, picked: _picked),
         const Text(
           'Queda separado para esta persona y le avisamos que puede recogerlo.',

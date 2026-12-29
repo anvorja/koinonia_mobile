@@ -67,7 +67,9 @@ class _Panel extends ConsumerWidget {
               LinkRow(
                 icon: Icons.manage_accounts_outlined,
                 title: 'Personas y roles',
-                text: account.suspendsPeople
+                text: account.closesAccounts
+                    ? 'Dar o quitar un rol, suspender o borrar'
+                    : account.suspendsPeople
                     ? 'Dar o quitar un rol, suspender o reactivar'
                     : 'Dar o quitar un rol',
                 onTap: () => context.go('/perfil/administracion/personas'),

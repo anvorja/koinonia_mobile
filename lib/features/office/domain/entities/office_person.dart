@@ -66,6 +66,10 @@ class OfficePerson {
     this.self = false,
     this.superAdmin = false,
     this.reason,
+    this.suspendedUntil,
+    this.closed = false,
+    this.closedReason,
+    this.undoUntil,
   });
 
   factory OfficePerson.fromJson(Map<String, dynamic> json) => OfficePerson(
@@ -81,6 +85,16 @@ class OfficePerson {
     self: json['self'] as bool,
     superAdmin: json['superAdmin'] as bool,
     reason: (json['suspension'] as Map<String, dynamic>?)?['reason'] as String?,
+    closed: json['closed'] as bool? ?? false,
+    closedReason:
+        (json['closure'] as Map<String, dynamic>?)?['reason'] as String?,
+    undoUntil: DateTime.tryParse(
+      (json['closure'] as Map<String, dynamic>?)?['lastDay'] as String? ?? '',
+    ),
+    suspendedUntil: DateTime.tryParse(
+      (json['suspension'] as Map<String, dynamic>?)?['lastDay'] as String? ??
+          '',
+    ),
   );
 
   final String id;
@@ -99,6 +113,14 @@ class OfficePerson {
   /// Why it is suspended.
   final String? reason;
 
+  /// Deleted, with everything still kept until [undoUntil].
+  final bool closed;
+  final String? closedReason;
+  final DateTime? undoUntil;
+
+  /// Last day of the suspension. Null until someone ends it.
+  final DateTime? suspendedUntil;
+
   bool get canChange => !self && !superAdmin;
 
   /// Suspending also stops the roles, so it needs power over all of them.
@@ -107,7 +129,7 @@ class OfficePerson {
 
   /// Worth offering. The server checks every one again.
   List<ChurchRole> offers(List<ChurchRole> grantable) => [
-    if (canChange && !suspended)
+    if (canChange && !suspended && !closed)
       for (final role in grantable)
         if ((role.leads != null || !roles.any((held) => held.role == role)) &&
             (verified || role == ChurchRole.technicalAdmin))

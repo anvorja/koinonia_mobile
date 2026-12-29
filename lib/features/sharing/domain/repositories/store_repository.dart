@@ -61,4 +61,22 @@ abstract interface class StoreRepository {
 
   /// Sets something apart for one person.
   Future<void> prepare(AskedNeed need, List<Wish> wishes);
+
+  Future<List<Kit>> kits();
+
+  /// [kit] is null for a new one.
+  Future<void> saveKit(
+    Kit? kit, {
+    required String name,
+    required int families,
+    required List<Supply> supplies,
+  });
+
+  Future<void> deleteKit(String kitId);
+
+  /// What is missing goes to the public list, without amounts.
+  Future<void> askForKit(String kitId);
+
+  /// What to take from the inventory. Nothing leaves yet.
+  Future<List<Wish>> pickKit(String kitId, int families);
 }

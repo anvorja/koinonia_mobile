@@ -19,6 +19,16 @@ class Picked {
         (lotId: lot.id, quantity: quantity),
   ];
 
+  /// Replaces everything that was written.
+  void fill(List<Wish> wishes) {
+    for (final field in _fields.values) {
+      field.clear();
+    }
+    for (final (:lotId, :quantity) in wishes) {
+      _fields.putIfAbsent(lotId, TextEditingController.new).text = '$quantity';
+    }
+  }
+
   void dispose() {
     for (final field in _fields.values) {
       field.dispose();

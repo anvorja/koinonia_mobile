@@ -10,6 +10,7 @@ class Account {
     this.secondFactorNeeded = false,
     this.verifiesPeople = false,
     this.suspendsPeople = false,
+    this.closesAccounts = false,
     this.attendsReports = false,
     this.reviewsPrayers = false,
     this.approvesGroups = false,
@@ -35,6 +36,7 @@ class Account {
     secondFactorNeeded: json['secondFactorNeeded'] as bool? ?? false,
     verifiesPeople: json['verifiesPeople'] as bool? ?? false,
     suspendsPeople: json['suspendsPeople'] as bool? ?? false,
+    closesAccounts: json['closesAccounts'] as bool? ?? false,
     attendsReports: json['attendsReports'] as bool? ?? false,
     reviewsPrayers: json['reviewsPrayers'] as bool? ?? false,
     approvesGroups: json['approvesGroups'] as bool? ?? false,
@@ -78,6 +80,9 @@ class Account {
 
   final bool verifiesPeople;
   final bool suspendsPeople;
+
+  /// May delete an account.
+  final bool closesAccounts;
   final bool attendsReports;
   final bool reviewsPrayers;
   final bool approvesGroups;
