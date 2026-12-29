@@ -310,6 +310,7 @@ class AskedNeed {
       giftId = json['giftId'] as String?,
       gift = json['gift'] as String?,
       ready = json['ready'] == true,
+      prepared = json['prepared'] == true,
       prescription = json['prescription'] == true,
       createdAt = DateTime.parse(json['createdAt'] as String),
       version = json['version'] as int;
@@ -325,6 +326,9 @@ class AskedNeed {
   final String? giftId;
   final String? gift;
   final bool ready;
+
+  /// It is set apart in the inventory, and it is handed over from there.
+  final bool prepared;
   final bool prescription;
   final DateTime createdAt;
   final int version;

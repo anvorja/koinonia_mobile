@@ -45,6 +45,10 @@ class OfficeRepositoryImpl implements OfficeRepository {
       );
       return json['count'] as int;
     }
+    if (work == OfficeWork.store) {
+      final json = await _api.get<Map<String, dynamic>>('/api/v1/me/store');
+      return json['waiting'] as int;
+    }
     // These come with something else around them.
     final inside = switch (work) {
       OfficeWork.clearances => 'waiting',

@@ -13,7 +13,8 @@ enum OfficeWork {
   clearances('Tareas delicadas', 'clearances', 'autorizaciones'),
   newcomers('Personas nuevas', 'newcomers', 'nuevos'),
   care('Acompañamiento en casa', 'care', 'acompanamiento'),
-  sharing('Donaciones y préstamos', 'sharing', 'donaciones');
+  sharing('Donaciones y préstamos', 'sharing', 'donaciones'),
+  store('Inventario de donaciones', 'store', 'inventario');
 
   const OfficeWork(this.label, this.path, [this.page]);
 
@@ -33,7 +34,7 @@ enum OfficeWork {
     clearances => account.clearsVolunteers,
     newcomers => account.welcomesPeople,
     care => account.caresAtHome,
-    sharing => account.attendsNeeds,
+    sharing || store => account.attendsNeeds,
     _ => account.verifiesPeople,
   };
 
