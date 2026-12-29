@@ -1,6 +1,12 @@
-Talentos: denuncia un talento y anota si un servicio se hizo.
+Koinonía 0.4.0: grupos, voluntariado, transporte y un diseño nuevo.
 
-- En el perfil de una persona, debajo de cada talento, está «Denunciar este talento».
-- En «Contactos» puedes anotar «Sí se hizo» o «No se hizo». Es opcional y solo lo ven ustedes dos.
+- Corregido: la app ya no se cierra al pulsar «Confirmar con un código».
+- Grupos en hogares: entra a un grupo, propón uno o pide uno cerca de tu casa.
+- Agenda: inscríbete en los encuentros.
+- Voluntariado: mira qué hace falta y ofrécete a servir.
+- Transporte: pide un cupo para ir a un encuentro.
+- Te acompañamos: si eres nuevo, alguien puede recibirte.
+- Familia y hogar: historial y corrección de parentescos.
+- Si tienes un rol, ahora está «Administración» en tu perfil.
 - La política de datos cambió: acéptala de nuevo en «Perfil», «Privacidad».
 - ¿Dudas? Todo está paso a paso en «Perfil», «Manual de usuario».
