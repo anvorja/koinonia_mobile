@@ -817,6 +817,7 @@ void main() {
     auth.flags = {'secondFactorNeeded': true};
     await open(tester);
     expect(find.text('Confirma que eres tú'), findsOneWidget);
+    expect(find.textContaining('en cada dispositivo'), findsOneWidget);
     expect(find.text('Desbloquear'), findsNothing);
   });
 
