@@ -198,6 +198,16 @@ class HomePage extends ConsumerWidget {
           const Divider(),
           const SizedBox(height: 12),
           SectionLink(
+            title: 'Emprendimientos y empleos',
+            text:
+                'Conoce lo que hace la comunidad, o publica tu emprendimiento '
+                'o un empleo.',
+            onTap: () => context.go('/inicio/emprendimientos'),
+          ),
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 12),
+          SectionLink(
             title: 'Emergencias',
             text:
                 'Si pasa algo grave, aquí dices si estás bien, pides ayuda o '
