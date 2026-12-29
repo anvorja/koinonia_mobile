@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/dates/church_dates.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/labeled_field.dart';
@@ -138,6 +139,8 @@ class _Person extends StatelessWidget {
             ),
           if (person.suspended) ...[
             const StatusTag('Cuenta suspendida'),
+            if (person.suspendedUntil case final day?)
+              Text('Hasta el ${formatDate(day)}'),
             if (person.reason case final reason?) Text('Motivo: $reason'),
           ],
           if (offers.isNotEmpty) ...[

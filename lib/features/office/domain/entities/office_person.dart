@@ -66,6 +66,7 @@ class OfficePerson {
     this.self = false,
     this.superAdmin = false,
     this.reason,
+    this.suspendedUntil,
   });
 
   factory OfficePerson.fromJson(Map<String, dynamic> json) => OfficePerson(
@@ -81,6 +82,10 @@ class OfficePerson {
     self: json['self'] as bool,
     superAdmin: json['superAdmin'] as bool,
     reason: (json['suspension'] as Map<String, dynamic>?)?['reason'] as String?,
+    suspendedUntil: DateTime.tryParse(
+      (json['suspension'] as Map<String, dynamic>?)?['lastDay'] as String? ??
+          '',
+    ),
   );
 
   final String id;
@@ -98,6 +103,9 @@ class OfficePerson {
 
   /// Why it is suspended.
   final String? reason;
+
+  /// Last day of the suspension. Null until someone ends it.
+  final DateTime? suspendedUntil;
 
   bool get canChange => !self && !superAdmin;
 

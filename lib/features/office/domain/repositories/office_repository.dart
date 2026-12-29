@@ -39,7 +39,7 @@ abstract interface class OfficeRepository {
   /// Everyone who has a role, or the people that match the text.
   Future<List<OfficePerson>> people(String text);
 
-  Future<void> suspend(String personId, String reason);
+  Future<void> suspend(String personId, String reason, {DateTime? lastDay});
 
   Future<void> reactivate(String personId);
 

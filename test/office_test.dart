@@ -220,7 +220,10 @@ class _Office implements OfficeRepository {
         'self': false,
         'superAdmin': false,
         'suspension': done.contains('suspend Amenazas')
-            ? {'reason': 'Amenazas'}
+            ? {
+                'reason': 'Amenazas',
+                'lastDay': suspendedUntil?.toIso8601String().substring(0, 10),
+              }
             : null,
         'verification': verified ? 'VERIFIED' : 'NOT_STARTED',
         'roles': [
@@ -237,7 +240,12 @@ class _Office implements OfficeRepository {
       }),
   ];
   @override
-  Future<void> suspend(String personId, String reason) async {
+  Future<void> suspend(
+    String personId,
+    String reason, {
+    DateTime? lastDay,
+  }) async {
+    suspendedUntil = lastDay;
     if (reason.isEmpty) {
       throw const AppFailure(
         status: 422,
@@ -252,6 +260,7 @@ class _Office implements OfficeRepository {
   @override
   Future<void> reactivate(String personId) async => done.add('reactivate');
 
+  DateTime? suspendedUntil;
   bool answered = false;
   bool repeated = false;
   bool assigned = false;
@@ -883,8 +892,20 @@ void main() {
     await tester.enterText(find.byType(TextField), 'luis');
     await tap(tester, 'Buscar');
     await tap(tester, 'Suspender cuenta');
+    expect(
+      find.textContaining('hasta que alguien la reactive'),
+      findsOneWidget,
+    );
     await tester.enterText(find.byType(TextField).last, 'Amenazas');
+    await tap(tester, 'Hasta que la reactiven');
+    await tap(tester, 'Hasta una fecha');
     await tap(tester, 'Suspender');
+    expect(find.text('Elige el último día de la suspensión.'), findsOneWidget);
+    await tap(tester, 'Hasta una fecha');
+    await tap(tester, 'Una semana');
+    await tap(tester, 'Suspender');
+    expect(office.suspendedUntil, isNotNull);
+    expect(find.textContaining('Hasta el '), findsOneWidget);
     expect(find.text('Motivo: Amenazas'), findsOneWidget);
     await tap(tester, 'Reactivar cuenta');
     await tap(tester, 'Sí, reactivar');
