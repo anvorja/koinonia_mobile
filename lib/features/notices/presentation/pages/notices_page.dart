@@ -180,6 +180,14 @@ class _NoticeRow extends StatelessWidget {
       'TRIP_ASKED' ||
       'TRIP_LEFT' ||
       'TRIP_CHANGED' => (Icons.directions_car_outlined, '/inicio/transporte'),
+      'SHARING_WAITING' => (
+        Icons.card_giftcard_outlined,
+        '/perfil/administracion/donaciones',
+      ),
+      'SHARING_CHANGED' || 'LOAN_ASKED' || 'MEDICINE_WAITING' => (
+        Icons.card_giftcard_outlined,
+        '/inicio/donaciones',
+      ),
       'EVENT_CHANGED' => (Icons.event_outlined, '/agenda'),
       'VISIT_ASSIGNED' => (Icons.place_outlined, '/perfil/visitas'),
       _ => (Icons.notifications_outlined, null),

@@ -3,7 +3,8 @@ enum Risk {
   minors('MINORS', 'Con niños o adolescentes'),
   vulnerable('VULNERABLE', 'Con personas vulnerables'),
   money('MONEY', 'Con dinero'),
-  driving('DRIVING', 'Llevar personas en carro');
+  driving('DRIVING', 'Llevar personas en carro'),
+  medicines('MEDICINES', 'Revisar medicinas');
 
   const Risk(this.code, this.label);
 

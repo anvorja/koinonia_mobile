@@ -38,6 +38,13 @@ class OfficeRepositoryImpl implements OfficeRepository {
 
   @override
   Future<int> waiting(OfficeWork work) async {
+    // Reading the list would open what each person needs.
+    if (work == OfficeWork.sharing) {
+      final json = await _api.get<Map<String, dynamic>>(
+        '$_admin/${work.path}/waiting',
+      );
+      return json['count'] as int;
+    }
     // These come with something else around them.
     final inside = switch (work) {
       OfficeWork.clearances => 'waiting',

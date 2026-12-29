@@ -152,6 +152,16 @@ class HomePage extends ConsumerWidget {
           const Divider(),
           const SizedBox(height: 12),
           SectionLink(
+            title: 'Donaciones y préstamos',
+            text:
+                'Da lo que ya no usas, pide lo que te hace falta y presta o '
+                'pide prestado.',
+            onTap: () => context.go('/inicio/donaciones'),
+          ),
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 12),
+          SectionLink(
             title: 'Cerca de Ti',
             text:
                 'Mira quién de la comunidad vive en tu cuadra o en tu barrio. '
