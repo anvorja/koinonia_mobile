@@ -41,6 +41,18 @@ jobs:
           printf '%s\n' "$APP_ENV" >"$RUNNER_TEMP/app.env"
       - name: Build para el simulador
         run: flutter build ios --simulator --debug --dart-define-from-file="$RUNNER_TEMP/app.env"
+      # Antes del recorrido, que compila otra app encima: una de prueba, que sin su computador queda en blanco.
+      - name: Comprobar que es la app y cifrarla
+        run: |
+          kernel=build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/kernel_blob.bin
+          ! grep -qa recorrido_test "$kernel" || { echo "::error::Es la app de prueba"; exit 1; }
+          (cd build/ios/iphonesimulator && zip -qry "$RUNNER_TEMP/app.zip" Runner.app)
+          openssl smime -encrypt -binary -aes256 -outform DER -in "$RUNNER_TEMP/app.zip" -out koinonia-iphone.zip.enc .github/iphone-prueba.crt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app
+          path: koinonia-iphone.zip.enc
+          retention-days: 7
       - name: Encender el iPhone
         run: |
           id=$(xcrun simctl list devices available -j | jq -r '[.devices|to_entries|sort_by(.key)|reverse[]
@@ -79,15 +91,9 @@ jobs:
           xcrun simctl spawn "$PHONE" log show --last 15m --style compact \
             --predicate 'process == "Runner" AND messageType >= 16' 2>/dev/null | tail -40 || true
           rm -f "$RUNNER_TEMP/app.env"
-      - name: Cifrar la app
-        run: |
-          (cd build/ios/iphonesimulator && zip -qry "$RUNNER_TEMP/app.zip" Runner.app)
-          openssl smime -encrypt -binary -aes256 -outform DER -in "$RUNNER_TEMP/app.zip" -out koinonia-iphone.zip.enc .github/iphone-prueba.crt
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: iphone
-          path: |
-            fotos
-            koinonia-iphone.zip.enc
+          name: fotos
+          path: fotos
           retention-days: 7

@@ -4,8 +4,7 @@ import '../core/theme/app_theme.dart';
 
 /// The first thing on the screen, while the phone hands over what it keeps.
 ///
-/// On a fast iPhone the app may ask before the phone is ready to answer: it
-/// asks again, and it never leaves a blank page.
+/// If the phone does not answer it asks again, and it never leaves a blank page.
 class StartGate extends StatefulWidget {
   const StartGate({
     super.key,
