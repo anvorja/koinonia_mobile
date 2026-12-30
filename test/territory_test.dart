@@ -32,6 +32,9 @@ class _Territory implements TerritoryRepository {
 
   @override
   Future<TerritorialSummary> summary() => throw UnimplementedError();
+
+  @override
+  Future<Distribution> distribution() => throw UnimplementedError();
 }
 
 void main() {

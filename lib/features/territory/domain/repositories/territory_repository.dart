@@ -11,4 +11,6 @@ abstract interface class TerritoryRepository {
   Future<void> stopWanting();
 
   Future<TerritorialSummary> summary();
+
+  Future<Distribution> distribution();
 }

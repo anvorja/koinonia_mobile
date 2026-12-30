@@ -7,6 +7,7 @@ import '../../../../core/widgets/page_body.dart';
 import '../../../../core/widgets/sub_page.dart';
 import '../../../office/presentation/widgets/office_gate.dart';
 import '../../domain/entities/territory.dart';
+import '../count_of.dart';
 import '../providers/territory_providers.dart';
 
 /// Where groups are missing. Only numbers, never who waits.
@@ -135,8 +136,6 @@ class _Coverage extends ConsumerWidget {
   }
 }
 
-String _count(int many, String one) => '$many ${many == 1 ? one : '${one}s'}';
-
 /// A hidden number is never zero.
 String _waiting(int? people) => switch (people) {
   null => 'Menos de 5 esperan',
@@ -154,13 +153,13 @@ class _AreaRow extends StatelessWidget {
     final comuna = area.comuna;
     final groups = area.groups == 0
         ? 'Sin grupos'
-        : '${_count(area.groups, 'grupo')} con ${_count(area.free, 'cupo')}';
+        : '${countOf(area.groups, 'grupo')} con ${countOf(area.free, 'cupo')}';
     return _Row(
       comuna == null || area.name.contains('(')
           ? area.name
           : '${area.name}, comuna ${int.parse(comuna)}',
       '${_waiting(area.interested)}. $groups. '
-      '${_count(area.near, 'cupo')} en barrios vecinos.',
+      '${countOf(area.near, 'cupo')} en barrios vecinos.',
     );
   }
 }

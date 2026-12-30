@@ -45,6 +45,7 @@ import 'package:koinonia_mobile/features/office/presentation/pages/office_visits
 import 'package:koinonia_mobile/features/office/presentation/providers/office_providers.dart';
 import 'package:koinonia_mobile/features/territory/domain/entities/territory.dart';
 import 'package:koinonia_mobile/features/territory/presentation/pages/coverage_page.dart';
+import 'package:koinonia_mobile/features/territory/presentation/pages/distribution_page.dart';
 import 'package:koinonia_mobile/features/territory/presentation/providers/territory_providers.dart';
 import 'package:koinonia_mobile/features/visits/domain/entities/visit.dart';
 import 'package:koinonia_mobile/features/volunteers/domain/entities/volunteering.dart';
@@ -79,6 +80,19 @@ class _Auth implements AuthRepository {
     ...flags,
   });
 }
+
+final distribution = Distribution.fromJson({
+  'at': '2026-12-30T15:00:00Z',
+  'source': 'Alcaldía de Cali.',
+  'minimum': 5,
+  'total': null,
+  'comunas': [
+    {'code': '17', 'people': 12, 'groups': 2, 'free': 1},
+    {'code': '03', 'people': null, 'groups': 0, 'free': 0},
+    {'code': null, 'people': 0, 'groups': 1, 'free': 0},
+  ],
+  'outside': null,
+});
 
 final summary = TerritorialSummary.fromJson({
   'at': '2026-12-29T15:00:00Z',
@@ -753,6 +767,10 @@ void main() {
             GoRoute(path: 'nuevos', builder: (_, _) => const NewcomersPage()),
             GoRoute(path: 'cobertura', builder: (_, _) => const CoveragePage()),
             GoRoute(
+              path: 'comunas',
+              builder: (_, _) => const DistributionPage(),
+            ),
+            GoRoute(
               path: 'agenda',
               builder: (_, _) => const OfficeEventsPage(),
               routes: [
@@ -796,6 +814,7 @@ void main() {
           newcomersRepositoryProvider.overrideWithValue(newcomers),
           phoneLockProvider.overrideWithValue(lock),
           territorialSummaryProvider.overrideWith((_) async => summary),
+          distributionProvider.overrideWith((_) async => distribution),
         ],
         child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
       ),
@@ -827,6 +846,28 @@ void main() {
     expect(find.textContaining('Menos de 5 esperan'), findsOneWidget);
     expect(find.textContaining('ni el total'), findsOneWidget);
     expect(find.text('Sin contar en ningún barrio'), findsNothing);
+  });
+
+  testWidgets('who runs the church sees how many live in each comuna', (
+    tester,
+  ) async {
+    auth.flags = {'seesDistribution': true};
+    await open(tester);
+    await tap(tester, 'Desbloquear');
+    expect(find.text('Dónde faltan grupos'), findsNothing);
+    await tap(tester, 'Comunidad por comunas');
+    expect(find.text('Comuna 17'), findsOneWidget);
+    expect(find.text('12 personas'), findsOneWidget);
+    expect(find.text('2 grupos con 1 cupo.'), findsOneWidget);
+    expect(find.text('Comuna 3'), findsOneWidget);
+    expect(find.text('Menos de 5 personas'), findsOneWidget);
+    expect(find.text('Zona rural'), findsOneWidget);
+    expect(find.textContaining('ni el total'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Fuera de Cali: menos de 5 personas.'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
   });
 
   testWidgets('nothing is read until the phone is unlocked', (tester) async {

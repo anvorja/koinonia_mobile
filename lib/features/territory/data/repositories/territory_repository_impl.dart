@@ -41,4 +41,9 @@ class TerritoryRepositoryImpl implements TerritoryRepository {
   Future<TerritorialSummary> summary() async => TerritorialSummary.fromJson(
     await _api.get<Map<String, dynamic>>('/api/v1/admin/territorial-summary'),
   );
+
+  @override
+  Future<Distribution> distribution() async => Distribution.fromJson(
+    await _api.get<Map<String, dynamic>>('/api/v1/admin/community-by-comuna'),
+  );
 }

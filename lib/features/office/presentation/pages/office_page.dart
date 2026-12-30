@@ -91,6 +91,13 @@ class _Panel extends ConsumerWidget {
                 text: 'Cuántas personas esperan en cada barrio',
                 onTap: () => context.go('/perfil/administracion/cobertura'),
               ),
+            if (account.seesDistribution)
+              LinkRow(
+                icon: Icons.bar_chart_outlined,
+                title: 'Comunidad por comunas',
+                text: 'En qué partes de Cali vive la comunidad',
+                onTap: () => context.go('/perfil/administracion/comunas'),
+              ),
             if (account.technical)
               LinkRow(
                 icon: Icons.tune,

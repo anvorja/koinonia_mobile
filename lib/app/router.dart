@@ -58,6 +58,7 @@ import '../features/talents/presentation/widgets/members_only.dart';
 import '../features/verification/presentation/pages/verification_page.dart';
 import '../features/visits/presentation/pages/visits_page.dart';
 import '../features/territory/presentation/pages/coverage_page.dart';
+import '../features/territory/presentation/pages/distribution_page.dart';
 import '../features/sharing/presentation/pages/sharing_desk_page.dart';
 import '../features/sharing/presentation/pages/sharing_page.dart';
 import '../features/sharing/presentation/pages/store_page.dart';
@@ -237,6 +238,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 route('autorizaciones', const OfficeClearancesPage()),
                 route('nuevos', const NewcomersPage()),
                 route('cobertura', const CoveragePage()),
+                route('comunas', const DistributionPage()),
                 route('agenda', const OfficeEventsPage(), [
                   GoRoute(
                     path: ':id',
