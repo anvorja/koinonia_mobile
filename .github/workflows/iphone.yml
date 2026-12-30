@@ -1,0 +1,87 @@
+name: iPhone simulado
+# Abre la app en un iPhone simulado, en un Mac de GitHub, y guarda fotos de lo que ve quien no ha ingresado. No la
+# firma ni la publica. El repositorio es público, así que la app compilada se guarda cifrada: solo la abre quien tiene
+# la llave de .github/iphone-prueba.crt.
+on:
+  push:
+    branches: ["feature/iphone**"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    name: Abrir en el iPhone
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.44.1
+          cache: true
+      # Solo aquí, para no cambiar las versiones de la app.
+      - name: Dependencias y herramienta del recorrido
+        run: |
+          flutter pub get
+          flutter pub add 'dev:integration_test:{"sdk":"flutter"}'
+          mkdir -p integration_test && cp .github/iphone/recorrido_test.dart integration_test/
+      - name: Configuración, desde los secretos
+        env:
+          APP_ENV: ${{ secrets.APP_ENV }}
+        run: |
+          umask 077
+          [ -n "$APP_ENV" ] || { echo "::error::Falta el secreto APP_ENV"; exit 1; }
+          printf '%s\n' "$APP_ENV" >"$RUNNER_TEMP/app.env"
+      - name: Build para el simulador
+        run: flutter build ios --simulator --debug --dart-define-from-file="$RUNNER_TEMP/app.env"
+      - name: Encender el iPhone
+        run: |
+          id=$(xcrun simctl list devices available -j | jq -r '[.devices|to_entries|sort_by(.key)|reverse[]
+            |select(.key|test("iOS"))|.value[]|select(.name|test("^iPhone [0-9]+$"))][0].udid')
+          echo "PHONE=$id" >>"$GITHUB_ENV"
+          xcrun simctl list devices | grep "$id"
+          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
+      - name: Abrir la app y tomar fotos
+        run: |
+          mkdir -p fotos
+          app=com.koinonia.app
+          foto() { xcrun simctl launch --terminate-running-process "$PHONE" $app; sleep 25; xcrun simctl io "$PHONE" screenshot "fotos/$1.png"; }
+          xcrun simctl install "$PHONE" build/ios/iphonesimulator/Runner.app
+          foto 01-clara
+          xcrun simctl ui "$PHONE" appearance dark; foto 02-oscura
+          xcrun simctl ui "$PHONE" content_size accessibility-extra-large; foto 03-letra-grande
+          xcrun simctl ui "$PHONE" content_size large
+          xcrun simctl ui "$PHONE" appearance light
+          xcrun simctl terminate "$PHONE" $app; sleep 3
+          xcrun simctl io "$PHONE" screenshot fotos/04-icono.png
+      - name: Recorrer las páginas públicas
+        run: |
+          (n=10; while true; do sleep 3; xcrun simctl io "$PHONE" screenshot "fotos/recorrido-$n.png" >/dev/null 2>&1; n=$((n + 1)); done) &
+          camera=$!
+          trap 'kill $camera' EXIT
+          flutter test integration_test/recorrido_test.dart -d "$PHONE" --dart-define-from-file="$RUNNER_TEMP/app.env"
+      - name: Fallos que anotó el iPhone
+        if: always()
+        run: |
+          xcrun simctl spawn "$PHONE" log show --last 15m --style compact \
+            --predicate 'process == "Runner" AND messageType >= 16' 2>/dev/null | tail -40 || true
+          rm -f "$RUNNER_TEMP/app.env"
+      - name: Cifrar la app
+        run: |
+          (cd build/ios/iphonesimulator && zip -qry "$RUNNER_TEMP/app.zip" Runner.app)
+          openssl smime -encrypt -binary -aes256 -outform DER -in "$RUNNER_TEMP/app.zip" -out koinonia-iphone.zip.enc .github/iphone-prueba.crt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: iphone
+          path: |
+            fotos
+            koinonia-iphone.zip.enc
+          retention-days: 7
