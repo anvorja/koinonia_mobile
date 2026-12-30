@@ -73,6 +73,9 @@ abstract interface class OfficeRepository {
 
   Future<List<OfficePrayer>> prayers();
 
+  /// What the community reads now.
+  Future<List<OfficePrayer>> publishedPrayers();
+
   Future<void> publishPrayer(OfficePrayer prayer);
 
   Future<void> returnPrayer(OfficePrayer prayer, String reason);

@@ -40,6 +40,13 @@ enum Purpose {
     'Las personas verificadas que viven cerca ven tu nombre y un punto '
         'aproximado en el mapa, movido unos 40 metros, a veces más y a veces '
         'menos. Nunca tu casa ni tu dirección.',
+  ),
+  assistant(
+    'ASSISTANT',
+    'Preguntar al asistente',
+    'Lo que escribes se envía a la empresa que responde: Anthropic, en Estados '
+        'Unidos, o DeepSeek, en China. No enviamos tu nombre ni tus datos '
+        'guardados.',
   );
 
   const Purpose(this.code, this.title, this.text);

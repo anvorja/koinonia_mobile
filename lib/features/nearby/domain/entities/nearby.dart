@@ -49,14 +49,17 @@ enum Closeness {
   final String label;
   final String title;
 
-  /// The zoom that shows all this distance around a home, in a map whose
-  /// shortest side has [side] pixels.
-  double zoomFor(double side, double latitude) {
-    const metersPerPixel = 78271.517;
-    final room = max(side - 48, 1);
-    final width = metersPerPixel * cos(latitude * pi / 180) * room;
-    return min(17, log(width / (2 * meters)) / ln2);
-  }
+  double zoomFor(double side, double latitude) =>
+      zoomAround(meters, side, latitude);
+}
+
+/// The zoom that shows all this distance around a place, in a map whose
+/// shortest side has [side] pixels.
+double zoomAround(num meters, double side, double latitude) {
+  const metersPerPixel = 78271.517;
+  final room = max(side - 48, 1);
+  final width = metersPerPixel * cos(latitude * pi / 180) * room;
+  return min(17, log(width / (2 * meters)) / ln2);
 }
 
 /// What someone still has to do before searching.
@@ -91,7 +94,7 @@ class Neighbour {
     required this.accountId,
     required this.name,
     required this.point,
-    required this.closeness,
+    this.closeness,
     this.neighborhood,
   });
 
@@ -100,7 +103,10 @@ class Neighbour {
     name: json['displayName'] as String? ?? 'Sin nombre',
     neighborhood: json['neighborhood'] as String?,
     point: Place.fromJson(json['point'] as Map<String, dynamic>),
-    closeness: Closeness.of(json['closeness']),
+    closeness: switch (json['closeness']) {
+      null => null,
+      final code => Closeness.of(code),
+    },
   );
 
   static String _plain(String text) => text
@@ -125,7 +131,24 @@ class Neighbour {
   /// It stands for the home of the person, which is somewhere else. People of
   /// the same building share it.
   final Place point;
-  final Closeness closeness;
+
+  /// Null for who looks without a home of their own on the map.
+  final Closeness? closeness;
+}
+
+/// The middle of all of them, and how far the last one is from it.
+({Place center, double meters}) around(List<Neighbour> people) {
+  final latitudes = [for (final each in people) each.point.latitude];
+  final longitudes = [for (final each in people) each.point.longitude];
+  final (south, north) = (latitudes.reduce(min), latitudes.reduce(max));
+  final (west, east) = (longitudes.reduce(min), longitudes.reduce(max));
+  final center = Place((south + north) / 2, (west + east) / 2);
+  const degree = 111320;
+  final across = (east - west) * cos(center.latitude * pi / 180);
+  return (
+    center: center,
+    meters: max(300, max(north - south, across) / 2 * degree),
+  );
 }
 
 class Neighbours {
@@ -133,7 +156,7 @@ class Neighbours {
 
   factory Neighbours.fromJson(Map<String, dynamic> json) => Neighbours(
     found: [
-      for (final item in json['found'] as List<dynamic>)
+      for (final item in (json['found'] ?? json['people']) as List<dynamic>)
         Neighbour.fromJson(item as Map<String, dynamic>),
     ],
     more: json['more'] == true,

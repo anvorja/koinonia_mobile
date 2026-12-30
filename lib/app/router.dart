@@ -8,9 +8,14 @@ import '../features/groups/presentation/pages/group_members_page.dart';
 import '../features/groups/presentation/pages/meetings_page.dart';
 import '../features/groups/presentation/pages/groups_page.dart';
 import '../features/groups/presentation/pages/own_groups_page.dart';
+import '../features/hymnal/presentation/pages/hymn_page.dart';
+import '../features/hymnal/presentation/pages/hymnal_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/manual/presentation/pages/manual_page.dart';
 import '../features/nearby/presentation/pages/nearby_page.dart';
+import '../features/assistant/presentation/pages/assistant_control_page.dart';
+import '../features/assistant/presentation/pages/assistant_page.dart';
+import '../features/assistant/presentation/pages/questions_page.dart';
 import '../features/care/presentation/pages/care_desk_page.dart';
 import '../features/care/presentation/pages/care_page.dart';
 import '../features/emergency/presentation/pages/emergencies_page.dart';
@@ -82,6 +87,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                 route('preferencias', const NoticeChoicesPage()),
               ]),
               route('acompanamiento', const CompanyPage()),
+              route('himnario', const HymnalPage(), [
+                GoRoute(
+                  path: ':page',
+                  builder: (_, state) => HymnPage(
+                    page: int.tryParse(state.pathParameters['page']!) ?? 1,
+                  ),
+                ),
+              ]),
               route('oracion', const PrayerPage(), [
                 route('mias', const OwnPrayersPage()),
               ]),
@@ -147,6 +160,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
               route('talleres', const MembersOnly(child: LearningPage())),
               route('emprendimientos', const MembersOnly(child: MarketPage())),
+              route('asistente', const AssistantPage()),
               route('se-necesita', const WantedPage()),
               route('donaciones', const MembersOnly(child: SharingPage()), [
                 route('inventario', const MembersOnly(child: StorePage())),
@@ -212,6 +226,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                 route('oracion', const OfficePrayersPage()),
                 route('acompanamiento', const CareDeskPage()),
                 route('talleres', const LearningDeskPage()),
+                route('preguntas', const QuestionsPage()),
+                route('asistente', const AssistantControlPage()),
                 route('emprendimientos', const MarketDeskPage()),
                 route('donaciones', const SharingDeskPage()),
                 route('inventario', const StorePage()),

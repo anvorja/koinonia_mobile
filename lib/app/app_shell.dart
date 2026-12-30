@@ -14,8 +14,8 @@ class AppShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final member =
-        ref.watch(authControllerProvider).value?.communityAccess == true;
+    final account = ref.watch(authControllerProvider).value;
+    final member = account?.communityAccess == true;
     // The community appears once the church has verified the account.
     final branches = [
       0,

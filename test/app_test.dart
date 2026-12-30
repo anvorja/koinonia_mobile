@@ -46,6 +46,7 @@ import 'package:koinonia_mobile/features/notices/domain/repositories/notices_rep
 import 'package:koinonia_mobile/features/groups/domain/entities/group.dart';
 import 'package:koinonia_mobile/features/groups/domain/entities/meeting.dart';
 import 'package:koinonia_mobile/features/groups/domain/repositories/groups_repository.dart';
+import 'package:koinonia_mobile/features/hymnal/presentation/pages/hymnal_page.dart';
 import 'package:koinonia_mobile/features/groups/presentation/providers/groups_providers.dart';
 import 'package:koinonia_mobile/features/newcomers/domain/entities/newcomer.dart';
 import 'package:koinonia_mobile/features/newcomers/domain/repositories/newcomers_repository.dart';
@@ -59,6 +60,8 @@ import 'package:koinonia_mobile/features/volunteers/presentation/providers/volun
 import 'package:koinonia_mobile/features/notices/presentation/providers/notices_providers.dart';
 import 'package:koinonia_mobile/features/notices/domain/repositories/push_repository.dart';
 import 'package:koinonia_mobile/features/notices/presentation/providers/push_providers.dart';
+import 'package:koinonia_mobile/features/office/domain/repositories/phone_lock.dart';
+import 'package:koinonia_mobile/features/office/presentation/providers/office_providers.dart';
 import 'package:koinonia_mobile/features/prayer/domain/entities/prayer.dart';
 import 'package:koinonia_mobile/features/prayer/domain/repositories/prayer_repository.dart';
 import 'package:koinonia_mobile/features/prayer/presentation/providers/prayer_providers.dart';
@@ -1002,6 +1005,11 @@ class _Theme implements ThemeRepository {
   Future<void> save(ThemePreference preference) async => saved = preference;
 }
 
+class _Unlocked implements PhoneLock {
+  @override
+  Future<Unlock> ask() async => Unlock.done;
+}
+
 class _Nearby implements NearbyRepository {
   OwnNearby mine = const OwnNearby(need: NearbyNeed.home);
   final marked = <Place>[];
@@ -1051,6 +1059,19 @@ class _Nearby implements NearbyRepository {
       more: true,
     );
   }
+
+  @override
+  Future<Neighbours> everyone() async => const Neighbours(
+    found: [
+      Neighbour(
+        accountId: 'p1',
+        name: 'Paola',
+        neighborhood: 'Meléndez',
+        point: shared,
+      ),
+      Neighbour(accountId: 'p3', name: 'Rosa', point: Place(3.45, -76.52)),
+    ],
+  );
 
   @override
   Future<String> mapStyle({required bool dark}) async => '{}';
@@ -1175,6 +1196,7 @@ void main() {
       visitsRepositoryProvider.overrideWithValue(visits),
       noticesRepositoryProvider.overrideWithValue(_Notices()),
       pushRepositoryProvider.overrideWithValue(_NoPush()),
+      phoneLockProvider.overrideWithValue(_Unlocked()),
       areaMapProvider.overrideWithValue((view) {
         map = view;
         return const SizedBox.expand();
@@ -1252,6 +1274,45 @@ void main() {
     expect(find.text('Código 00000010'), findsOneWidget);
     expect(find.text('ana@ejemplo.test'), findsOneWidget);
     expect(find.byTooltip('Copiar tu código'), findsOneWidget);
+  });
+
+  testWidgets('the account that runs the platform takes no part', (
+    tester,
+  ) async {
+    auth
+      ..session = true
+      ..account = Account.fromJson({
+        'displayName': 'Kandres',
+        'code': '00000013',
+        'communityAccess': false,
+        'roles': ['SUPER_ADMIN'],
+      });
+    await open(tester);
+    expect(find.text('Cuidas la comunidad sin participar'), findsOneWidget);
+    expect(find.text('Agenda'), findsOneWidget);
+    expect(find.text('Oración'), findsOneWidget);
+    expect(find.text('Talentos'), findsNothing);
+    expect(find.text('Todo a su tiempo'), findsNothing);
+    await tapText(tester, 'Himnario');
+    expect(find.byType(HymnalPage), findsOneWidget);
+    expect(find.textContaining('cuenta personal'), findsNothing);
+    await tapText(tester, 'Inicio');
+    await tapText(tester, 'Cerca de Ti');
+    expect(find.text('Paola'), findsNothing);
+    await tapText(tester, 'Desbloquear');
+    expect(find.text('2 personas'), findsOneWidget);
+    expect(find.textContaining('Tu casa'), findsNothing);
+    expect(map!.home, isNull);
+    expect(map!.found, hasLength(2));
+    expect(nearby.searches, isEmpty);
+    await tester.enterText(find.byType(TextField), 'melendez');
+    await tester.pumpAndSettle();
+    expect(find.text('Paola'), findsOneWidget);
+    expect(find.text('Rosa'), findsNothing);
+    await tapText(tester, 'Perfil');
+    expect(find.text('Seguridad'), findsOneWidget);
+    expect(find.text('Tus datos'), findsNothing);
+    expect(find.text('Privacidad'), findsNothing);
   });
 
   testWidgets('an invitation verifies the account and refreshes the agenda', (

@@ -135,6 +135,46 @@ void main() {
         ),
       );
 
+  testWidgets('a new notice reaches the bell without leaving the page', (
+    tester,
+  ) async {
+    notices.stored = [];
+    await show(tester, const Scaffold(body: NoticeBell()));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Avisos'), findsOneWidget);
+    notices.stored = [
+      _Notices._notice(
+        '3',
+        'DATA_CHANGED',
+        'Tus datos cambiaron',
+        '2026-12-30T15:00:00Z',
+      ),
+    ];
+    await tester.pump(const Duration(seconds: 16));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Avisos, 1 sin leer'), findsOneWidget);
+    final reads = notices.reads;
+    // Behind another application it does not ask.
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pump(const Duration(minutes: 2));
+    expect(notices.reads, reads);
+    for (final state in [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+    expect(notices.reads, reads + 1);
+  });
+
   testWidgets('the bell counts what is not read and asks again on return', (
     tester,
   ) async {

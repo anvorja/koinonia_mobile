@@ -1,7 +1,7 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/network_providers.dart';
+import '../../../../core/widgets/keep_reading.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../data/repositories/notices_repository_impl.dart';
 import '../../domain/entities/notice.dart';
@@ -13,14 +13,14 @@ final noticesRepositoryProvider = Provider<NoticesRepository>(
 );
 
 /// Of the person who signed in, and of nobody else: it is read again with each
-/// account, and each time the app comes back to the front.
+/// account, each time the app comes back to the front, and every few seconds
+/// while it is there: not everyone turned on the notices of the phone.
 final inboxProvider = FutureProvider.autoDispose<Inbox>((ref) async {
   final code = ref.watch(
     authControllerProvider.select((auth) => auth.value?.code),
   );
   if (code == null) return Inbox.empty;
-  final listener = AppLifecycleListener(onResume: ref.invalidateSelf);
-  ref.onDispose(listener.dispose);
+  keepReading(ref, const Duration(seconds: 15));
   return ref.watch(noticesRepositoryProvider).inbox();
 });
 

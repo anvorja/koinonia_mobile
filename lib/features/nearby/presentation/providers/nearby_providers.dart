@@ -33,6 +33,10 @@ final neighboursProvider = FutureProvider.autoDispose
       (ref, within) => ref.watch(nearbyRepositoryProvider).search(within),
     );
 
+final everyoneProvider = FutureProvider.autoDispose<Neighbours>(
+  (ref) => ref.watch(nearbyRepositoryProvider).everyone(),
+);
+
 final mapStyleProvider = FutureProvider.autoDispose.family<String, bool>(
   (ref, dark) => ref.watch(nearbyRepositoryProvider).mapStyle(dark: dark),
 );

@@ -11,6 +11,7 @@ import '../../../agenda/presentation/widgets/event_list.dart';
 import '../../../auth/domain/entities/account.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../auth/presentation/widgets/second_factor_notice.dart';
+import '../../../auth/presentation/widgets/technical_notice.dart';
 import '../../../auth/presentation/widgets/sign_in_button.dart';
 import '../../../emergency/presentation/providers/emergency_providers.dart';
 import '../../../emergency/presentation/widgets/emergency_notice.dart';
@@ -27,6 +28,8 @@ import '../../../verification/presentation/providers/declaration_providers.dart'
 import '../../../verification/presentation/widgets/verification_notice.dart';
 import '../../../visits/presentation/providers/visits_providers.dart';
 import '../../../visits/presentation/widgets/assigned_visits_notice.dart';
+import '../../../welcome/presentation/providers/welcome_providers.dart';
+import '../../../welcome/presentation/widgets/office_notice.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -36,6 +39,58 @@ class HomePage extends ConsumerWidget {
     final auth = ref.watch(authControllerProvider);
     final account = auth.value;
     final name = account?.displayName;
+    if (account case Account(technical: true)) {
+      return PageBody(
+        greeting: true,
+        action: const NoticeBell(),
+        title: name == null ? 'Hola' : 'Hola, $name',
+        onRefresh: () async => ref
+          ..invalidate(authControllerProvider)
+          ..invalidate(inboxProvider)
+          ..invalidate(churchProvider),
+        children: [
+          if (account.secondFactorNeeded) ...[
+            const SecondFactorNotice(),
+            const SizedBox(height: 28),
+          ],
+          const OfficeNotice(),
+          const TechnicalNotice(),
+          const SizedBox(height: 28),
+          for (final (title, text, path) in const [
+            (
+              'Himnario',
+              'Los himnos que cantamos los domingos.',
+              '/inicio/himnario',
+            ),
+            (
+              'Oración',
+              'Las peticiones que la comunidad lee ahora.',
+              '/inicio/oracion',
+            ),
+            (
+              'Cerca de Ti',
+              'Quienes aceptaron aparecer en el mapa.',
+              '/inicio/cerca',
+            ),
+            (
+              'Asistente',
+              'Prueba lo que responde sobre Koinonía y la iglesia.',
+              '/inicio/asistente',
+            ),
+            (
+              'Administración',
+              'Lo que espera una respuesta de la iglesia.',
+              '/perfil/administracion',
+            ),
+          ])
+            SectionLink(
+              title: title,
+              text: text,
+              onTap: () => context.go(path),
+            ),
+        ],
+      );
+    }
     return PageBody(
       greeting: true,
       action: account == null ? null : const NoticeBell(),
@@ -58,6 +113,7 @@ class HomePage extends ConsumerWidget {
             ..invalidate(emergenciesProvider)
             ..invalidate(emergencyTasksProvider)
             ..invalidate(inboxProvider)
+            ..invalidate(churchProvider)
             ..invalidate(eventsProvider);
           await ref.read(eventsProvider.future);
         } on Exception {
@@ -84,6 +140,7 @@ class HomePage extends ConsumerWidget {
           const SecondFactorNotice(),
           const SizedBox(height: 28),
         ],
+        const OfficeNotice(),
         if (account != null) const ReviewRecordNotice(),
         if (account case Account(communityAccess: true)) ...[
           const AssignedVisitsNotice(),
@@ -104,6 +161,20 @@ class HomePage extends ConsumerWidget {
         const SizedBox(height: 16),
         const Divider(),
         const SizedBox(height: 12),
+        // Without a connection it is not known who is there, and what was
+        // saved can still be read.
+        if (account != null || auth.hasError) ...[
+          SectionLink(
+            title: 'Himnario',
+            text:
+                'Los himnos que cantamos los domingos, para buscarlos por '
+                'número o título.',
+            onTap: () => context.go('/inicio/himnario'),
+          ),
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 12),
+        ],
         SectionLink(
           title: 'Qué se necesita hoy',
           text:
@@ -213,6 +284,18 @@ class HomePage extends ConsumerWidget {
                 'Si pasa algo grave, aquí dices si estás bien, pides ayuda o '
                 'la ofreces.',
             onTap: () => context.go('/inicio/emergencias'),
+          ),
+        ],
+        if (account != null) ...[
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 12),
+          SectionLink(
+            title: 'Asistente',
+            text:
+                'Pregunta cómo usar Koinonía, a qué hora hay culto o quién ve '
+                'tus datos.',
+            onTap: () => context.go('/inicio/asistente'),
           ),
         ],
         if (account case Account(

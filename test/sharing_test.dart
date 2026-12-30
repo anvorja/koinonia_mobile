@@ -63,7 +63,8 @@ class _Api implements ApiClient {
   }
 
   @override
-  Future<T> post<T>(String path, Object body) => _save('POST $path', body);
+  Future<T> post<T>(String path, Object body, {Duration? wait}) =>
+      _save('POST $path', body);
   @override
   Future<T> put<T>(String path, Object body) => _save('PUT $path', body);
   @override

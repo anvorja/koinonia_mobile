@@ -77,7 +77,8 @@ class _Api implements ApiClient {
   @override
   Future<T> put<T>(String path, Object body) => _answer('PUT $path $body');
   @override
-  Future<T> post<T>(String path, Object body) => _answer('POST $path $body');
+  Future<T> post<T>(String path, Object body, {Duration? wait}) =>
+      _answer('POST $path $body');
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }

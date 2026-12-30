@@ -9,6 +9,7 @@ import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../domain/entities/nearby.dart';
 import '../providers/nearby_providers.dart';
 import '../widgets/home_picker.dart';
+import 'everyone_page.dart';
 import '../widgets/nearby_needs.dart';
 import '../widgets/neighbour_search.dart';
 
@@ -28,8 +29,9 @@ class _NearbyPageState extends ConsumerState<NearbyPage> {
   Widget build(BuildContext context) {
     // This page stays open in the background: without the account, what it
     // showed goes away. The server decides on its own.
-    final member =
-        ref.watch(authControllerProvider).value?.communityAccess == true;
+    final account = ref.watch(authControllerProvider).value;
+    if (account?.technical ?? false) return const EveryonePage();
+    final member = account?.communityAccess == true;
     return SubPage(
       title: 'Cerca de Ti',
       description:

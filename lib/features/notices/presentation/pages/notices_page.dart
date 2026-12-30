@@ -9,6 +9,7 @@ import '../../../../core/widgets/link_row.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../../../core/widgets/sub_page.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../privacy/presentation/providers/privacy_providers.dart';
 import '../../domain/entities/notice.dart';
 import '../providers/notices_providers.dart';
 import '../widgets/push_choice.dart';
@@ -120,6 +121,8 @@ class _NoticeRow extends StatelessWidget {
         Icons.verified_user_outlined,
         '/perfil/verificacion',
       ),
+      'DATA_CHANGED' ||
+      'DATA_ANSWERED' => (Icons.badge_outlined, '/perfil/datos'),
       'VERIFICATION_WAITING' => (
         Icons.how_to_reg_outlined,
         '/perfil/administracion/verificaciones',
@@ -196,6 +199,14 @@ class _NoticeRow extends StatelessWidget {
       'EMERGENCY_HELP' ||
       'EMERGENCY_TASK' ||
       'EMERGENCY_CHANGED' => (Icons.emergency_outlined, '/inicio/emergencias'),
+      'ASSISTANT_WAITING' => (
+        Icons.question_answer_outlined,
+        '/perfil/administracion/preguntas',
+      ),
+      'ASSISTANT_ANSWERED' => (
+        Icons.question_answer_outlined,
+        '/inicio/asistente',
+      ),
       'MARKET_WAITING' => (
         Icons.storefront_outlined,
         '/perfil/administracion/emprendimientos',
@@ -253,7 +264,18 @@ class _NoticeRow extends StatelessWidget {
           ),
         ],
       ),
-      onTap: path == null ? null : () => context.go(path),
+      onTap: path == null
+          ? null
+          : () {
+              // What it announces is newer than what the page may still have.
+              if (path == '/perfil/datos') {
+                ProviderScope.containerOf(
+                  context,
+                  listen: false,
+                ).invalidate(ownDataProvider);
+              }
+              context.go(path);
+            },
     );
   }
 }

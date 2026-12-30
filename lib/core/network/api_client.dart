@@ -11,8 +11,9 @@ class ApiClient {
 
   Future<T> get<T>(String path) => _send('GET', path);
 
-  Future<T> post<T>(String path, Object body) =>
-      _send('POST', path, body: body);
+  /// [wait] is only for what the server takes long to answer.
+  Future<T> post<T>(String path, Object body, {Duration? wait}) =>
+      _send('POST', path, body: body, wait: wait);
 
   Future<T> patch<T>(String path, Object body) =>
       _send('PATCH', path, body: body);
@@ -22,16 +23,21 @@ class ApiClient {
   /// The server answers without content.
   Future<void> delete(String path) => _send<Object?>('DELETE', path);
 
-  Future<T> _send<T>(String method, String path, {Object? body}) async {
+  Future<T> _send<T>(
+    String method,
+    String path, {
+    Object? body,
+    Duration? wait,
+  }) async {
     final token = await _tokens.current();
     try {
-      return await _call(method, path, token, body);
+      return await _call(method, path, token, body, wait);
     } on AppFailure catch (failure) {
       if (failure.status != 401 || token == null) rethrow;
       // The server refused the request before running it: repeating is safe.
       final renewed = await _tokens.renew(token);
       if (renewed == null) rethrow;
-      return _call(method, path, renewed, body);
+      return _call(method, path, renewed, body, wait);
     }
   }
 
@@ -40,6 +46,7 @@ class ApiClient {
     String path,
     String? token,
     Object? body,
+    Duration? wait,
   ) async {
     try {
       final response = await _dio.request<Object?>(
@@ -47,6 +54,7 @@ class ApiClient {
         data: body,
         options: Options(
           method: method,
+          receiveTimeout: wait,
           headers: {if (token != null) 'Authorization': 'Bearer $token'},
         ),
       );

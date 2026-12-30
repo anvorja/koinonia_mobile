@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/widgets/page_body.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../auth/presentation/widgets/technical_notice.dart';
 
 /// This tab stays open in the background: without the account, or without
 /// permission, what it showed goes away. The server decides on its own.
@@ -12,13 +13,17 @@ class MembersOnly extends ConsumerWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      ref.watch(authControllerProvider).value?.communityAccess == true
-      ? child
-      : const PageBody(
-          title: 'Talentos',
-          children: [
-            Text('Esto se abre cuando la iglesia verifica tu cuenta.'),
-          ],
-        );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final account = ref.watch(authControllerProvider).value;
+    if (account?.communityAccess == true) return child;
+    return PageBody(
+      title: 'Comunidad',
+      children: [
+        if (account?.technical ?? false)
+          const TechnicalNotice()
+        else
+          const Text('Esto se abre cuando la iglesia verifica tu cuenta.'),
+      ],
+    );
+  }
 }

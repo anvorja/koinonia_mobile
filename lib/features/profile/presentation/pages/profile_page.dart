@@ -30,12 +30,12 @@ class ProfilePage extends ConsumerWidget {
           const SizedBox(height: 12),
           AccountSummary(account: account),
           const SizedBox(height: 28),
-          const PrivacyLinks(),
+          PrivacyLinks(technical: account.technical),
           const SizedBox(height: 28),
           if (account.secondFactorNeeded) ...[
             const SecondFactorNotice(),
             const SizedBox(height: 28),
-          ] else if (!account.communityAccess) ...[
+          ] else if (!account.communityAccess && !account.technical) ...[
             const InvitationForm(),
             const SizedBox(height: 28),
           ],

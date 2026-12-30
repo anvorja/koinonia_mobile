@@ -50,6 +50,7 @@ class _Panel extends ConsumerWidget {
                       OfficeWork.clearances => Icons.verified_user_outlined,
                       OfficeWork.newcomers => Icons.waving_hand_outlined,
                       OfficeWork.care => Icons.home_outlined,
+                      OfficeWork.questions => Icons.question_answer_outlined,
                       OfficeWork.market => Icons.storefront_outlined,
                       OfficeWork.learning => Icons.school_outlined,
                       OfficeWork.sharing => Icons.card_giftcard_outlined,
@@ -89,6 +90,13 @@ class _Panel extends ConsumerWidget {
                 title: 'Dónde faltan grupos',
                 text: 'Cuántas personas esperan en cada barrio',
                 onTap: () => context.go('/perfil/administracion/cobertura'),
+              ),
+            if (account.technical)
+              LinkRow(
+                icon: Icons.tune,
+                title: 'Manejar el asistente',
+                text: 'Abrirlo o cerrarlo, quién responde y cuánto cuesta',
+                onTap: () => context.go('/perfil/administracion/asistente'),
               ),
             if (account.editsAgenda)
               LinkRow(
