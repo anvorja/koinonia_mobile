@@ -58,13 +58,14 @@ class ChurchDetails extends StatelessWidget {
         spacing: 12,
         runSpacing: 12,
         children: [
+          for (final (:name, :link) in church.networks)
+            OutsideButton(
+              label: name,
+              link: link,
+              failure: 'No pudimos abrir $name.',
+            ),
           OutsideButton(
-            label: 'Ver en Facebook',
-            link: church.facebook,
-            failure: 'No pudimos abrir Facebook.',
-          ),
-          OutsideButton(
-            label: 'Ir a pibcali.com',
+            label: 'Página web',
             link: church.website,
             failure: 'No pudimos abrir la página.',
           ),

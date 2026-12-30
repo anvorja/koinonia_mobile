@@ -5,7 +5,7 @@ class Church {
     required this.whatsapp,
     required this.email,
     required this.website,
-    required this.facebook,
+    required this.networks,
     required this.pastor,
     required this.schedule,
     required this.principles,
@@ -16,7 +16,10 @@ class Church {
     whatsapp: json['whatsapp'] as String,
     email: json['email'] as String,
     website: json['website'] as String,
-    facebook: json['facebook'] as String,
+    networks: [
+      for (final each in json['networks'] as List<dynamic>)
+        (name: each['name'] as String, link: each['link'] as String),
+    ],
     pastor: json['pastor'] as String,
     schedule: [
       for (final day in json['schedule'] as List<dynamic>)
@@ -32,7 +35,7 @@ class Church {
   final String whatsapp;
   final String email;
   final String website;
-  final String facebook;
+  final List<({String name, String link})> networks;
   final String pastor;
   final List<ChurchDay> schedule;
   final List<Principle> principles;

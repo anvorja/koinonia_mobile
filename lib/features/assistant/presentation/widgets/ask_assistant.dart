@@ -167,6 +167,9 @@ class _Call extends StatelessWidget {
   );
 }
 
+/// A line of an approved text with a link, such as «Instagram: https://…».
+final _link = RegExp(r'^(.+): (https://\S+)$', multiLine: true);
+
 class _Turn extends StatelessWidget {
   const _Turn({
     super.key,
@@ -187,6 +190,12 @@ class _Turn extends StatelessWidget {
       if (answer.source case final source?) 'Lo dice: $source',
     ],
     actions: [
+      for (final link in _link.allMatches(answer.text))
+        OutsideButton(
+          label: link[1]!,
+          link: link[2]!,
+          failure: 'No pudimos abrir ${link[1]}.',
+        ),
       if (answer.kind == AnswerKind.danger) const _Call(),
       if (answer.kind == AnswerKind.unknown && mayForward) _Forward(question),
     ],

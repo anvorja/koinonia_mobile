@@ -42,7 +42,9 @@ class _Welcome implements WelcomeRepository {
     'whatsapp': '+57 318 707 0519',
     'email': 'iglesia@ejemplo.test',
     'website': 'https://pibcali.com/',
-    'facebook': 'https://www.facebook.com/pibcali/',
+    'networks': [
+      {'name': 'Instagram', 'link': 'https://www.instagram.com/pibcali'},
+    ],
     'pastor': 'Richard E. Rodríguez',
     'schedule': [
       {
@@ -92,7 +94,7 @@ void main() {
     expect(find.text('Culto unido'), findsOneWidget);
     expect(find.text('10:30 a. m.'), findsOneWidget);
     expect(find.text('(602) 883 1196'), findsOneWidget);
-    expect(find.text('Ver en Facebook'), findsOneWidget);
+    expect(find.text('Instagram'), findsOneWidget);
     expect(find.text('Pedir entrar al grupo'), findsNothing);
     await tester.tap(find.text('La autoridad de la Biblia'));
     await tester.pumpAndSettle();

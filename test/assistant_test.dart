@@ -245,6 +245,21 @@ void main() {
     expect(find.text('Enviar a una persona de la iglesia'), findsNothing);
   });
 
+  testWidgets('las redes de la iglesia salen como botones', (tester) async {
+    await show(
+      tester,
+      prepare: (assistant) => assistant.reply = const Answer(
+        AnswerKind.answered,
+        'Estas son las redes:\nInstagram: https://www.instagram.com/pibcali\n'
+        'Por aquí solo doy los enlaces.',
+      ),
+    );
+    await write(tester, 'tienen instagram');
+    await press(tester, 'Preguntar');
+    expect(find.widgetWithText(OutlinedButton, 'Instagram'), findsOneWidget);
+    expect(find.byType(OutlinedButton), findsOneWidget);
+  });
+
   testWidgets('en pausa dice hasta cuándo y deja a la mano el 123', (
     tester,
   ) async {
