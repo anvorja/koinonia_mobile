@@ -36,6 +36,10 @@ class ChoiceField<T> extends StatelessWidget {
               isExpanded: true,
               itemHeight: null,
               style: text,
+              // Tall enough for any finger.
+              decoration: const InputDecoration(
+                constraints: BoxConstraints(minHeight: 50),
+              ),
               borderRadius: AppTheme.controlShape,
               hint: Text(hint, style: text),
               items: [

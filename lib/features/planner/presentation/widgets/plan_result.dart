@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/dates/church_dates.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/attempt.dart';
 import '../../../../core/widgets/labeled_field.dart';
@@ -9,10 +10,16 @@ import '../../domain/entities/group_plan.dart';
 import '../providers/planner_providers.dart';
 
 class PlanResult extends StatefulWidget {
-  const PlanResult({super.key, required this.plan, required this.search});
+  const PlanResult({
+    super.key,
+    required this.plan,
+    required this.search,
+    required this.onTry,
+  });
 
   final GroupPlan plan;
   final PlanSearch search;
+  final ValueChanged<OtherDay> onTry;
 
   @override
   State<PlanResult> createState() => _PlanResultState();
@@ -29,16 +36,36 @@ class _PlanResultState extends State<PlanResult> {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 16,
       children: [
-        Text(
-          'Esperan un grupo: ${plan.count(plan.waiting)}. Casas aprobadas: '
-          '${plan.offered}, y ${plan.fit} sirven para ese día y hora.'
-          '${plan.unplaced == 0 ? '' : ' De ${plan.count(plan.unplaced)} no sabemos el barrio, y por eso no están aquí.'}',
+        Panel(
+          children: [
+            _Figure(plan.count(plan.waiting), 'personas esperan un grupo'),
+            _Figure('${plan.offered}', 'casas aprobadas en total'),
+            _Figure(
+              '${plan.fit}',
+              'casas pueden el ${widget.search.day.label.toLowerCase()} a las '
+                  '${describeHour(widget.search.time)}, '
+                  '${widget.search.rhythm.label.toLowerCase()}',
+            ),
+          ],
         ),
-        if (!gaps && plan.options.isEmpty)
-          const Text(
-            'Con las casas de ese día no se completa un grupo. Prueba otro día '
-            'u otra hora, o mira dónde faltan casas.',
+        if (plan.unplaced != 0)
+          Text(
+            'De ${plan.count(plan.unplaced)} no sabemos el barrio, y por eso no '
+            'están en las opciones.',
           ),
+        if (!gaps && plan.options.isEmpty)
+          const Text('Con las casas de ese día no se completa un grupo.'),
+        if (plan.others.isNotEmpty) ...[
+          const SectionTitle('Otros días con más casas, a la misma hora'),
+          for (final other in plan.others)
+            OutlinedButton(
+              onPressed: () => widget.onTry(other),
+              child: Text(
+                '${other.day.label}, ${other.rhythm.label.toLowerCase()}: '
+                '${other.homes == 1 ? '1 casa' : '${other.homes} casas'}',
+              ),
+            ),
+        ],
         if (plan.options.isNotEmpty) ..._options(context, plan),
         if (plan.zones.isNotEmpty || gaps) ...[
           const SectionTitle('Dónde faltan casas'),
@@ -107,6 +134,33 @@ class _PlanResultState extends State<PlanResult> {
         ),
       ],
     ];
+  }
+}
+
+class _Figure extends StatelessWidget {
+  const _Figure(this.value, this.label);
+
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: AppTheme.blockPadding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(value, style: theme.textTheme.headlineSmall),
+          Text(
+            label,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -315,8 +369,8 @@ class _ZoneState extends ConsumerState<_Zone> with Attempt {
             ),
           if (_done)
             const Text(
-              'Publicada por 30 días en «Grupos en hogares». No nombra a '
-              'nadie.',
+              'Les avisamos a los adultos que no han ofrecido su casa. Queda '
+              '30 días en «Grupos en hogares» y no nombra a nadie.',
             )
           else if (zone.area case final area? when widget.decides)
             OutlinedButton(

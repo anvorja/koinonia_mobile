@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:koinonia_mobile/features/groups/domain/entities/group.dart';
 import 'package:koinonia_mobile/features/planner/domain/entities/group_plan.dart';
 import 'package:koinonia_mobile/features/planner/domain/repositories/planner_repository.dart';
@@ -50,6 +51,9 @@ GroupPlan _plan({required bool decides}) => GroupPlan.fromJson({
   'unplaced': null,
   'offered': 14,
   'fit': 6,
+  'others': [
+    {'day': 'TUESDAY', 'rhythm': 'ONCE_A_MONTH', 'homes': 3},
+  ],
   'options': [
     for (final (title, id) in [
       ('Menos camino para la gente', 'o1'),
@@ -79,8 +83,14 @@ GroupPlan _plan({required bool decides}) => GroupPlan.fromJson({
 });
 
 void main() {
+  setUpAll(() => initializeDateFormatting('es'));
+
   late _Planner planner;
-  setUp(() => planner = _Planner());
+  late List<OtherDay> tried;
+  setUp(() {
+    planner = _Planner();
+    tried = [];
+  });
 
   Future<void> show(WidgetTester tester, Widget child) async {
     tester.view.physicalSize = const Size(1080, 5000);
@@ -103,7 +113,10 @@ void main() {
   }
 
   testWidgets('a pastor chooses a home, and it is asked first', (tester) async {
-    await show(tester, PlanResult(plan: _plan(decides: true), search: _search));
+    await show(
+      tester,
+      PlanResult(plan: _plan(decides: true), search: _search, onTry: tried.add),
+    );
     expect(find.textContaining('esperando menos de 5'), findsOneWidget);
     await tap(tester, 'Avisar a quienes esperan cerca');
     expect(find.textContaining('Les avisamos'), findsOneWidget);
@@ -125,9 +138,16 @@ void main() {
   testWidgets('who runs the platform only looks', (tester) async {
     await show(
       tester,
-      PlanResult(plan: _plan(decides: false), search: _search),
+      PlanResult(
+        plan: _plan(decides: false),
+        search: _search,
+        onTry: tried.add,
+      ),
     );
-    expect(find.byType(OutlinedButton), findsNothing);
+    expect(find.text('personas esperan un grupo'), findsOneWidget);
+    await tap(tester, 'Martes, una vez al mes: 3 casas');
+    expect(tried.single.rhythm, GroupRhythm.onceAMonth);
+    expect(find.byType(OutlinedButton), findsOneWidget);
   });
 
   testWidgets('the church asks everyone, and only when it needs to', (
