@@ -85,6 +85,13 @@ class _Panel extends ConsumerWidget {
                 text: 'Buscar a una persona y ver sus datos',
                 onTap: () => context.go('/perfil/administracion/fichas'),
               ),
+            if (account.approvesGroups)
+              LinkRow(
+                icon: Icons.add_location_alt_outlined,
+                title: 'Planificar grupos',
+                text: 'Dónde reunirse con las casas ofrecidas',
+                onTap: () => context.go('/perfil/administracion/planificar'),
+              ),
             if (account.seesCoverage)
               LinkRow(
                 icon: Icons.location_city_outlined,

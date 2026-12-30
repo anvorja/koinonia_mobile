@@ -22,18 +22,6 @@ enum HomeAvailability {
   final String other;
 }
 
-enum HomeFrequency {
-  everyWeek('EVERY_WEEK', 'Cada semana'),
-  twiceAMonth('TWICE_A_MONTH', 'Hasta dos veces al mes'),
-  onceAMonth('ONCE_A_MONTH', 'Una vez al mes'),
-  lastWeek('LAST_WEEK', 'Solo la última semana del mes');
-
-  const HomeFrequency(this.code, this.label);
-
-  final String code;
-  final String label;
-}
-
 enum HomeAccess {
   noStairs('NO_STAIRS', 'Sin escaleras'),
   elevator('ELEVATOR', 'Hay ascensor'),
@@ -83,9 +71,7 @@ class HomeTerms {
     },
     from: json['from'] as String,
     until: json['until'] as String,
-    frequency: HomeFrequency.values.firstWhere(
-      (each) => each.code == json['frequency'],
-    ),
+    frequency: GroupRhythm.of(json['frequency']),
     restWeek: json['restWeek'] as bool,
     children: json['children'] as bool,
     parking: json['parking'] as bool,
@@ -101,7 +87,7 @@ class HomeTerms {
   /// HH:mm in the church's time.
   final String from;
   final String until;
-  final HomeFrequency frequency;
+  final GroupRhythm frequency;
 
   /// Never two weeks in a row.
   final bool restWeek;

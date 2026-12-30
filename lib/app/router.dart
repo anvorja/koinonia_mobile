@@ -8,6 +8,7 @@ import '../features/groups/presentation/pages/group_members_page.dart';
 import '../features/groups/presentation/pages/meetings_page.dart';
 import '../features/groups/presentation/pages/groups_page.dart';
 import '../features/groups/presentation/pages/home_desk_page.dart';
+import '../features/planner/presentation/pages/planner_page.dart';
 import '../features/groups/presentation/pages/own_groups_page.dart';
 import '../features/groups/presentation/pages/own_home_page.dart';
 import '../features/hymnal/presentation/pages/hymn_page.dart';
@@ -239,6 +240,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 route('personas', const OfficePeoplePage()),
                 route('propuestas', const OfficeGroupsPage()),
                 route('casas', const HomeDeskPage()),
+                route('planificar', const PlannerPage()),
                 route('autorizaciones', const OfficeClearancesPage()),
                 route('nuevos', const NewcomersPage()),
                 route('cobertura', const CoveragePage()),

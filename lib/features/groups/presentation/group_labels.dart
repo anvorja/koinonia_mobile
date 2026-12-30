@@ -2,7 +2,8 @@ import '../../../core/dates/church_dates.dart';
 import '../domain/entities/group.dart';
 
 String describeWhen(GroupAbout about) =>
-    '${about.day.label}, ${describeHour(about.time)}';
+    '${about.day.label}, ${describeHour(about.time)}'
+    '${about.rhythm == GroupRhythm.everyWeek ? '' : '. ${about.rhythm.label}'}';
 
 String describeSpots(int spots) => switch (spots) {
   0 => 'Sin cupos',

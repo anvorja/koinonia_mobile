@@ -70,8 +70,8 @@ class _AskAssistantState extends ConsumerState<AskAssistant> with Attempt {
           label: 'Tu pregunta',
           controller: _text,
           help:
-              'No escribas nombres, direcciones ni asuntos privados. Cada '
-              'pregunta va sola: no recuerda la anterior.',
+              'No escribas nombres, direcciones ni asuntos privados. Para '
+              'seguir con lo mismo, escribe «Dame el paso a paso».',
           maxLength: 500,
           maxLines: 5,
         ),

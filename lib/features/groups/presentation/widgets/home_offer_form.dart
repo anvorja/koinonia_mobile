@@ -51,8 +51,7 @@ class _HomeOfferFormState extends ConsumerState<HomeOfferForm> with Attempt {
   late final _days = {...?_before?.days};
   late String? _from = _before?.from;
   late String? _until = _before?.until;
-  late HomeFrequency _frequency =
-      _before?.frequency ?? HomeFrequency.onceAMonth;
+  late GroupRhythm _frequency = _before?.frequency ?? GroupRhythm.onceAMonth;
   late bool _restWeek = _before?.restWeek ?? false;
   late bool _children = _before?.children ?? true;
   late bool _parking = _before?.parking ?? false;
@@ -215,10 +214,10 @@ class _HomeOfferFormState extends ConsumerState<HomeOfferForm> with Attempt {
       value: _until,
       onChanged: (time) => _edit(() => _until = time),
     ),
-    ChoiceField<HomeFrequency>(
+    ChoiceField<GroupRhythm>(
       label: '¿Cada cuánto?',
       value: _frequency,
-      options: {for (final each in HomeFrequency.values) each: each.label},
+      options: {for (final each in GroupRhythm.values) each: each.offered},
       onChanged: (each) => _edit(() => _frequency = each ?? _frequency),
     ),
     ChoiceField<HomeAccess>(

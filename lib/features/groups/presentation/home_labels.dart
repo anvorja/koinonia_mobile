@@ -14,7 +14,7 @@ List<String> describeHome(HomeTerms home, {bool own = false}) {
     'Caben ${home.capacity} personas',
     '${days[0].toUpperCase()}${days.substring(1)}, de '
         '${describeHour(home.from)} a ${describeHour(home.until)}',
-    '${home.frequency.label}'
+    '${home.frequency.offered}'
         '${home.restWeek ? ', nunca dos semanas seguidas' : ''}',
     home.children ? 'Recibe niños' : 'Sin niños',
     '${home.access.label}. '
