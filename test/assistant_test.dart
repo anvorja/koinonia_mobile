@@ -245,6 +245,21 @@ void main() {
     expect(find.text('Enviar a una persona de la iglesia'), findsNothing);
   });
 
+  testWidgets('quien necesita orientación puede escribir a los pastores', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      prepare: (assistant) => assistant.reply = const Answer(
+        AnswerKind.advice,
+        'Un pastor puede orientarte.',
+      ),
+    );
+    await write(tester, 'necesito un consejo');
+    await press(tester, 'Preguntar');
+    expect(find.text('Escribirle a los pastores'), findsOneWidget);
+  });
+
   testWidgets('las redes de la iglesia salen como botones', (tester) async {
     await show(
       tester,

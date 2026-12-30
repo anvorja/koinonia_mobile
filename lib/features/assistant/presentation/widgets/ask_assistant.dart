@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/dates/church_dates.dart';
 import '../../../../core/widgets/attempt.dart';
@@ -142,8 +143,7 @@ class _Paused extends StatelessWidget {
       children: [
         const SectionTitle('El asistente está en pausa'),
         const Text(
-          'Hiciste varias preguntas que no son sobre la iglesia ni sobre '
-          'Koinonía. Lo demás de Koinonía funciona igual.',
+          'Escribiste varias veces algo que no se responde aquí. Lo demás de Koinonía funciona igual.',
         ),
         Text(
           'Podrás volver a preguntar: ${formatDay(until)}, '
@@ -197,6 +197,11 @@ class _Turn extends StatelessWidget {
           failure: 'No pudimos abrir ${link[1]}.',
         ),
       if (answer.kind == AnswerKind.danger) const _Call(),
+      if (answer.kind == AnswerKind.advice && mayForward)
+        OutlinedButton(
+          onPressed: () => context.go('/inicio/oracion/mias'),
+          child: const Text('Escribirle a los pastores'),
+        ),
       if (answer.kind == AnswerKind.unknown && mayForward) _Forward(question),
     ],
   );

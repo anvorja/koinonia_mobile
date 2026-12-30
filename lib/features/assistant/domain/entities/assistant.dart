@@ -1,7 +1,7 @@
 /// What is missing before asking.
 enum AssistantNeed { closed, consent }
 
-enum AnswerKind { answered, unknown, danger }
+enum AnswerKind { answered, unknown, danger, advice }
 
 class Assistant {
   const Assistant({
@@ -78,6 +78,7 @@ class Answer {
     switch (json['kind']) {
       'DANGER' => AnswerKind.danger,
       'UNKNOWN' => AnswerKind.unknown,
+      'ADVICE' => AnswerKind.advice,
       _ => AnswerKind.answered,
     },
     json['text'] as String,
