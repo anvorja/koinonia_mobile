@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../auth/domain/entities/account.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../privacy/presentation/providers/privacy_providers.dart';
 
 class AccountSummary extends ConsumerWidget {
   const AccountSummary({required this.account, super.key});
@@ -16,6 +17,8 @@ class AccountSummary extends ConsumerWidget {
       color: Theme.of(context).colorScheme.onSurfaceVariant,
     );
     final email = ref.watch(ownEmailProvider).value;
+    // Who runs the platform does not take part, so there is nothing to say.
+    final own = account.technical ? null : ref.watch(ownDataProvider).value;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -31,11 +34,19 @@ class AccountSummary extends ConsumerWidget {
           Text('Correo con el que ingresas', style: muted),
           Text(email, style: text.bodyLarge),
         ],
-        const SizedBox(height: 16),
-        Text('Tus roles', style: muted),
-        if (account.roleNames.isEmpty)
-          Text('Ninguno por ahora', style: text.bodyLarge),
-        for (final name in account.roleNames) Text(name, style: text.bodyLarge),
+        if (own != null) ...[
+          const SizedBox(height: 16),
+          Text('Tu relación con la iglesia', style: muted),
+          Text(own.relation, style: text.bodyLarge),
+          if (own.official == null)
+            Text('La iglesia lo confirma cuando hace tu ficha.', style: muted),
+        ],
+        if (account.roleNames.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text('Tus roles', style: muted),
+          for (final name in account.roleNames)
+            Text(name, style: text.bodyLarge),
+        ],
       ],
     );
   }

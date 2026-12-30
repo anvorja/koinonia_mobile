@@ -116,6 +116,8 @@ class _Person extends StatelessWidget {
             style: theme.textTheme.titleMedium,
           ),
           Text('Código ${person.code}', style: quiet),
+          if (account.verifiesPeople && !person.superAdmin)
+            Text(person.relation ?? 'Relación por confirmar'),
           if (person.superAdmin)
             Text(
               'Superadministrador. Su acceso se define en el servidor.',

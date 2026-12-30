@@ -1300,16 +1300,48 @@ void main() {
     await tapText(tester, 'Cerca de Ti');
     expect(find.text('Paola'), findsNothing);
     await tapText(tester, 'Desbloquear');
-    expect(find.text('2 personas'), findsOneWidget);
+    final page = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('2 personas'),
+      200,
+      scrollable: page,
+    );
     expect(find.textContaining('Tu casa'), findsNothing);
     expect(map!.home, isNull);
     expect(map!.found, hasLength(2));
     expect(nearby.searches, isEmpty);
+    await tester.scrollUntilVisible(
+      find.byType(TextField),
+      200,
+      scrollable: page,
+    );
     await tester.enterText(find.byType(TextField), 'melendez');
     await tester.pumpAndSettle();
     expect(find.text('Paola'), findsOneWidget);
     expect(find.text('Rosa'), findsNothing);
+    await tester.enterText(find.byType(TextField), '');
+    await tester.scrollUntilVisible(
+      find.text('Alrededor de un punto'),
+      -200,
+      scrollable: page,
+    );
+    await tapText(tester, 'Alrededor de un punto');
+    expect(find.textContaining('Toca un lugar del mapa'), findsOneWidget);
+    expect(find.text('Paola'), findsNothing);
+    map!.onPlace!(const Place(3.4, -76.5));
+    await tester.pumpAndSettle();
+    expect(find.text('1 persona a menos de 500 m'), findsOneWidget);
+    expect(map!.area, (center: const Place(3.4, -76.5), meters: 500));
+    expect(map!.found, hasLength(2));
+    await tapText(tester, '100 m');
+    expect(find.text('1 persona a menos de 100 m'), findsOneWidget);
+    map!.onPlace!(const Place(3.3, -76.5));
+    await tester.pumpAndSettle();
+    expect(find.text('0 personas a menos de 100 m'), findsOneWidget);
+    await tapText(tester, 'Toda la comunidad');
+    expect(map!.area, isNull);
     await tapText(tester, 'Perfil');
+    expect(find.text('Tu relación con la iglesia'), findsNothing);
     expect(find.text('Seguridad'), findsOneWidget);
     expect(find.text('Tus datos'), findsNothing);
     expect(find.text('Privacidad'), findsNothing);
@@ -1321,7 +1353,8 @@ void main() {
     auth.session = true;
     await open(tester);
     await tapText(tester, 'Perfil');
-    expect(find.text('Ninguno por ahora'), findsOneWidget);
+    expect(find.text('Tu relación con la iglesia'), findsOneWidget);
+    expect(find.text('Tus roles'), findsNothing);
     await tester.scrollUntilVisible(
       find.text('Usar invitación'),
       200,

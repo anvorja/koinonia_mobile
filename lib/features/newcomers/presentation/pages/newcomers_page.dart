@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../../../core/widgets/sub_page.dart';
+import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../office/domain/entities/office_work.dart';
 import '../../../office/presentation/widgets/office_gate.dart';
 import '../../domain/entities/newcomer.dart';
@@ -28,6 +29,9 @@ class _Desk extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final desk = ref.watch(newcomerDeskProvider);
+    // Who runs the platform chooses who accompanies, and is not one of them.
+    final technical =
+        ref.watch(authControllerProvider).value?.technical ?? false;
     final people = desk.value?.people ?? const [];
     void again() => ref.invalidate(newcomerDeskProvider);
     Widget panel(Iterable<Newcomer> some) => Panel(
@@ -37,6 +41,7 @@ class _Desk extends ConsumerWidget {
             key: ValueKey((each.id, each.version)),
             person: each,
             team: desk.value?.team ?? const [],
+            accompanies: !technical,
           ),
       ],
     );

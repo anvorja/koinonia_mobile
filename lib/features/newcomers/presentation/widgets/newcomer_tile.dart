@@ -13,10 +13,16 @@ import '../../domain/entities/newcomer.dart';
 import '../providers/newcomers_providers.dart';
 
 class NewcomerTile extends StatelessWidget {
-  const NewcomerTile({super.key, required this.person, required this.team});
+  const NewcomerTile({
+    super.key,
+    required this.person,
+    required this.team,
+    this.accompanies = true,
+  });
 
   final Newcomer person;
   final List<Companion> team;
+  final bool accompanies;
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +61,7 @@ class NewcomerTile extends StatelessWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          if (waiting)
+          if (waiting && accompanies)
             ActionButton(
               label: 'Yo le acompaño',
               onPressed: () => changeNewcomers(

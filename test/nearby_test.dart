@@ -39,4 +39,24 @@ void main() {
     expect(result.found.single.name, 'Sin nombre');
     expect(result.found.single.closeness, Closeness.halfKm);
   });
+
+  test('around any place, those at that distance come from near to far', () {
+    const center = Place(3.45, -76.53);
+    Neighbour at(String name, double north, double east) => Neighbour(
+      accountId: name,
+      name: name,
+      point: Place(3.45 + north, -76.53 + east),
+    );
+    final found = nearTo(
+      [at('far', 0, 0.0046), at('second', 0.004, 0), at('first', 0, -0.001)],
+      center,
+      500,
+    );
+    expect([for (final each in found) each.name], ['first', 'second']);
+    final ring = ringAround(center, 500);
+    expect(ring.first, ring.last);
+    for (final each in ring) {
+      expect(metersBetween(center, each), closeTo(500, 0.5));
+    }
+  });
 }
