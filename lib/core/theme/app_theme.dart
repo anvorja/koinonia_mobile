@@ -205,8 +205,9 @@ abstract final class AppTheme {
         focusedBorder: border(colors.secondary, 2),
         errorBorder: border(colors.error),
         focusedErrorBorder: border(colors.error, 2),
-        errorMaxLines: 3,
-        helperMaxLines: 3,
+        // Whole, also with large text.
+        errorMaxLines: 10,
+        helperMaxLines: 10,
         helperStyle: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
         errorStyle: text.bodySmall?.copyWith(color: colors.error),
       ),

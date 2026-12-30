@@ -77,6 +77,8 @@ import 'package:koinonia_mobile/features/visits/domain/entities/visit.dart';
 import 'package:koinonia_mobile/features/visits/domain/repositories/visits_repository.dart';
 import 'package:koinonia_mobile/features/visits/presentation/providers/visits_providers.dart';
 
+import 'accessible.dart';
+
 const _visitor = Account(
   displayName: null,
   code: '4AB37C9D',
@@ -1231,6 +1233,13 @@ void main() {
       await tester.ensureVisible(find.text(text));
       await tester.pumpAndSettle();
     }
+    if (find.text(text).hitTestable().evaluate().isEmpty) {
+      await Scrollable.ensureVisible(
+        tester.element(find.text(text)),
+        alignment: 0.5,
+      );
+      await tester.pumpAndSettle();
+    }
     await tester.tap(find.text(text));
     await tester.pumpAndSettle();
   }
@@ -1246,6 +1255,9 @@ void main() {
     expect(find.text('¿Cómo quieres que te llamemos?'), findsOneWidget);
 
     await tapText(tester, 'Guardar nombre');
+    // The field is above its button.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 300));
+    await tester.pumpAndSettle();
     expect(find.text('Escribe tu nombre.'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'Ana');
@@ -1634,6 +1646,7 @@ void main() {
     final context = tester.element(find.text('Perfil').first);
     unawaited(GoRouter.of(context).push(path));
     await tester.pumpAndSettle();
+    await expectAccessible(tester);
   }
 
   testWidgets('a report is sent and its answer is read', (tester) async {
