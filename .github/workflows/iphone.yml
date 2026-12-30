@@ -16,8 +16,13 @@ permissions:
 
 jobs:
   simulator:
-    name: Abrir en el iPhone
-    runs-on: macos-latest
+    name: Abrir en el iPhone (${{ matrix.mac }})
+    # El segundo trae una versión de iOS más antigua.
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-latest, macos-15]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -54,6 +59,12 @@ jobs:
           app=com.koinonia.app
           foto() { xcrun simctl launch --terminate-running-process "$PHONE" $app; sleep 25; xcrun simctl io "$PHONE" screenshot "fotos/$1.png"; }
           xcrun simctl install "$PHONE" build/ios/iphonesimulator/Runner.app
+          # Cuánto tarda en abrir la primera vez: deja de ser una pantalla lisa.
+          xcrun simctl launch "$PHONE" $app
+          for s in $(seq 5 5 60); do
+            sleep 5; xcrun simctl io "$PHONE" screenshot "fotos/00-abre-$s.png" >/dev/null 2>&1
+            echo "$(date +%T) foto $s: $(stat -f %z "fotos/00-abre-$s.png") bytes"
+          done
           foto 01-clara
           xcrun simctl ui "$PHONE" appearance dark; foto 02-oscura
           xcrun simctl ui "$PHONE" content_size accessibility-extra-large; foto 03-letra-grande
@@ -80,7 +91,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: iphone
+          name: iphone-${{ matrix.mac }}
           path: |
             fotos
             koinonia-iphone.zip.enc
