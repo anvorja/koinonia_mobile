@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,15 +14,24 @@ final noticesRepositoryProvider = Provider<NoticesRepository>(
   (ref) => NoticesRepositoryImpl(ref.watch(apiClientProvider)),
 );
 
+const _often = Duration(seconds: 15);
+
 /// Of the person who signed in, and of nobody else: it is read again with each
-/// account, and each time the app comes back to the front.
+/// account, each time the app comes back to the front, and every few seconds
+/// while it is there: not everyone turned on the notices of the phone.
 final inboxProvider = FutureProvider.autoDispose<Inbox>((ref) async {
   final code = ref.watch(
     authControllerProvider.select((auth) => auth.value?.code),
   );
   if (code == null) return Inbox.empty;
-  final listener = AppLifecycleListener(onResume: ref.invalidateSelf);
-  ref.onDispose(listener.dispose);
+  final again = Timer(_often, ref.invalidateSelf);
+  final listener = AppLifecycleListener(
+    onHide: again.cancel,
+    onResume: ref.invalidateSelf,
+  );
+  ref
+    ..onDispose(again.cancel)
+    ..onDispose(listener.dispose);
   return ref.watch(noticesRepositoryProvider).inbox();
 });
 
