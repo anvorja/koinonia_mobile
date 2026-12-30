@@ -11,6 +11,7 @@ import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../domain/entities/church.dart';
 import '../providers/welcome_providers.dart';
 import 'fold.dart';
+import 'office_notice.dart';
 
 /// When the church meets, how to reach it and what it believes.
 class ChurchDetails extends StatelessWidget {
@@ -26,6 +27,23 @@ class ChurchDetails extends StatelessWidget {
       Panel(children: [for (final day in church.schedule) _Day(day)]),
       const SizedBox(height: 28),
       const WhereWeAre(),
+      const SizedBox(height: 28),
+      const SectionTitle('Secretaría'),
+      if (church.closures.isNotEmpty) ...[
+        ClosuresCard(church.closures),
+        const SizedBox(height: 12),
+      ],
+      if (church.hours.isEmpty)
+        const Text(
+          'La secretaría todavía no ha publicado su horario. Llama o escribe '
+          'antes de venir.',
+        )
+      else
+        Panel(
+          children: [
+            for (final (:days, :time) in church.hours) _Hours(days, time),
+          ],
+        ),
       const SizedBox(height: 28),
       const SectionTitle('Escríbenos y síguenos'),
       Panel(
@@ -75,6 +93,15 @@ class ChurchDetails extends StatelessWidget {
       ),
       const _Group(),
       const _Pastor(),
+      if (church.about.isNotEmpty) ...[
+        const SizedBox(height: 28),
+        const SectionTitle('Quiénes somos'),
+        Panel(
+          children: [
+            for (final (:title, :text) in church.about) _About(title, text),
+          ],
+        ),
+      ],
       const SizedBox(height: 28),
       const SectionTitle('En qué creemos'),
       const Text('Principios espirituales distintivos de los bautistas.'),
@@ -130,6 +157,57 @@ class _Day extends StatelessWidget {
       ),
     );
   }
+}
+
+class _Hours extends StatelessWidget {
+  const _Hours(this.days, this.time);
+
+  final String days;
+  final String time;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: AppTheme.rowPadding.add(
+        const EdgeInsets.symmetric(vertical: 12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 4,
+        children: [
+          Text(days, style: theme.textTheme.titleMedium),
+          Text(
+            time,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _About extends StatelessWidget {
+  const _About(this.title, this.text);
+
+  final String title;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: AppTheme.rowPadding.add(const EdgeInsets.symmetric(vertical: 12)),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 4,
+      children: [
+        Text(title, style: Theme.of(context).textTheme.titleMedium),
+        // It may have the address of the live service.
+        SelectableText(text),
+      ],
+    ),
+  );
 }
 
 class _Way extends StatelessWidget {

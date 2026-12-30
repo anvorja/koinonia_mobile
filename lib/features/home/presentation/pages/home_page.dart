@@ -28,6 +28,8 @@ import '../../../verification/presentation/providers/declaration_providers.dart'
 import '../../../verification/presentation/widgets/verification_notice.dart';
 import '../../../visits/presentation/providers/visits_providers.dart';
 import '../../../visits/presentation/widgets/assigned_visits_notice.dart';
+import '../../../welcome/presentation/providers/welcome_providers.dart';
+import '../../../welcome/presentation/widgets/office_notice.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -44,12 +46,14 @@ class HomePage extends ConsumerWidget {
         title: name == null ? 'Hola' : 'Hola, $name',
         onRefresh: () async => ref
           ..invalidate(authControllerProvider)
-          ..invalidate(inboxProvider),
+          ..invalidate(inboxProvider)
+          ..invalidate(churchProvider),
         children: [
           if (account.secondFactorNeeded) ...[
             const SecondFactorNotice(),
             const SizedBox(height: 28),
           ],
+          const OfficeNotice(),
           const TechnicalNotice(),
           const SizedBox(height: 28),
           for (final (title, text, path) in const [
@@ -109,6 +113,7 @@ class HomePage extends ConsumerWidget {
             ..invalidate(emergenciesProvider)
             ..invalidate(emergencyTasksProvider)
             ..invalidate(inboxProvider)
+            ..invalidate(churchProvider)
             ..invalidate(eventsProvider);
           await ref.read(eventsProvider.future);
         } on Exception {
@@ -135,6 +140,7 @@ class HomePage extends ConsumerWidget {
           const SecondFactorNotice(),
           const SizedBox(height: 28),
         ],
+        const OfficeNotice(),
         if (account != null) const ReviewRecordNotice(),
         if (account case Account(communityAccess: true)) ...[
           const AssignedVisitsNotice(),

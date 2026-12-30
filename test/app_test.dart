@@ -46,6 +46,7 @@ import 'package:koinonia_mobile/features/notices/domain/repositories/notices_rep
 import 'package:koinonia_mobile/features/groups/domain/entities/group.dart';
 import 'package:koinonia_mobile/features/groups/domain/entities/meeting.dart';
 import 'package:koinonia_mobile/features/groups/domain/repositories/groups_repository.dart';
+import 'package:koinonia_mobile/features/hymnal/presentation/pages/hymnal_page.dart';
 import 'package:koinonia_mobile/features/groups/presentation/providers/groups_providers.dart';
 import 'package:koinonia_mobile/features/newcomers/domain/entities/newcomer.dart';
 import 'package:koinonia_mobile/features/newcomers/domain/repositories/newcomers_repository.dart';
@@ -1292,6 +1293,10 @@ void main() {
     expect(find.text('Oración'), findsOneWidget);
     expect(find.text('Talentos'), findsNothing);
     expect(find.text('Todo a su tiempo'), findsNothing);
+    await tapText(tester, 'Himnario');
+    expect(find.byType(HymnalPage), findsOneWidget);
+    expect(find.textContaining('cuenta personal'), findsNothing);
+    await tapText(tester, 'Inicio');
     await tapText(tester, 'Cerca de Ti');
     expect(find.text('Paola'), findsNothing);
     await tapText(tester, 'Desbloquear');

@@ -19,6 +19,9 @@ class WelcomePage extends ConsumerWidget {
       description:
           'Conoce la iglesia a tu ritmo. No necesitas una cuenta para leer '
           'esto.',
+      onRefresh: () async => ref
+        ..invalidate(welcomeContentsProvider)
+        ..invalidate(churchProvider),
       children: [
         AsyncSection(
           value: ref.watch(welcomeContentsProvider),

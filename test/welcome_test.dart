@@ -10,6 +10,7 @@ import 'package:koinonia_mobile/features/welcome/domain/entities/welcome_content
 import 'package:koinonia_mobile/features/welcome/domain/repositories/welcome_repository.dart';
 import 'package:koinonia_mobile/features/welcome/presentation/pages/welcome_page.dart';
 import 'package:koinonia_mobile/features/welcome/presentation/providers/welcome_providers.dart';
+import 'package:koinonia_mobile/features/welcome/presentation/widgets/office_notice.dart';
 
 class _Auth implements AuthRepository {
   _Auth(this.role);
@@ -54,6 +55,27 @@ class _Welcome implements WelcomeRepository {
         ],
       },
     ],
+    'about': [
+      {'title': 'Historia', 'text': 'En la ciudad desde 1948.'},
+    ],
+    'office': {
+      'hours': [
+        {'days': 'Lunes a viernes', 'time': '8:00 a. m. a 12:00 p. m.'},
+      ],
+      'closures': [
+        {
+          'text': 'La secretaría no atiende del 5 al 12 de enero de 2099.',
+          'reason': 'Vacaciones',
+          'near': true,
+        },
+        {
+          'text': 'La secretaría no atiende el lunes 6 de julio de 2099.',
+          'reason': '',
+          'near': false,
+        },
+      ],
+      'closed': false,
+    },
     'principles': [
       {
         'kind': 'Bíblico',
@@ -67,7 +89,11 @@ class _Welcome implements WelcomeRepository {
   Future<String?> groupLink() async => 'https://chat.whatsapp.com/invitacion';
 }
 
-Future<void> _open(WidgetTester tester, String? role) async {
+Future<void> _open(
+  WidgetTester tester,
+  String? role, {
+  Widget page = const WelcomePage(),
+}) async {
   tester.view.physicalSize = const Size(400, 2400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -79,7 +105,7 @@ Future<void> _open(WidgetTester tester, String? role) async {
       ],
       child: MaterialApp(
         theme: AppTheme.light,
-        home: const Scaffold(body: WelcomePage()),
+        home: Scaffold(body: page),
       ),
     ),
   );
@@ -96,12 +122,38 @@ void main() {
     expect(find.text('(602) 883 1196'), findsOneWidget);
     expect(find.text('Instagram'), findsOneWidget);
     expect(find.text('Pedir entrar al grupo'), findsNothing);
+    expect(find.text('Lunes a viernes'), findsOneWidget);
+    expect(find.textContaining('6 de julio'), findsOneWidget);
+    expect(find.text('En la ciudad desde 1948.'), findsOneWidget);
     await tester.tap(find.text('La autoridad de la Biblia'));
     await tester.pumpAndSettle();
     expect(
       find.text('Es nuestra última regla de fe y práctica.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('tells at home only the closures that are near', (tester) async {
+    await _open(tester, null, page: const OfficeNotice());
+    expect(find.textContaining('5 al 12 de enero'), findsOneWidget);
+    expect(find.text('Vacaciones'), findsOneWidget);
+    expect(find.textContaining('6 de julio'), findsNothing);
+  });
+
+  test('reads what an older server says', () {
+    final church = Church.fromJson(const {
+      'phone': '',
+      'whatsapp': '',
+      'email': '',
+      'website': '',
+      'networks': <dynamic>[],
+      'pastor': '',
+      'schedule': <dynamic>[],
+      'principles': <dynamic>[],
+    });
+    expect(church.about, isEmpty);
+    expect(church.hours, isEmpty);
+    expect(church.closures, isEmpty);
   });
 
   for (final (role, shown) in [('PASTOR', true), ('SUPER_ADMIN', false)]) {

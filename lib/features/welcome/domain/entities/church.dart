@@ -9,6 +9,9 @@ class Church {
     required this.pastor,
     required this.schedule,
     required this.principles,
+    this.about = const [],
+    this.hours = const [],
+    this.closures = const [],
   });
 
   factory Church.fromJson(Map<String, dynamic> json) => Church(
@@ -29,7 +32,23 @@ class Church {
       for (final each in json['principles'] as List<dynamic>)
         Principle.fromJson(each as Map<String, dynamic>),
     ],
+    about: [
+      for (final each in json['about'] as List<dynamic>? ?? const [])
+        (title: each['title'] as String, text: each['text'] as String),
+    ],
+    hours: [
+      for (final each in _office(json, 'hours'))
+        (days: each['days'] as String, time: each['time'] as String),
+    ],
+    closures: [
+      for (final each in _office(json, 'closures'))
+        OfficeClosure.fromJson(each as Map<String, dynamic>),
+    ],
   );
+
+  static List<dynamic> _office(Map<String, dynamic> json, String part) =>
+      (json['office'] as Map<String, dynamic>?)?[part] as List<dynamic>? ??
+      const [];
 
   final String phone;
   final String whatsapp;
@@ -39,6 +58,36 @@ class Church {
   final String pastor;
   final List<ChurchDay> schedule;
   final List<Principle> principles;
+
+  /// Its mission, history and what else it says about itself.
+  final List<({String title, String text})> about;
+
+  /// When the office attends. Empty while it has not said it.
+  final List<({String days, String time})> hours;
+  final List<OfficeClosure> closures;
+}
+
+/// Days in which the office does not attend, although its week says so.
+class OfficeClosure {
+  const OfficeClosure({
+    required this.text,
+    required this.reason,
+    required this.near,
+  });
+
+  factory OfficeClosure.fromJson(Map<String, dynamic> json) => OfficeClosure(
+    text: json['text'] as String,
+    reason: json['reason'] as String,
+    near: json['near'] as bool,
+  );
+
+  final String text;
+
+  /// Empty when the office did not say it.
+  final String reason;
+
+  /// It is today or in the next days.
+  final bool near;
 }
 
 class ChurchDay {
