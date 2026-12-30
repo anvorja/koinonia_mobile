@@ -1,0 +1,194 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/outside_button.dart';
+import '../../../../core/widgets/page_body.dart';
+import '../../../agenda/presentation/widgets/directions.dart';
+import '../../domain/entities/church.dart';
+import '../providers/welcome_providers.dart';
+import 'fold.dart';
+
+/// When the church meets, how to reach it and what it believes.
+class ChurchDetails extends StatelessWidget {
+  const ChurchDetails(this.church, {super.key});
+
+  final Church church;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const SectionTitle('Cuándo nos reunimos'),
+      Panel(children: [for (final day in church.schedule) _Day(day)]),
+      const SizedBox(height: 28),
+      const WhereWeAre(),
+      const SizedBox(height: 28),
+      const SectionTitle('Escríbenos y síguenos'),
+      Panel(
+        children: [
+          _Way(
+            icon: Icons.call_outlined,
+            label: 'Teléfono',
+            value: church.phone,
+            link: 'tel:+57${_digits(church.phone)}',
+          ),
+          _Way(
+            icon: Icons.chat_outlined,
+            label: 'WhatsApp',
+            value: church.whatsapp,
+            link: 'https://wa.me/${_digits(church.whatsapp)}',
+          ),
+          _Way(
+            icon: Icons.mail_outlined,
+            label: 'Correo',
+            value: church.email,
+            link: 'mailto:${church.email}',
+          ),
+        ],
+      ),
+      const SizedBox(height: 20),
+      Text(
+        'En Facebook están las prédicas y «Palabra y Café», el devocional '
+        'diario del pastor ${church.pastor}.',
+      ),
+      const SizedBox(height: 12),
+      Wrap(
+        spacing: 12,
+        runSpacing: 12,
+        children: [
+          OutsideButton(
+            label: 'Ver en Facebook',
+            link: church.facebook,
+            failure: 'No pudimos abrir Facebook.',
+          ),
+          OutsideButton(
+            label: 'Ir a pibcali.com',
+            link: church.website,
+            failure: 'No pudimos abrir la página.',
+          ),
+        ],
+      ),
+      const _Group(),
+      const SizedBox(height: 28),
+      const SectionTitle('En qué creemos'),
+      const Text('Principios espirituales distintivos de los bautistas.'),
+      const SizedBox(height: 12),
+      Panel(
+        children: [
+          for (final each in church.principles)
+            Fold(
+              title: each.title,
+              summary: 'Principio ${each.kind.toLowerCase()}. ${each.verse}',
+              text: each.text,
+            ),
+        ],
+      ),
+    ],
+  );
+}
+
+String _digits(String number) => number.replaceAll(RegExp(r'\D'), '');
+
+class _Day extends StatelessWidget {
+  const _Day(this.day);
+
+  final ChurchDay day;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: AppTheme.rowPadding.add(
+        const EdgeInsets.symmetric(vertical: 12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 6,
+        children: [
+          Text(day.day, style: theme.textTheme.titleMedium),
+          for (final (:name, :time) in day.meetings)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 12,
+              children: [
+                Expanded(child: Text(name)),
+                Text(
+                  time,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Way extends StatelessWidget {
+  const _Way({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.link,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final String link;
+
+  Future<void> _open(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    var opened = false;
+    try {
+      opened = await launchUrl(
+        Uri.parse(link),
+        mode: LaunchMode.externalApplication,
+      );
+    } on Exception {
+      // Said below.
+    }
+    if (!opened) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('No hay una aplicación para abrirlo.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    leading: Icon(icon),
+    title: Text(value),
+    subtitle: Text(label),
+    onTap: () => _open(context),
+  );
+}
+
+class _Group extends ConsumerWidget {
+  const _Group();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final link = ref.watch(churchGroupProvider).value;
+    if (link == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SectionTitle('Grupo de WhatsApp de la iglesia'),
+          const Text(
+            'Un administrador del grupo aprueba las solicitudes. Las demás '
+            'personas del grupo verán tu número de celular.',
+          ),
+          const SizedBox(height: 12),
+          OutsideButton(label: 'Pedir entrar al grupo', link: link),
+        ],
+      ),
+    );
+  }
+}
