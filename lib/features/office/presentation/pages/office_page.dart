@@ -94,7 +94,7 @@ class _Panel extends ConsumerWidget {
             if (account.technical)
               LinkRow(
                 icon: Icons.tune,
-                title: 'Asistente',
+                title: 'Manejar el asistente',
                 text: 'Abrirlo o cerrarlo, quién responde y cuánto cuesta',
                 onTap: () => context.go('/perfil/administracion/asistente'),
               ),

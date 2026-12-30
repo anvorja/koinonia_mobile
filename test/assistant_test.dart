@@ -316,7 +316,7 @@ void main() {
     expect(open().onChanged, isNull);
     expect(find.textContaining('todavía no explica'), findsOneWidget);
     await press(tester, 'DeepSeek Flash');
-    expect(find.text('Falta la clave de DeepSeek en el servidor.'), findsOne);
+    expect(find.textContaining('Falta la clave de DeepSeek.'), findsOne);
   });
 
   testWidgets('la secretaría no maneja el asistente', (tester) async {

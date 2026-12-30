@@ -52,8 +52,8 @@ class AssistantControl {
   String? blockedWith(String model) {
     final chosen = options.where((each) => each.model == model).firstOrNull;
     if (chosen == null || !chosen.ready) {
-      return 'Falta la clave de ${chosen?.company ?? 'la empresa'} en el '
-          'servidor.';
+      return 'Falta la clave de ${chosen?.company ?? 'la empresa'}. Se pone en '
+          'la web, en «Manejar el asistente».';
     }
     return policyReady
         ? null
