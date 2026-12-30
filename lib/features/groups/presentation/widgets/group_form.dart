@@ -34,6 +34,9 @@ class _GroupFormState extends ConsumerState<GroupForm>
   late GroupDay? _day = widget.group?.about.day;
   late String? _time = widget.group?.about.time;
 
+  late GroupRhythm _rhythm =
+      widget.group?.about.rhythm ?? GroupRhythm.everyWeek;
+
   @override
   bool get wantKeepAlive => true;
 
@@ -68,6 +71,7 @@ class _GroupFormState extends ConsumerState<GroupForm>
         zone: _zone.text,
         day: day,
         time: time,
+        rhythm: _rhythm,
       ),
       capacity: int.tryParse(_capacity.text.trim()) ?? 0,
     );
@@ -122,6 +126,15 @@ class _GroupFormState extends ConsumerState<GroupForm>
           value: _time,
           onChanged: (time) => setState(() {
             _time = time;
+            error = null;
+          }),
+        ),
+        ChoiceField<GroupRhythm>(
+          label: '¿Cada cuánto se reúnen?',
+          value: _rhythm,
+          options: {for (final each in GroupRhythm.values) each: each.label},
+          onChanged: (each) => setState(() {
+            _rhythm = each ?? _rhythm;
             error = null;
           }),
         ),

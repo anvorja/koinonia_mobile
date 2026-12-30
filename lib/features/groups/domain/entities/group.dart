@@ -13,6 +13,29 @@ enum GroupDay {
   final String label;
 }
 
+/// How often people meet, or how often someone lets them.
+enum GroupRhythm {
+  everyWeek('EVERY_WEEK', 'Cada semana'),
+  twiceAMonth('TWICE_A_MONTH', 'Dos veces al mes'),
+  onceAMonth('ONCE_A_MONTH', 'Una vez al mes'),
+  lastWeek('LAST_WEEK', 'La última semana del mes');
+
+  const GroupRhythm(this.code, this.label);
+
+  final String code;
+  final String label;
+
+  /// What someone allows in their home.
+  String get offered => switch (this) {
+    twiceAMonth => 'Hasta dos veces al mes',
+    lastWeek => 'Solo la última semana del mes',
+    _ => label,
+  };
+
+  static GroupRhythm of(Object? code) =>
+      values.where((each) => each.code == code).firstOrNull ?? everyWeek;
+}
+
 enum MemberStatus {
   asked('ASKED'),
   inside('IN'),
@@ -48,6 +71,7 @@ class GroupAbout {
     required this.zone,
     required this.day,
     required this.time,
+    this.rhythm = GroupRhythm.everyWeek,
   });
 
   factory GroupAbout.fromJson(Map<String, dynamic> json) => GroupAbout(
@@ -56,6 +80,7 @@ class GroupAbout {
     zone: json['zone'] as String,
     day: GroupDay.values.firstWhere((each) => each.code == json['day']),
     time: json['time'] as String,
+    rhythm: GroupRhythm.of(json['rhythm']),
   );
 
   final String name;
@@ -65,6 +90,7 @@ class GroupAbout {
 
   /// HH:mm in the time of the church.
   final String time;
+  final GroupRhythm rhythm;
 }
 
 class CommunityGroup {
@@ -214,6 +240,7 @@ class GroupDraft {
     'zone': about.zone,
     'day': about.day.code,
     'time': about.time,
+    'rhythm': about.rhythm.code,
     'capacity': capacity,
   };
 }

@@ -1952,6 +1952,7 @@ void main() {
         'zone': 'Sur',
         'day': 'FRIDAY',
         'time': '19:00',
+        'rhythm': 'EVERY_WEEK',
         'capacity': 10,
         'hostCode': '0000AAAA',
         'place': '',

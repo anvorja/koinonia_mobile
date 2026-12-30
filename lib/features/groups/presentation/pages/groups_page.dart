@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../../../core/widgets/sub_page.dart';
+import '../../../planner/presentation/widgets/open_call_card.dart';
 import '../../../territory/presentation/providers/territory_providers.dart';
 import '../../../territory/presentation/widgets/group_interest_card.dart';
 import '../../domain/entities/group.dart';
@@ -22,7 +23,7 @@ class GroupsPage extends ConsumerWidget {
     return SubPage(
       title: 'Grupos en hogares',
       description:
-          'Personas de la iglesia que se reúnen cada semana en una casa. La '
+          'Personas de la iglesia que se reúnen en una casa. La '
           'dirección la ven solo quienes entran.',
       onRefresh: () async {
         ref
@@ -66,7 +67,10 @@ class GroupsPage extends ConsumerWidget {
             ],
           ),
         ),
-        if (value.hasValue && need == null) const GroupInterestCard(),
+        if (value.hasValue && need == null) ...const [
+          GroupInterestCard(),
+          OpenCallCard(),
+        ],
       ],
     );
   }
