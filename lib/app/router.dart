@@ -7,7 +7,9 @@ import '../features/family/presentation/pages/family_page.dart';
 import '../features/groups/presentation/pages/group_members_page.dart';
 import '../features/groups/presentation/pages/meetings_page.dart';
 import '../features/groups/presentation/pages/groups_page.dart';
+import '../features/groups/presentation/pages/home_desk_page.dart';
 import '../features/groups/presentation/pages/own_groups_page.dart';
+import '../features/groups/presentation/pages/own_home_page.dart';
 import '../features/hymnal/presentation/pages/hymn_page.dart';
 import '../features/hymnal/presentation/pages/hymnal_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
@@ -100,6 +102,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 route('mias', const OwnPrayersPage()),
               ]),
               route('grupos', const MembersOnly(child: GroupsPage()), [
+                route('mi-casa', const MembersOnly(child: OwnHomePage())),
                 route('mios', const MembersOnly(child: OwnGroupsPage()), [
                   GoRoute(
                     path: ':id',
@@ -235,6 +238,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 route('visitas', const OfficeVisitsPage()),
                 route('personas', const OfficePeoplePage()),
                 route('propuestas', const OfficeGroupsPage()),
+                route('casas', const HomeDeskPage()),
                 route('autorizaciones', const OfficeClearancesPage()),
                 route('nuevos', const NewcomersPage()),
                 route('cobertura', const CoveragePage()),

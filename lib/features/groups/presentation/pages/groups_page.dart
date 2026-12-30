@@ -32,9 +32,19 @@ class GroupsPage extends ConsumerWidget {
       children: [
         Align(
           alignment: Alignment.centerLeft,
-          child: OutlinedButton(
-            onPressed: () => context.go('/inicio/grupos/mios'),
-            child: const Text('Tus grupos'),
+          child: Wrap(
+            spacing: 12,
+            runSpacing: 4,
+            children: [
+              OutlinedButton(
+                onPressed: () => context.go('/inicio/grupos/mios'),
+                child: const Text('Tus grupos'),
+              ),
+              OutlinedButton(
+                onPressed: () => context.go('/inicio/grupos/mi-casa'),
+                child: const Text('Ofrecer mi casa'),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 24),

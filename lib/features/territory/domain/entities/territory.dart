@@ -24,11 +24,20 @@ class OwnArea {
 
 /// The wish of a group near home, and where it counts.
 class GroupInterest {
-  const GroupInterest({this.since, this.area});
+  const GroupInterest({
+    this.since,
+    this.area,
+    this.near = false,
+    this.stepFree = false,
+  });
 
   /// Null while the person waits for none.
   final DateTime? since;
   final OwnArea? area;
+
+  /// What the place has to be like. Nobody asks why.
+  final bool near;
+  final bool stepFree;
 }
 
 enum CoverageState {

@@ -154,6 +154,11 @@ class _NoticeRow extends StatelessWidget {
       'GROUP_HOST_ASKED' ||
       'GROUP_JOIN_ASKED' ||
       'GROUP_CHANGED' => (Icons.groups_outlined, '/inicio/grupos/mios'),
+      'HOME_OFFER_WAITING' => (
+        Icons.house_outlined,
+        '/perfil/administracion/casas',
+      ),
+      'HOME_OFFER_ANSWERED' => (Icons.house_outlined, '/inicio/grupos/mi-casa'),
       'SERVICE_OFFERED' || 'SERVICE_LEFT' => (
         Icons.volunteer_activism_outlined,
         '/inicio/voluntariado/pedir',

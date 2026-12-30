@@ -47,6 +47,7 @@ class _Panel extends ConsumerWidget {
                       OfficeWork.prayers => Icons.volunteer_activism_outlined,
                       OfficeWork.visits => Icons.door_front_door_outlined,
                       OfficeWork.groups => Icons.groups_outlined,
+                      OfficeWork.homes => Icons.house_outlined,
                       OfficeWork.clearances => Icons.verified_user_outlined,
                       OfficeWork.newcomers => Icons.waving_hand_outlined,
                       OfficeWork.care => Icons.home_outlined,
