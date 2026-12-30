@@ -117,11 +117,17 @@ class _Assistant implements AssistantRepository {
   Future<void> withdraw(String id) async => sent.add('withdraw $id');
   @override
   Future<List<SentQuestion>> received() async => desk;
+  int reads = 0;
+
   @override
   Future<void> answer(SentQuestion question, String words) async =>
       sent.add((question.id, words, question.version));
   @override
-  Future<AssistantControl> control() async => settings;
+  Future<AssistantControl> control() async {
+    reads++;
+    return settings;
+  }
+
   @override
   Future<String?> balance(String model) async {
     sent.add('balance $model');
@@ -273,6 +279,23 @@ void main() {
     await press(tester, 'Ver saldo');
     expect(assistant.sent, ['balance CLAUDE_HAIKU']);
     expect(find.textContaining('Anthropic no informa'), findsOneWidget);
+  });
+
+  testWidgets('el panel se vuelve a leer solo sin perder lo escrito', (
+    tester,
+  ) async {
+    final assistant = await show(
+      tester,
+      page: const AssistantControlPage(),
+      role: 'SUPER_ADMIN',
+    );
+    await press(tester, 'Desbloquear');
+    await write(tester, '7');
+    final reads = assistant.reads;
+    await tester.pump(const Duration(seconds: 31));
+    await tester.pumpAndSettle();
+    expect(assistant.reads, reads + 1);
+    expect(find.widgetWithText(TextField, '7'), findsOneWidget);
   });
 
   testWidgets('el superadministrador lo prueba y no pregunta a la iglesia', (

@@ -37,6 +37,7 @@ class AssistantGuard extends StatelessWidget {
       spacing: 12,
       children: [
         Text('Preguntas en los últimos 30 días: ${control.count(['ASKED'])}'),
+        const Text('Se actualiza sola cada 30 segundos.'),
         Panel(
           children: [
             for (final MapEntry(key: name, value: kinds) in _rows.entries)

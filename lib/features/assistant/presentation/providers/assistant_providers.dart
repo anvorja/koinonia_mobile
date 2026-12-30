@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/network_providers.dart';
+import '../../../../core/widgets/keep_reading.dart';
 import '../../data/repositories/assistant_repository_impl.dart';
 import '../../domain/entities/assistant.dart';
 import '../../domain/entities/assistant_control.dart';
@@ -22,9 +23,12 @@ final receivedQuestionsProvider =
       (ref) => ref.watch(assistantRepositoryProvider).received(),
     );
 
-final assistantControlProvider = FutureProvider.autoDispose<AssistantControl>(
-  (ref) => ref.watch(assistantRepositoryProvider).control(),
-);
+final assistantControlProvider = FutureProvider.autoDispose<AssistantControl>((
+  ref,
+) {
+  keepReading(ref, const Duration(seconds: 30));
+  return ref.watch(assistantRepositoryProvider).control();
+});
 
 /// Does something and reads again, also after a failure: what is on the screen
 /// may be out of date.
