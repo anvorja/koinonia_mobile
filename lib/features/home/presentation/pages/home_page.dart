@@ -54,6 +54,11 @@ class HomePage extends ConsumerWidget {
           const SizedBox(height: 28),
           for (final (title, text, path) in const [
             (
+              'Himnario',
+              'Los himnos que cantamos los domingos.',
+              '/inicio/himnario',
+            ),
+            (
               'Oración',
               'Las peticiones que la comunidad lee ahora.',
               '/inicio/oracion',
@@ -150,6 +155,20 @@ class HomePage extends ConsumerWidget {
         const SizedBox(height: 16),
         const Divider(),
         const SizedBox(height: 12),
+        // Without a connection it is not known who is there, and what was
+        // saved can still be read.
+        if (account != null || auth.hasError) ...[
+          SectionLink(
+            title: 'Himnario',
+            text:
+                'Los himnos que cantamos los domingos, para buscarlos por '
+                'número o título.',
+            onTap: () => context.go('/inicio/himnario'),
+          ),
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 12),
+        ],
         SectionLink(
           title: 'Qué se necesita hoy',
           text:

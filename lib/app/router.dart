@@ -8,6 +8,8 @@ import '../features/groups/presentation/pages/group_members_page.dart';
 import '../features/groups/presentation/pages/meetings_page.dart';
 import '../features/groups/presentation/pages/groups_page.dart';
 import '../features/groups/presentation/pages/own_groups_page.dart';
+import '../features/hymnal/presentation/pages/hymn_page.dart';
+import '../features/hymnal/presentation/pages/hymnal_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/manual/presentation/pages/manual_page.dart';
 import '../features/nearby/presentation/pages/nearby_page.dart';
@@ -85,6 +87,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                 route('preferencias', const NoticeChoicesPage()),
               ]),
               route('acompanamiento', const CompanyPage()),
+              route('himnario', const HymnalPage(), [
+                GoRoute(
+                  path: ':page',
+                  builder: (_, state) => HymnPage(
+                    page: int.tryParse(state.pathParameters['page']!) ?? 1,
+                  ),
+                ),
+              ]),
               route('oracion', const PrayerPage(), [
                 route('mias', const OwnPrayersPage()),
               ]),
