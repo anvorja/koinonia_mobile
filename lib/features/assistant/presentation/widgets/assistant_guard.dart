@@ -13,6 +13,7 @@ class AssistantGuard extends StatelessWidget {
     'Respondidas sin usar la IA': ['KNOWN'],
     'Repetidas, sin volver a pagar': ['REMEMBERED'],
     'Enviadas a la IA': ['COMPANY'],
+    'Saludos y conversación, sin usar la IA': ['SMALL_TALK'],
     'Rechazadas antes de la IA': [
       'OUT_OF_SCOPE',
       'MIXED_INTENT',

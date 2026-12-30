@@ -105,10 +105,16 @@ void main() {
   });
 
   for (final (role, shown) in [('PASTOR', true), ('SUPER_ADMIN', false)]) {
-    testWidgets('the group is ${shown ? '' : 'not '}for $role', (tester) async {
+    testWidgets('group and pastor are ${shown ? '' : 'not '}for $role', (
+      tester,
+    ) async {
       await _open(tester, role);
       expect(
         find.text('Pedir entrar al grupo'),
+        shown ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.text('Escribir a los pastores'),
         shown ? findsOneWidget : findsNothing,
       );
     });

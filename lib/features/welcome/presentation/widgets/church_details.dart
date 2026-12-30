@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/outside_button.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../../agenda/presentation/widgets/directions.dart';
+import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../domain/entities/church.dart';
 import '../providers/welcome_providers.dart';
 import 'fold.dart';
@@ -72,6 +74,7 @@ class ChurchDetails extends StatelessWidget {
         ],
       ),
       const _Group(),
+      const _Pastor(),
       const SizedBox(height: 28),
       const SectionTitle('En qué creemos'),
       const Text('Principios espirituales distintivos de los bautistas.'),
@@ -188,6 +191,43 @@ class _Group extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           OutsideButton(label: 'Pedir entrar al grupo', link: link),
+        ],
+      ),
+    );
+  }
+}
+
+/// Anyone may ask for it, but the pastor decides when.
+class _Pastor extends ConsumerWidget {
+  const _Pastor();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(authControllerProvider).value?.technical ?? false) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SectionTitle('Hablar con un pastor'),
+          const Text(
+            'Puedes pedirlo aquí: escribe una petición, cuenta que quieres '
+            'hablar con un pastor y cómo llamarte, y elige «Los pastores». '
+            'Solo la leen ellos.',
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Es una solicitud, no una cita segura: el pastor responde según su '
+            'tiempo. Lo mejor es acercarte a la oficina o a la secretaría de '
+            'la iglesia, o llamar antes. Si estás en peligro, llama al 123.',
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: () => context.go('/inicio/oracion/mias'),
+            child: const Text('Escribir a los pastores'),
+          ),
         ],
       ),
     );
