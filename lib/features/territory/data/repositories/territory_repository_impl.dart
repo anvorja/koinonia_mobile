@@ -25,6 +25,8 @@ class TerritoryRepositoryImpl implements TerritoryRepository {
     if (since == null) return const GroupInterest();
     return GroupInterest(
       since: DateTime.parse(since),
+      near: found['near'] == true,
+      stepFree: found['stepFree'] == true,
       area: OwnArea.fromJson(
         await _api.get<Map<String, dynamic>>('/api/v1/me/area'),
       ),
@@ -32,7 +34,8 @@ class TerritoryRepositoryImpl implements TerritoryRepository {
   }
 
   @override
-  Future<void> want() => _api.put<Object?>(_interest, const {});
+  Future<void> want({required bool near, required bool stepFree}) =>
+      _api.put<Object?>(_interest, {'near': near, 'stepFree': stepFree});
 
   @override
   Future<void> stopWanting() => _api.delete(_interest);
@@ -40,5 +43,10 @@ class TerritoryRepositoryImpl implements TerritoryRepository {
   @override
   Future<TerritorialSummary> summary() async => TerritorialSummary.fromJson(
     await _api.get<Map<String, dynamic>>('/api/v1/admin/territorial-summary'),
+  );
+
+  @override
+  Future<Distribution> distribution() async => Distribution.fromJson(
+    await _api.get<Map<String, dynamic>>('/api/v1/admin/community-by-comuna'),
   );
 }

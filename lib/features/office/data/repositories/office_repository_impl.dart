@@ -56,6 +56,16 @@ class OfficeRepositoryImpl implements OfficeRepository {
           ...(json[part] as List<dynamic>).cast<Map<String, dynamic>>(),
       ].where(work.waits).length;
     }
+    if (work == OfficeWork.homes) {
+      final json = await _api.get<Map<String, dynamic>>('$_admin/${work.path}');
+      // Whoever only reads them has nothing to answer.
+      return json['decides'] != true
+          ? 0
+          : (json['offers'] as List<dynamic>)
+                .cast<Map<String, dynamic>>()
+                .where(work.waits)
+                .length;
+    }
     // These come with something else around them.
     final inside = switch (work) {
       OfficeWork.clearances => 'waiting',

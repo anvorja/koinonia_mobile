@@ -10,6 +10,7 @@ enum OfficeWork {
   prayers('Peticiones de oración', 'prayers', 'oracion'),
   visits('Visitas', 'visits', 'visitas'),
   groups('Propuestas de grupos', 'groups', 'propuestas'),
+  homes('Casas ofrecidas', 'home-offers', 'casas'),
   clearances('Tareas delicadas', 'clearances', 'autorizaciones'),
   newcomers('Personas nuevas', 'newcomers', 'nuevos'),
   care('Acompañamiento en casa', 'care', 'acompanamiento'),
@@ -33,7 +34,7 @@ enum OfficeWork {
   bool isFor(Account account) => switch (this) {
     reports => account.attendsReports,
     prayers => account.reviewsPrayers,
-    groups => account.approvesGroups,
+    groups || homes => account.approvesGroups,
     clearances => account.clearsVolunteers,
     newcomers => account.welcomesPeople,
     care => account.caresAtHome,
@@ -44,6 +45,9 @@ enum OfficeWork {
   /// Some lists also have what does not wait, or what someone else must answer.
   bool waits(Map<String, dynamic> item) => switch (this) {
     prayers || groups || clearances => item['own'] != true,
+    homes =>
+      item['own'] != true &&
+          (item['offer'] as Map<String, dynamic>)['status'] == 'WAITING',
     newcomers => item['waiting'] == true,
     care =>
       item['status'] == 'WAITING' ||

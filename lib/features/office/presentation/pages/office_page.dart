@@ -47,6 +47,7 @@ class _Panel extends ConsumerWidget {
                       OfficeWork.prayers => Icons.volunteer_activism_outlined,
                       OfficeWork.visits => Icons.door_front_door_outlined,
                       OfficeWork.groups => Icons.groups_outlined,
+                      OfficeWork.homes => Icons.house_outlined,
                       OfficeWork.clearances => Icons.verified_user_outlined,
                       OfficeWork.newcomers => Icons.waving_hand_outlined,
                       OfficeWork.care => Icons.home_outlined,
@@ -90,6 +91,13 @@ class _Panel extends ConsumerWidget {
                 title: 'Dónde faltan grupos',
                 text: 'Cuántas personas esperan en cada barrio',
                 onTap: () => context.go('/perfil/administracion/cobertura'),
+              ),
+            if (account.seesDistribution)
+              LinkRow(
+                icon: Icons.bar_chart_outlined,
+                title: 'Comunidad por comunas',
+                text: 'En qué partes de Cali vive la comunidad',
+                onTap: () => context.go('/perfil/administracion/comunas'),
               ),
             if (account.technical)
               LinkRow(

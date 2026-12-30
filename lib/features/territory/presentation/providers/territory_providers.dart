@@ -22,3 +22,7 @@ final territorialSummaryProvider =
     FutureProvider.autoDispose<TerritorialSummary>(
       (ref) => ref.watch(territoryRepositoryProvider).summary(),
     );
+
+final distributionProvider = FutureProvider.autoDispose<Distribution>(
+  (ref) => ref.watch(territoryRepositoryProvider).distribution(),
+);

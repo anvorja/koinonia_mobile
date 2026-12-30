@@ -6,6 +6,10 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:koinonia_mobile/core/dates/church_dates.dart';
 import 'package:koinonia_mobile/core/error/app_failure.dart';
 import 'package:koinonia_mobile/core/theme/app_theme.dart';
+import 'package:koinonia_mobile/features/groups/domain/entities/home_offer.dart';
+import 'package:koinonia_mobile/features/groups/domain/repositories/homes_repository.dart';
+import 'package:koinonia_mobile/features/groups/presentation/pages/home_desk_page.dart';
+import 'package:koinonia_mobile/features/groups/presentation/providers/homes_providers.dart';
 import 'package:koinonia_mobile/features/auth/domain/entities/account.dart';
 import 'package:koinonia_mobile/features/auth/domain/entities/church_role.dart';
 import 'package:koinonia_mobile/features/auth/domain/repositories/auth_repository.dart';
@@ -45,6 +49,7 @@ import 'package:koinonia_mobile/features/office/presentation/pages/office_visits
 import 'package:koinonia_mobile/features/office/presentation/providers/office_providers.dart';
 import 'package:koinonia_mobile/features/territory/domain/entities/territory.dart';
 import 'package:koinonia_mobile/features/territory/presentation/pages/coverage_page.dart';
+import 'package:koinonia_mobile/features/territory/presentation/pages/distribution_page.dart';
 import 'package:koinonia_mobile/features/territory/presentation/providers/territory_providers.dart';
 import 'package:koinonia_mobile/features/visits/domain/entities/visit.dart';
 import 'package:koinonia_mobile/features/volunteers/domain/entities/volunteering.dart';
@@ -79,6 +84,19 @@ class _Auth implements AuthRepository {
     ...flags,
   });
 }
+
+final distribution = Distribution.fromJson({
+  'at': '2026-12-30T15:00:00Z',
+  'source': 'Alcaldía de Cali.',
+  'minimum': 5,
+  'total': null,
+  'comunas': [
+    {'code': '17', 'people': 12, 'groups': 2, 'free': 1},
+    {'code': '03', 'people': null, 'groups': 0, 'free': 0},
+    {'code': null, 'people': 0, 'groups': 1, 'free': 0},
+  ],
+  'outside': null,
+});
 
 final summary = TerritorialSummary.fromJson({
   'at': '2026-12-29T15:00:00Z',
@@ -685,6 +703,57 @@ class _Newcomers implements NewcomersRepository {
   Future<void> end(Newcomer person) async => sent.add(('end', person.id));
 }
 
+class _Homes implements HomesRepository {
+  final done = <String>[];
+
+  @override
+  Future<HomeDesk> desk() async => HomeDesk.fromJson({
+    'decides': true,
+    'offers': [
+      for (final (id, host, own) in [
+        ('h1', 'Marcela', false),
+        ('h2', 'Esteban', true),
+      ])
+        {
+          'id': id,
+          'host': host,
+          'area': 'San Antonio',
+          'own': own,
+          'offer': {
+            'availability': 'ALWAYS',
+            'capacity': 12,
+            'days': ['FRIDAY'],
+            'from': '18:00',
+            'until': '21:00',
+            'frequency': 'ONCE_A_MONTH',
+            'restWeek': false,
+            'children': true,
+            'parking': false,
+            'access': 'STAIRS',
+            'firstDay': null,
+            'lastDay': null,
+            'status': 'WAITING',
+            'paused': false,
+            'note': null,
+            'createdAt': '2026-12-30T15:00:00Z',
+            'version': 1,
+          },
+        },
+    ],
+  });
+
+  @override
+  Future<void> approve(OfferedHome home) async =>
+      done.add('approve ${home.id}');
+
+  @override
+  Future<void> giveBack(OfferedHome home, String reason) async =>
+      done.add('return ${home.id} $reason');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
   late _Auth auth;
   late _Lock lock;
@@ -692,6 +761,8 @@ void main() {
   late _Newcomers newcomers;
 
   setUpAll(() => initializeDateFormatting('es_CO'));
+  late _Homes homes;
+  setUp(() => homes = _Homes());
   setUp(() {
     auth = _Auth();
     lock = _Lock();
@@ -750,8 +821,13 @@ void main() {
               path: 'autorizaciones',
               builder: (_, _) => const OfficeClearancesPage(),
             ),
+            GoRoute(path: 'casas', builder: (_, _) => const HomeDeskPage()),
             GoRoute(path: 'nuevos', builder: (_, _) => const NewcomersPage()),
             GoRoute(path: 'cobertura', builder: (_, _) => const CoveragePage()),
+            GoRoute(
+              path: 'comunas',
+              builder: (_, _) => const DistributionPage(),
+            ),
             GoRoute(
               path: 'agenda',
               builder: (_, _) => const OfficeEventsPage(),
@@ -791,11 +867,13 @@ void main() {
       ProviderScope(
         retry: (_, _) => null,
         overrides: [
+          homesRepositoryProvider.overrideWithValue(homes),
           authRepositoryProvider.overrideWithValue(auth),
           officeRepositoryProvider.overrideWithValue(office),
           newcomersRepositoryProvider.overrideWithValue(newcomers),
           phoneLockProvider.overrideWithValue(lock),
           territorialSummaryProvider.overrideWith((_) async => summary),
+          distributionProvider.overrideWith((_) async => distribution),
         ],
         child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
       ),
@@ -827,6 +905,28 @@ void main() {
     expect(find.textContaining('Menos de 5 esperan'), findsOneWidget);
     expect(find.textContaining('ni el total'), findsOneWidget);
     expect(find.text('Sin contar en ningún barrio'), findsNothing);
+  });
+
+  testWidgets('who runs the church sees how many live in each comuna', (
+    tester,
+  ) async {
+    auth.flags = {'seesDistribution': true};
+    await open(tester);
+    await tap(tester, 'Desbloquear');
+    expect(find.text('Dónde faltan grupos'), findsNothing);
+    await tap(tester, 'Comunidad por comunas');
+    expect(find.text('Comuna 17'), findsOneWidget);
+    expect(find.text('12 personas'), findsOneWidget);
+    expect(find.text('2 grupos con 1 cupo.'), findsOneWidget);
+    expect(find.text('Comuna 3'), findsOneWidget);
+    expect(find.text('Menos de 5 personas'), findsOneWidget);
+    expect(find.text('Zona rural'), findsOneWidget);
+    expect(find.textContaining('ni el total'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Fuera de Cali: menos de 5 personas.'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
   });
 
   testWidgets('nothing is read until the phone is unlocked', (tester) async {
@@ -1145,6 +1245,18 @@ void main() {
     expect(find.text('Suspender cuenta'), findsNothing);
   });
 
+  testWidgets('a pastor approves a home, and never their own', (tester) async {
+    await open(tester, '/casas');
+    await tap(tester, 'Desbloquear');
+    expect(find.text('Marcela'), findsOneWidget);
+    expect(find.text('La tuya la debe revisar otro pastor.'), findsOneWidget);
+    await tap(tester, 'Aprobar');
+    await tap(tester, 'No aprobar');
+    await tester.enterText(find.byType(TextField).first, 'Hablemos antes');
+    await tap(tester, 'Confirmar');
+    expect(homes.done, ['approve h1', 'return h1 Hablemos antes']);
+  });
+
   testWidgets('a pastor decides about groups', (tester) async {
     await open(tester, '/propuestas');
     await tap(tester, 'Desbloquear');
@@ -1355,6 +1467,7 @@ void main() {
       '/visitas',
       '/personas',
       '/propuestas',
+      '/casas',
       '/autorizaciones',
       '/nuevos',
       '/agenda',

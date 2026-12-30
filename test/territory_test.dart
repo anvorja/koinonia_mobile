@@ -10,6 +10,8 @@ import 'package:koinonia_mobile/features/territory/presentation/widgets/group_in
 
 class _Territory implements TerritoryRepository {
   bool waits = false;
+  bool near = false;
+  bool stepFree = false;
   OwnArea area = const OwnArea(KnownArea.no, null);
 
   @override
@@ -21,17 +23,29 @@ class _Territory implements TerritoryRepository {
 
   @override
   Future<GroupInterest> interest() async => waits
-      ? GroupInterest(since: DateTime.utc(2026, 12, 29, 15), area: area)
+      ? GroupInterest(
+          since: DateTime.utc(2026, 12, 29, 15),
+          area: area,
+          near: near,
+          stepFree: stepFree,
+        )
       : const GroupInterest();
 
   @override
-  Future<void> want() async => waits = true;
+  Future<void> want({required bool near, required bool stepFree}) async {
+    waits = true;
+    this.near = near;
+    this.stepFree = stepFree;
+  }
 
   @override
   Future<void> stopWanting() async => waits = false;
 
   @override
   Future<TerritorialSummary> summary() => throw UnimplementedError();
+
+  @override
+  Future<Distribution> distribution() => throw UnimplementedError();
 }
 
 void main() {
@@ -62,6 +76,9 @@ void main() {
     expect(territory.waits, isTrue);
     expect(find.textContaining('29 de diciembre'), findsOneWidget);
     expect(find.textContaining('No sabemos en qué barrio'), findsOneWidget);
+    await tester.tap(find.text('Necesito un lugar sin escaleras'));
+    await tester.pumpAndSettle();
+    expect((territory.near, territory.stepFree), (false, true));
     await tester.tap(find.text('Ya no lo necesito'));
     await tester.pumpAndSettle();
     expect(territory.waits, isFalse);

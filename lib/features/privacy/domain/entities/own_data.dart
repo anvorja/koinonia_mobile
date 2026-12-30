@@ -59,13 +59,7 @@ class OfficialRecord {
     final figures = json['figures'] as Map<String, dynamic>? ?? const {};
     return OfficialRecord(
       legalName: json['legalName'] as String,
-      membership: switch (json['membership']) {
-        'NEWCOMER' => 'Nuevo congregante',
-        'RECOGNIZED' => 'Congregante',
-        'MEMBER' => 'Miembro',
-        'INACTIVE' => 'Inactivo',
-        _ => 'Otra',
-      },
+      membership: relationNamed(json['membership']) ?? 'Otra',
       birthDate: _day(json['birthDate']),
       attendingSince: _day(json['attendingSince']),
       memberSince: _day(json['memberSince']),
@@ -165,7 +159,19 @@ class DataRequest {
   final String? answer;
 }
 
+/// What the office confirmed, never what someone said of themselves. Null while
+/// there is nothing.
+String? relationNamed(Object? code) => switch (code) {
+  'NEWCOMER' => 'Nuevo congregante',
+  'RECOGNIZED' => 'Congregante',
+  'MEMBER' => 'Miembro',
+  'INACTIVE' => 'Inactivo',
+  _ => null,
+};
+
 class OwnData {
+  String get relation => official?.membership ?? 'Por confirmar';
+
   const OwnData({
     this.personal,
     this.official,

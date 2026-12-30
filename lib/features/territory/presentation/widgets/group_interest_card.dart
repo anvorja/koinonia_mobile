@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/dates/church_dates.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/attempt.dart';
+import '../../../../core/widgets/check_field.dart';
 import '../../../../core/widgets/labeled_field.dart';
 import '../../domain/entities/territory.dart';
 import '../providers/territory_providers.dart';
@@ -20,11 +21,17 @@ class GroupInterestCard extends ConsumerStatefulWidget {
 
 class _GroupInterestCardState extends ConsumerState<GroupInterestCard>
     with Attempt {
-  Future<void> _change({required bool wanted}) => attempt(() async {
+  Future<void> _change({
+    required bool wanted,
+    bool near = false,
+    bool stepFree = false,
+  }) => attempt(() async {
     final territory = ref.read(territoryRepositoryProvider);
     final container = ProviderScope.containerOf(context, listen: false);
     try {
-      await (wanted ? territory.want() : territory.stopWanting());
+      await (wanted
+          ? territory.want(near: near, stepFree: stepFree)
+          : territory.stopWanting());
     } finally {
       container.invalidate(groupInterestProvider);
     }
@@ -66,6 +73,24 @@ class _GroupInterestCardState extends ConsumerState<GroupInterestCard>
               'lista.',
             ),
             if (interest.area case final area?) _Area(area),
+            CheckField(
+              label: 'Necesito un lugar cerca de mi casa',
+              value: interest.near,
+              onChanged: (near) => _change(
+                wanted: true,
+                near: near,
+                stepFree: interest.stepFree,
+              ),
+            ),
+            CheckField(
+              label: 'Necesito un lugar sin escaleras',
+              value: interest.stepFree,
+              onChanged: (stepFree) => _change(
+                wanted: true,
+                near: interest.near,
+                stepFree: stepFree,
+              ),
+            ),
           ],
           if (error case final error?) FormError(error),
           if (since == null)

@@ -1,4 +1,5 @@
 import '../../../auth/domain/entities/church_role.dart';
+import '../../../privacy/domain/entities/own_data.dart';
 
 /// A role that someone has now.
 class HeldRole {
@@ -70,6 +71,7 @@ class OfficePerson {
     this.closed = false,
     this.closedReason,
     this.undoUntil,
+    this.relation,
   });
 
   factory OfficePerson.fromJson(Map<String, dynamic> json) => OfficePerson(
@@ -84,6 +86,7 @@ class OfficePerson {
     ],
     self: json['self'] as bool,
     superAdmin: json['superAdmin'] as bool,
+    relation: relationNamed(json['relation']),
     reason: (json['suspension'] as Map<String, dynamic>?)?['reason'] as String?,
     closed: json['closed'] as bool? ?? false,
     closedReason:
@@ -109,6 +112,9 @@ class OfficePerson {
 
   /// Nobody can change this account.
   final bool superAdmin;
+
+  /// With the church, as the office confirmed it. Null while there is nothing.
+  final String? relation;
 
   /// Why it is suspended.
   final String? reason;

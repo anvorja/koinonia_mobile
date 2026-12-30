@@ -49,6 +49,9 @@ enum Closeness {
   final String label;
   final String title;
 
+  /// For who looks from any place: there is no block of their own.
+  String get distance => this == steps ? '100 m' : label;
+
   double zoomFor(double side, double latitude) =>
       zoomAround(meters, side, latitude);
 }
@@ -60,6 +63,45 @@ double zoomAround(num meters, double side, double latitude) {
   final room = max(side - 48, 1);
   final width = metersPerPixel * cos(latitude * pi / 180) * room;
   return min(17, log(width / (2 * meters)) / ln2);
+}
+
+const _metersPerDegree = 111195;
+
+double _narrowing(double latitude) => cos(latitude * pi / 180);
+
+/// In a straight line. Within a city, the curve of the earth changes nothing.
+double metersBetween(Place one, Place other) {
+  final north = other.latitude - one.latitude;
+  final east =
+      (other.longitude - one.longitude) *
+      _narrowing((one.latitude + other.latitude) / 2);
+  return _metersPerDegree * sqrt(north * north + east * east);
+}
+
+/// The edge of everything at this distance, as a closed line.
+List<Place> ringAround(Place center, num meters) {
+  const steps = 72;
+  final tall = meters / _metersPerDegree;
+  final wide = tall / _narrowing(center.latitude);
+  return [
+    for (var step = 0; step <= steps; step++)
+      if (2 * pi * (step % steps) / steps case final angle)
+        Place(
+          center.latitude + tall * sin(angle),
+          center.longitude + wide * cos(angle),
+        ),
+  ];
+}
+
+/// Those at this distance or less, from near to far.
+List<Neighbour> nearTo(List<Neighbour> people, Place center, num meters) {
+  final away = {
+    for (final each in people) each: metersBetween(center, each.point),
+  };
+  return [
+    for (final each in people)
+      if (away[each]! <= meters) each,
+  ]..sort((one, other) => away[one]!.compareTo(away[other]!));
 }
 
 /// What someone still has to do before searching.

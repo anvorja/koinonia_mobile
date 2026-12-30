@@ -21,6 +21,8 @@ class AreaMapView {
     this.found = const [],
     this.selected,
     this.onSelect,
+    this.onPlace,
+    this.area,
     this.onMove,
     this.onReady,
   });
@@ -37,6 +39,12 @@ class AreaMapView {
   final List<Neighbour> found;
   final Place? selected;
   final ValueChanged<Place?>? onSelect;
+
+  /// With it, touching the map chooses a place and not a person.
+  final ValueChanged<Place>? onPlace;
+
+  /// What is around a chosen place, drawn under the people.
+  final ({Place center, int meters})? area;
 
   /// The middle of the map and how near it looks.
   final void Function(Place center, double zoom)? onMove;
@@ -69,6 +77,12 @@ class _AreaMapState extends State<_AreaMap> {
 
   static LatLng _at(Place place) => LatLng(place.latitude, place.longitude);
 
+  static const _isPolygon = [
+    '==',
+    ['geometry-type'],
+    'Polygon',
+  ];
+
   MapLibreMapController? _map;
   bool _drawn = false;
 
@@ -78,7 +92,7 @@ class _AreaMapState extends State<_AreaMap> {
     final view = widget.view;
     // The new style comes empty, and is drawn when it is ready.
     if (old.view.style != view.style) _drawn = false;
-    if (old.view.zoom != view.zoom) {
+    if (old.view.zoom != view.zoom || old.view.start != view.start) {
       unawaited(
         _map?.moveCamera(
           CameraUpdate.newLatLngZoom(_at(view.start), view.zoom),
@@ -89,6 +103,9 @@ class _AreaMapState extends State<_AreaMap> {
         (!identical(old.view.found, view.found) ||
             old.view.selected != view.selected)) {
       unawaited(_quietly(() => _map!.setGeoJsonSource('people', _people())));
+    }
+    if (_drawn && old.view.area != view.area) {
+      unawaited(_quietly(() => _map!.setGeoJsonSource('area', _area())));
     }
   }
 
@@ -116,6 +133,28 @@ class _AreaMapState extends State<_AreaMap> {
         'properties': properties,
       };
 
+  Map<String, dynamic> _area() {
+    final area = widget.view.area;
+    return _collection([
+      if (area != null) ...[
+        {
+          'type': 'Feature',
+          'geometry': {
+            'type': 'Polygon',
+            'coordinates': [
+              [
+                for (final each in ringAround(area.center, area.meters))
+                  [each.longitude, each.latitude],
+              ],
+            ],
+          },
+          'properties': const <String, Object>{},
+        },
+        _feature(area.center, const {}),
+      ],
+    ]);
+  }
+
   Map<String, dynamic> _people() {
     final counts = <Place, int>{};
     for (final each in widget.view.found) {
@@ -142,6 +181,41 @@ class _AreaMapState extends State<_AreaMap> {
     final text = dark ? '#f2f3f3' : '#0c0d0d';
     final halo = dark ? '#070808' : '#ffffff';
     const chosen = ['get', 'selected'];
+    await map.addGeoJsonSource('area', _area());
+    await map.addFillLayer(
+      'area',
+      'area',
+      FillLayerProperties(fillColor: text, fillOpacity: 0.08),
+      filter: _isPolygon,
+      enableInteraction: false,
+    );
+    await map.addLineLayer(
+      'area',
+      'area-edge',
+      LineLayerProperties(
+        lineColor: text,
+        lineWidth: 2,
+        lineDasharray: const [2, 2],
+      ),
+      filter: _isPolygon,
+      enableInteraction: false,
+    );
+    await map.addCircleLayer(
+      'area',
+      'area-center',
+      CircleLayerProperties(
+        circleColor: text,
+        circleRadius: 7,
+        circleStrokeColor: halo,
+        circleStrokeWidth: 3,
+      ),
+      filter: const [
+        '==',
+        ['geometry-type'],
+        'Point',
+      ],
+      enableInteraction: false,
+    );
     await map.addGeoJsonSource('people', _people());
     if (home != null) {
       await map.addGeoJsonSource(
@@ -219,6 +293,7 @@ class _AreaMapState extends State<_AreaMap> {
     _drawn = true;
     // They may have arrived while the layers were being added.
     await map.setGeoJsonSource('people', _people());
+    await map.setGeoJsonSource('area', _area());
   }
 
   Future<void> _choose(Offset point) async {
@@ -277,7 +352,10 @@ class _AreaMapState extends State<_AreaMap> {
         Place(camera.target.latitude, camera.target.longitude),
         camera.zoom,
       ),
-      onMapClick: (point, _) => unawaited(_choose(Offset(point.x, point.y))),
+      onMapClick: (point, at) => switch (widget.view.onPlace) {
+        final place? => place(Place(at.latitude, at.longitude)),
+        null => unawaited(_choose(Offset(point.x, point.y))),
+      },
     );
   }
 }

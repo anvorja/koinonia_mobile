@@ -15,6 +15,7 @@ class Account {
     this.reviewsPrayers = false,
     this.approvesGroups = false,
     this.seesCoverage = false,
+    this.seesDistribution = false,
     this.organizesService = false,
     this.clearsVolunteers = false,
     this.welcomesPeople = false,
@@ -41,6 +42,7 @@ class Account {
     reviewsPrayers: json['reviewsPrayers'] as bool? ?? false,
     approvesGroups: json['approvesGroups'] as bool? ?? false,
     seesCoverage: json['seesCoverage'] as bool? ?? false,
+    seesDistribution: json['seesDistribution'] as bool? ?? false,
     organizesService: json['organizesService'] as bool? ?? false,
     clearsVolunteers: json['clearsVolunteers'] as bool? ?? false,
     welcomesPeople: json['welcomesPeople'] as bool? ?? false,
@@ -93,6 +95,9 @@ class Account {
   /// Sees how many people wait for a group, in their sector or in all the city.
   final bool seesCoverage;
 
+  /// Sees how many people live in each comuna, never who.
+  final bool seesDistribution;
+
   /// Leads a ministry, or is a pastor.
   final bool organizesService;
 
@@ -122,6 +127,7 @@ class Account {
       reviewsPrayers ||
       approvesGroups ||
       seesCoverage ||
+      seesDistribution ||
       clearsVolunteers ||
       welcomesPeople ||
       caresAtHome ||

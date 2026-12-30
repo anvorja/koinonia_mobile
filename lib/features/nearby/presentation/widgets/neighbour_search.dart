@@ -10,6 +10,7 @@ import 'area_map.dart';
 import 'map_frame.dart';
 import 'map_legend.dart';
 import 'neighbour_list.dart';
+import 'range_choice.dart';
 
 class NeighbourSearch extends ConsumerStatefulWidget {
   const NeighbourSearch({super.key, required this.home});
@@ -43,40 +44,18 @@ class _NeighbourSearchState extends ConsumerState<NeighbourSearch> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     final value = ref.watch(neighboursProvider(_within));
     final result = value.value;
     final found = result?.found ?? _nobody;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Hasta qué distancia', style: theme.textTheme.labelLarge),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 6,
-          children: [
-            for (final each in Closeness.values)
-              ChoiceChip(
-                label: Text(each.label),
-                selected: each == _within,
-                showCheckmark: false,
-                side: BorderSide(
-                  color: each == _within ? colors.primary : colors.outline,
-                ),
-                backgroundColor: colors.surface,
-                selectedColor: colors.primary,
-                labelStyle: theme.textTheme.labelMedium?.copyWith(
-                  color: each == _within ? colors.onPrimary : colors.onSurface,
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-                onSelected: (_) => setState(() {
-                  _within = each;
-                  _selected = null;
-                }),
-              ),
-          ],
+        RangeChoice(
+          value: _within,
+          onChanged: (each) => setState(() {
+            _within = each;
+            _selected = null;
+          }),
         ),
         const SizedBox(height: 20),
         MapFrame(

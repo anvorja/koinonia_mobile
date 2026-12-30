@@ -6,9 +6,11 @@ abstract interface class TerritoryRepository {
 
   Future<GroupInterest> interest();
 
-  Future<void> want();
+  Future<void> want({required bool near, required bool stepFree});
 
   Future<void> stopWanting();
 
   Future<TerritorialSummary> summary();
+
+  Future<Distribution> distribution();
 }
