@@ -27,5 +27,6 @@ abstract interface class AssistantRepository {
     required bool open,
     required String model,
     required int dollars,
+    required bool testing,
   });
 }

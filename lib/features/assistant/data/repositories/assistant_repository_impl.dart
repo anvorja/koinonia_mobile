@@ -60,10 +60,12 @@ class AssistantRepositoryImpl implements AssistantRepository {
     required bool open,
     required String model,
     required int dollars,
+    required bool testing,
   }) => _api.put<Object?>(_control, {
     'open': open,
     'model': model,
     'dollars': dollars,
+    'testing': testing,
     'version': seen.version,
   });
 }

@@ -17,6 +17,7 @@ class AssistantSettings extends StatefulWidget {
 
 class _AssistantSettingsState extends State<AssistantSettings> with Attempt {
   late bool _open = widget.control.open;
+  late bool _testing = widget.control.testing;
   late String _model = widget.control.model;
   late final _dollars = TextEditingController(
     text: '${widget.control.dollars}',
@@ -36,6 +37,7 @@ class _AssistantSettingsState extends State<AssistantSettings> with Attempt {
 
   bool get _changed =>
       _open != widget.control.open ||
+      _testing != widget.control.testing ||
       _model != widget.control.model ||
       _most != widget.control.dollars;
 
@@ -49,6 +51,7 @@ class _AssistantSettingsState extends State<AssistantSettings> with Attempt {
           open: _open,
           model: _model,
           dollars: most,
+          testing: _testing,
         ),
       ),
     );
@@ -99,6 +102,19 @@ class _AssistantSettingsState extends State<AssistantSettings> with Attempt {
             blocked ??
                 'Mientras esté cerrado, solo tú puedes preguntar, para '
                     'probarlo.',
+          ),
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          value: _testing,
+          onChanged: (testing) => setState(() => _testing = testing),
+          title: const Text('Modo de prueba'),
+          subtitle: Text(
+            _testing
+                ? 'Solo para ti: preguntas sin límites ni pausas. El tope de '
+                      'dinero sigue. Apágalo cuando termines de probar.'
+                : 'Te aplican los mismos límites y pausas que a los demás. '
+                      'Enciéndelo para probar sin que te frene.',
           ),
         ),
         const SizedBox(height: 12),

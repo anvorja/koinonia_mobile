@@ -140,7 +140,8 @@ class _Assistant implements AssistantRepository {
     required bool open,
     required String model,
     required int dollars,
-  }) async => sent.add((open, model, dollars, seen.version));
+    required bool testing,
+  }) async => sent.add((open, model, dollars, testing, seen.version));
 }
 
 class _Privacy implements PrivacyRepository {
@@ -371,8 +372,10 @@ void main() {
     expect(find.textContaining('12 preguntas'), findsOneWidget);
     await write(tester, '15');
     await press(tester, 'Abierto a la comunidad');
+    await press(tester, 'Modo de prueba');
+    expect(find.textContaining('sin límites ni pausas'), findsOneWidget);
     await press(tester, 'Guardar cambios');
-    expect(assistant.sent, [(true, 'CLAUDE_HAIKU', 15, 4)]);
+    expect(assistant.sent, [(true, 'CLAUDE_HAIKU', 15, true, 4)]);
   });
 
   testWidgets('sin la política o sin la clave no se puede abrir', (
@@ -385,7 +388,9 @@ void main() {
       prepare: (assistant) => assistant.settings = _control(policyReady: false),
     );
     await press(tester, 'Desbloquear');
-    SwitchListTile open() => tester.widget(find.byType(SwitchListTile));
+    SwitchListTile open() => tester.widget(
+      find.widgetWithText(SwitchListTile, 'Abierto a la comunidad'),
+    );
     expect(open().onChanged, isNull);
     expect(find.textContaining('todavía no explica'), findsOneWidget);
     await tester.tap(find.text('DeepSeek Flash').first);

@@ -9,6 +9,7 @@ class AssistantControl {
     required this.policyReady,
     required this.spent,
     required this.options,
+    this.testing = false,
     this.today = 0,
     this.level = BudgetLevel.normal,
     this.days = const [],
@@ -20,6 +21,7 @@ class AssistantControl {
         open: json['open'] as bool,
         model: json['model'] as String,
         dollars: json['dollars'] as int,
+        testing: json['testing'] as bool? ?? false,
         version: json['version'] as int,
         policyReady: json['policyReady'] as bool,
         spent: (json['spent'] as num).toDouble(),
@@ -62,6 +64,9 @@ class AssistantControl {
 
   /// The most it may cost in a month.
   final int dollars;
+
+  /// Whether who runs the platform asks without limits of their own.
+  final bool testing;
   final int version;
 
   /// Whether the privacy policy already explains it.
