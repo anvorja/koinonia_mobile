@@ -128,6 +128,9 @@ class PlanZone {
   final int close;
 }
 
+/// A day when more homes would work, at the same hour.
+typedef OtherDay = ({GroupDay day, GroupRhythm rhythm, int homes});
+
 /// Quantities only. Each number of people is null when it is small.
 class GroupPlan {
   const GroupPlan({
@@ -137,6 +140,7 @@ class GroupPlan {
     required this.unplaced,
     required this.offered,
     required this.fit,
+    this.others = const [],
     required this.options,
     required this.zones,
     required this.scattered,
@@ -149,6 +153,15 @@ class GroupPlan {
     unplaced: json['unplaced'] as int?,
     offered: json['offered'] as int,
     fit: json['fit'] as int,
+    others: [
+      for (final item in json['others'] as List<dynamic>? ?? const [])
+        if (item case {'homes': final int homes})
+          (
+            day: GroupDay.values.firstWhere((each) => each.code == item['day']),
+            rhythm: GroupRhythm.of(item['rhythm']),
+            homes: homes,
+          ),
+    ],
     options: [
       for (final item in json['options'] as List<dynamic>)
         PlanOption.fromJson(item as Map<String, dynamic>),
@@ -167,6 +180,7 @@ class GroupPlan {
   final int? unplaced;
   final int offered;
   final int fit;
+  final List<OtherDay> others;
   final List<PlanOption> options;
   final List<PlanZone> zones;
   final int? scattered;

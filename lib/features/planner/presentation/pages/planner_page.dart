@@ -38,6 +38,9 @@ class _PlannerState extends ConsumerState<_Planner> with Attempt {
   GroupRhythm _rhythm = GroupRhythm.everyWeek;
   (PlanSearch, GroupPlan)? _found;
 
+  /// The fields keep what they had until they are built again.
+  int _tries = 0;
+
   Future<void> _search() {
     final search = PlanSearch(
       goal: _goal,
@@ -68,6 +71,7 @@ class _PlannerState extends ConsumerState<_Planner> with Attempt {
       Text(_goal.text),
       const SizedBox(height: 20),
       ChoiceField<GroupDay>(
+        key: ValueKey('day $_tries'),
         label: 'Día',
         value: _day,
         options: {for (final each in GroupDay.values) each: each.label},
@@ -79,6 +83,7 @@ class _PlannerState extends ConsumerState<_Planner> with Attempt {
         onChanged: (time) => setState(() => _time = time),
       ),
       ChoiceField<GroupRhythm>(
+        key: ValueKey('rhythm $_tries'),
         label: '¿Cada cuánto?',
         value: _rhythm,
         options: {for (final each in GroupRhythm.values) each: each.label},
@@ -94,7 +99,19 @@ class _PlannerState extends ConsumerState<_Planner> with Attempt {
       ),
       if (_found case (final search, final plan)) ...[
         const SizedBox(height: 28),
-        PlanResult(key: ObjectKey(plan), plan: plan, search: search),
+        PlanResult(
+          key: ObjectKey(plan),
+          plan: plan,
+          search: search,
+          onTry: (other) {
+            setState(() {
+              _day = other.day;
+              _rhythm = other.rhythm;
+              _tries++;
+            });
+            _search();
+          },
+        ),
       ],
     ],
   );
