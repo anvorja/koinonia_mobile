@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_appauth/flutter_appauth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:koinonia_mobile/core/config/app_config.dart';
@@ -41,6 +43,41 @@ class _AppAuth extends FlutterAppAuth {
       platformErrorDetails: FlutterAppAuthPlatformErrorDetails(),
     );
   }
+
+  int closed = 0;
+  @override
+  Future<EndSessionResponse> endSession(EndSessionRequest request) async {
+    closed++;
+    return EndSessionResponse(null);
+  }
+}
+
+/// The provider, or no connection at all.
+class _Provider implements HttpClientAdapter {
+  _Provider({this.offline = false});
+  final bool offline;
+  final asked = <String>[];
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    if (offline) throw Exception('offline');
+    asked.add('${options.method} ${options.uri} ${options.data ?? ''}'.trim());
+    return ResponseBody.fromString(
+      options.method == 'GET'
+          ? '{"revocation_endpoint":"https://id.test/revoke"}'
+          : '',
+      200,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
 }
 
 class _Identity implements IdentityClient {
@@ -88,6 +125,7 @@ void main() {
           identityClientId: 'app',
           mapUrl: 'https://koinonia.test',
         ),
+        Dio(),
       );
       expect(await client.signIn(secondFactor: second), isNull);
       // AppAuth has its own fields for these, and on Android it closes the app
@@ -125,6 +163,35 @@ void main() {
     expect(asked.additionalParameters, {'acr_values': '2'});
     asked = await ask(keycloak, second: false);
     expect(asked.additionalParameters, isEmpty);
+  });
+
+  test('signing out ends the session in the provider too', () async {
+    for (final offline in [false, true]) {
+      final appAuth = _AppAuth();
+      final provider = _Provider(offline: offline);
+      await OidcIdentityClient(
+        appAuth,
+        const AppConfig(
+          backendUrl: 'https://koinonia.test',
+          identityIssuer: 'https://id.test/pool',
+          identityClientId: 'app',
+          mapUrl: 'https://koinonia.test',
+        ),
+        Dio()..httpClientAdapter = provider,
+      ).signOut(_tokens('one'));
+      expect(
+        provider.asked,
+        offline
+            ? isEmpty
+            : [
+                'GET https://id.test/pool/.well-known/openid-configuration',
+                'POST https://id.test/revoke '
+                    '{token: refresh-one, client_id: app}',
+              ],
+      );
+      // The page is closed even without a connection to the rest.
+      expect(appAuth.closed, 1);
+    }
   });
 
   late _Identity identity;

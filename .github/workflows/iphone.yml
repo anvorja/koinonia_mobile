@@ -16,13 +16,8 @@ permissions:
 
 jobs:
   simulator:
-    name: Abrir en el iPhone (${{ matrix.mac }})
-    # El segundo trae una versión de iOS más antigua.
-    strategy:
-      fail-fast: false
-      matrix:
-        mac: [macos-latest, macos-15]
-    runs-on: ${{ matrix.mac }}
+    name: Abrir en el iPhone
+    runs-on: macos-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -91,7 +86,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: iphone-${{ matrix.mac }}
+          name: iphone
           path: |
             fotos
             koinonia-iphone.zip.enc

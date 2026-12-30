@@ -6,6 +6,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/koinonia_app.dart';
+import 'app/start_gate.dart';
 import 'core/error/app_failure.dart';
 import 'core/network/network_providers.dart';
 import 'features/auth/presentation/providers/auth_providers.dart';
@@ -18,21 +19,23 @@ Future<void> main() async {
       'DM Sans',
     ], await rootBundle.loadString('assets/fonts/OFL.txt'));
   });
+  runApp(const StartGate(prepare: _prepare));
+}
+
+Future<Widget> _prepare() async {
   await initializeDateFormatting('es_CO');
   final preferences = await SharedPreferencesWithCache.create(
     cacheOptions: const SharedPreferencesWithCacheOptions(),
   );
-  runApp(
-    ProviderScope(
-      retry: retryHealable,
-      overrides: [
-        preferencesProvider.overrideWithValue(preferences),
-        accessTokensProvider.overrideWith(
-          (ref) => ref.watch(sessionManagerProvider),
-        ),
-      ],
-      child: const KoinoniaApp(),
-    ),
+  return ProviderScope(
+    retry: retryHealable,
+    overrides: [
+      preferencesProvider.overrideWithValue(preferences),
+      accessTokensProvider.overrideWith(
+        (ref) => ref.watch(sessionManagerProvider),
+      ),
+    ],
+    child: const KoinoniaApp(),
   );
 }
 
