@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/dates/church_dates.dart';
+import '../../../../core/widgets/attempt.dart';
+import '../../../../core/widgets/labeled_field.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../../sharing/presentation/widgets/sharing_block.dart'
     show SharingBlock;
 import '../../domain/entities/assistant_control.dart';
+import '../providers/assistant_providers.dart';
 
 /// Cents are not enough: one question costs less than one.
 String _money(double dollars) =>
@@ -30,7 +34,26 @@ class AssistantSpend extends StatelessWidget {
         ),
         Text(
           '${(share * 100).round()} % del tope de ${control.dollars} dólares. '
-          'Al llegar, deja de responder hasta el mes siguiente.',
+          'Hoy van ${_money(control.today)}.',
+        ),
+        Text(switch (control.level) {
+          BudgetLevel.normal =>
+            'Al llegar al tope, la IA deja de usarse hasta el mes siguiente. '
+                'Las respuestas que no la necesitan siguen.',
+          BudgetLevel.alert =>
+            'Atención: ya se gastó más del 70 % del mes. Desde el 85 % cada '
+                'pregunta gasta menos.',
+          BudgetLevel.economy =>
+            'Modo de ahorro: ya se gastó más del 85 % del mes y cada pregunta '
+                'gasta menos.',
+          BudgetLevel.closed =>
+            'Se llegó al tope. Este mes solo se responde lo que no necesita la '
+                'IA.',
+        }),
+        Panel(
+          children: [
+            for (final each in control.options) _ModelMonth(control, each),
+          ],
         ),
         if (control.days.isEmpty)
           const Text('Todavía nadie ha preguntado.')
@@ -56,6 +79,59 @@ class AssistantSpend extends StatelessWidget {
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// What one model used this month, and what is left in its company.
+class _ModelMonth extends ConsumerStatefulWidget {
+  const _ModelMonth(this.control, this.option);
+
+  final AssistantControl control;
+  final ModelOption option;
+
+  @override
+  ConsumerState<_ModelMonth> createState() => _ModelMonthState();
+}
+
+class _ModelMonthState extends ConsumerState<_ModelMonth> with Attempt {
+  String? _balance;
+
+  Future<void> _see() => attempt(() async {
+    final option = widget.option;
+    final said = await ref
+        .read(assistantRepositoryProvider)
+        .balance(option.model);
+    _balance = said == null
+        ? '${option.company} no informa el saldo por este medio. Se mira en su '
+              'página.'
+        : 'Saldo: $said';
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final option = widget.option;
+    final month = widget.control.monthOf(
+      option.model,
+      toChurchTime(DateTime.now()),
+    );
+    return SharingBlock(
+      title: option.title,
+      facts: [
+        month.questions == 0
+            ? 'Sin preguntas este mes.'
+            : '${_money(month.cost)} este mes. Preguntas: ${month.questions}. '
+                  'Tokens: ${month.tokens}.',
+        ?_balance,
+      ],
+      actions: [
+        if (option.ready)
+          OutlinedButton(
+            onPressed: busy ? null : _see,
+            child: Text(busy ? 'Consultando…' : 'Ver saldo'),
+          ),
+        if (error case final error?) FormError(error),
       ],
     );
   }

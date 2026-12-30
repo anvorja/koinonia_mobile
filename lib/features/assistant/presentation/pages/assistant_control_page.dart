@@ -7,6 +7,7 @@ import '../../../../core/widgets/page_body.dart';
 import '../../../../core/widgets/sub_page.dart';
 import '../../../office/presentation/widgets/office_gate.dart';
 import '../providers/assistant_providers.dart';
+import '../widgets/assistant_guard.dart';
 import '../widgets/assistant_settings.dart';
 import '../widgets/assistant_spend.dart';
 
@@ -30,7 +31,9 @@ class _Control extends ConsumerWidget {
     void again() => ref.invalidate(assistantControlProvider);
     return SubPage(
       title: 'Manejar el asistente',
-      description: 'Quién responde, cuánto puede costar y cuánto ha costado.',
+      description:
+          'Quién responde, cuánto puede costar, cuánto ha costado y qué ha '
+          'rechazado.',
       onRefresh: () async => again(),
       children: switch (ref.watch(assistantControlProvider)) {
         AsyncValue(value: final control?) => [
@@ -44,6 +47,9 @@ class _Control extends ConsumerWidget {
           const SizedBox(height: 28),
           const SectionTitle('Gasto de este mes'),
           AssistantSpend(control),
+          const SizedBox(height: 28),
+          const SectionTitle('Cómo se cuida'),
+          AssistantGuard(control),
         ],
         AsyncValue(:final error?, isLoading: false) => [
           ErrorNotice(error: error, onRetry: again),

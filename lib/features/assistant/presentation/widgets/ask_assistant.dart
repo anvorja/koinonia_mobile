@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/dates/church_dates.dart';
 import '../../../../core/widgets/attempt.dart';
 import '../../../../core/widgets/labeled_field.dart';
 import '../../../../core/widgets/outside_button.dart';
@@ -33,7 +34,7 @@ class AskAssistant extends ConsumerStatefulWidget {
 }
 
 class _AskAssistantState extends ConsumerState<AskAssistant> with Attempt {
-  static const _min = 5;
+  static const _min = 2;
 
   final _text = TextEditingController();
   final _turns = <(String, Answer)>[];
@@ -47,48 +48,54 @@ class _AskAssistantState extends ConsumerState<AskAssistant> with Attempt {
   Future<void> _ask() async {
     FocusScope.of(context).unfocus();
     final question = _text.text.trim();
-    await attempt(() async {
+    final done = await attempt(() async {
       final answer = await ref.read(assistantRepositoryProvider).ask(question);
       if (!mounted) return;
       _turns.insert(0, (question, answer));
       _text.clear();
     });
+    // It may have been paused just now.
+    if (!done && mounted) ref.invalidate(assistantProvider);
   }
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      LabeledField(
-        label: 'Tu pregunta',
-        controller: _text,
-        help:
-            'No escribas nombres, direcciones ni asuntos privados. Cada '
-            'pregunta va sola: no recuerda la anterior.',
-        maxLength: 500,
-        maxLines: 5,
-      ),
-      if (_turns.isEmpty) ...[
-        Wrap(
-          spacing: 8,
-          children: [
-            for (final each in _examples)
-              ActionChip(
-                label: Text(each),
-                onPressed: busy ? null : () => _text.text = each,
-              ),
-          ],
+      if (widget.assistant.pausedUntil case final until?)
+        _Paused(until)
+      else ...[
+        LabeledField(
+          label: 'Tu pregunta',
+          controller: _text,
+          help:
+              'No escribas nombres, direcciones ni asuntos privados. Cada '
+              'pregunta va sola: no recuerda la anterior.',
+          maxLength: 500,
+          maxLines: 5,
         ),
-        const SizedBox(height: 12),
+        if (_turns.isEmpty) ...[
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final each in _examples)
+                ActionChip(
+                  label: Text(each),
+                  onPressed: busy ? null : () => _text.text = each,
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (error case final error?) FormError(error),
+        ListenableBuilder(
+          listenable: _text,
+          builder: (_, _) => FilledButton(
+            onPressed: busy || _text.text.trim().length < _min ? null : _ask,
+            child: Text(busy ? 'Buscando la respuesta…' : 'Preguntar'),
+          ),
+        ),
       ],
-      if (error case final error?) FormError(error),
-      ListenableBuilder(
-        listenable: _text,
-        builder: (_, _) => FilledButton(
-          onPressed: busy || _text.text.trim().length < _min ? null : _ask,
-          child: Text(busy ? 'Buscando la respuesta…' : 'Preguntar'),
-        ),
-      ),
       if (_turns.isNotEmpty) ...[
         const SizedBox(height: 24),
         Semantics(
@@ -108,14 +115,55 @@ class _AskAssistantState extends ConsumerState<AskAssistant> with Attempt {
       ],
       const SizedBox(height: 24),
       Text(
-        'Responde ${widget.assistant.title}, de ${widget.assistant.company}. '
-        'Puede equivocarse: si es importante, pregunta a una persona. Koinonía '
-        'no guarda lo que preguntas aquí.',
+        'Solo muestra textos que la iglesia aprobó. Cuando no lo tiene claro, '
+        '${widget.assistant.title}, de ${widget.assistant.company}, elige cuál '
+        'responde tu pregunta y puede equivocarse: si es importante, pregunta '
+        'a una persona. Koinonía no guarda lo que preguntas aquí.',
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
           color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
       ),
     ],
+  );
+}
+
+/// Only the questions wait: the number for a danger is still here.
+class _Paused extends StatelessWidget {
+  const _Paused(this.until);
+
+  final DateTime until;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
+      children: [
+        const SectionTitle('El asistente está en pausa'),
+        const Text(
+          'Hiciste varias preguntas que no son sobre la iglesia ni sobre '
+          'Koinonía. Lo demás de Koinonía funciona igual.',
+        ),
+        Text(
+          'Podrás volver a preguntar: ${formatDay(until)}, '
+          '${formatTime(until)}',
+        ),
+        const Text('Si tú u otra persona está en peligro, llama al 123.'),
+        const _Call(),
+      ],
+    ),
+  );
+}
+
+class _Call extends StatelessWidget {
+  const _Call();
+
+  @override
+  Widget build(BuildContext context) => const OutsideButton(
+    label: 'Llamar al 123',
+    link: 'tel:123',
+    failure: 'No pudimos abrir el teléfono. Marca 123.',
   );
 }
 
@@ -139,12 +187,7 @@ class _Turn extends StatelessWidget {
       if (answer.source case final source?) 'Lo dice: $source',
     ],
     actions: [
-      if (answer.kind == AnswerKind.danger)
-        const OutsideButton(
-          label: 'Llamar al 123',
-          link: 'tel:123',
-          failure: 'No pudimos abrir el teléfono. Marca 123.',
-        ),
+      if (answer.kind == AnswerKind.danger) const _Call(),
       if (answer.kind == AnswerKind.unknown && mayForward) _Forward(question),
     ],
   );

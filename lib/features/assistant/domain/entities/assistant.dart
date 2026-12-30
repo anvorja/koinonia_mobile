@@ -8,6 +8,7 @@ class Assistant {
     this.need,
     this.title = '',
     this.company = '',
+    this.pausedUntil,
     this.requests = const [],
   });
 
@@ -19,6 +20,10 @@ class Assistant {
     },
     title: json['title'] as String,
     company: json['company'] as String,
+    pausedUntil: switch (json['pausedUntil']) {
+      final String until => DateTime.parse(until),
+      _ => null,
+    },
     requests: [
       for (final each in json['requests'] as List<dynamic>)
         SentQuestion.fromJson(each as Map<String, dynamic>),
@@ -31,6 +36,9 @@ class Assistant {
   /// The model that answers now, and the company that runs it.
   final String title;
   final String company;
+
+  /// Null when this person may ask now.
+  final DateTime? pausedUntil;
   final List<SentQuestion> requests;
 }
 

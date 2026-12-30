@@ -19,6 +19,9 @@ abstract interface class AssistantRepository {
   /// Who answers, whether it is open and what it costs.
   Future<AssistantControl> control();
 
+  /// Asked to its company now. Null when the company never says it.
+  Future<String?> balance(String model);
+
   Future<void> configure(
     AssistantControl seen, {
     required bool open,

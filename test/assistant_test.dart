@@ -56,6 +56,13 @@ AssistantControl _control({bool policyReady = true}) =>
       'version': 4,
       'policyReady': policyReady,
       'spent': 2.5,
+      'today': 0.01,
+      'level': 'ECONOMY',
+      'totals': [
+        {'day': '2026-12-28', 'what': 'PROMPT_INJECTION', 'amount': 4},
+        {'day': '2026-12-29', 'what': 'PROMPT_INJECTION', 'amount': 3},
+        {'day': '2026-12-29', 'what': 'OUT_OF_SCOPE', 'amount': 10},
+      ],
       'options': [
         {
           'model': 'CLAUDE_HAIKU',
@@ -115,6 +122,12 @@ class _Assistant implements AssistantRepository {
       sent.add((question.id, words, question.version));
   @override
   Future<AssistantControl> control() async => settings;
+  @override
+  Future<String?> balance(String model) async {
+    sent.add('balance $model');
+    return null;
+  }
+
   @override
   Future<void> configure(
     AssistantControl seen, {
@@ -225,6 +238,43 @@ void main() {
     expect(find.text('Enviar a una persona de la iglesia'), findsNothing);
   });
 
+  testWidgets('en pausa dice hasta cuándo y deja a la mano el 123', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      prepare: (assistant) => assistant.now = Assistant.fromJson(const {
+        'need': null,
+        'title': 'Claude Haiku 5.5',
+        'company': 'Anthropic',
+        'pausedUntil': '2030-01-05T20:40:00Z',
+        'requests': <dynamic>[],
+      }),
+    );
+    expect(find.text('El asistente está en pausa'), findsOneWidget);
+    expect(find.textContaining('3:40'), findsOneWidget);
+    expect(find.text('Tu pregunta'), findsNothing);
+    expect(find.text('Llamar al 123'), findsOneWidget);
+  });
+
+  testWidgets('el superadministrador ve cómo se cuida y pide el saldo', (
+    tester,
+  ) async {
+    final assistant = await show(
+      tester,
+      page: const AssistantControlPage(),
+      role: 'SUPER_ADMIN',
+    );
+    await press(tester, 'Desbloquear');
+    expect(find.textContaining('Modo de ahorro'), findsOneWidget);
+    expect(find.text('17'), findsOneWidget);
+    expect(find.text('7'), findsOneWidget);
+    // Only the company that has a key can be asked.
+    await press(tester, 'Ver saldo');
+    expect(assistant.sent, ['balance CLAUDE_HAIKU']);
+    expect(find.textContaining('Anthropic no informa'), findsOneWidget);
+  });
+
   testWidgets('el superadministrador lo prueba y no pregunta a la iglesia', (
     tester,
   ) async {
@@ -315,7 +365,8 @@ void main() {
     SwitchListTile open() => tester.widget(find.byType(SwitchListTile));
     expect(open().onChanged, isNull);
     expect(find.textContaining('todavía no explica'), findsOneWidget);
-    await press(tester, 'DeepSeek Flash');
+    await tester.tap(find.text('DeepSeek Flash').first);
+    await tester.pumpAndSettle();
     expect(find.textContaining('Falta la clave de DeepSeek.'), findsOne);
   });
 

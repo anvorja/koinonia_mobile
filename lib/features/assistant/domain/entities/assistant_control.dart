@@ -9,7 +9,10 @@ class AssistantControl {
     required this.policyReady,
     required this.spent,
     required this.options,
+    this.today = 0,
+    this.level = BudgetLevel.normal,
     this.days = const [],
+    this.totals = const {},
   });
 
   factory AssistantControl.fromJson(Map<String, dynamic> json) =>
@@ -20,6 +23,13 @@ class AssistantControl {
         version: json['version'] as int,
         policyReady: json['policyReady'] as bool,
         spent: (json['spent'] as num).toDouble(),
+        today: (json['today'] as num? ?? 0).toDouble(),
+        level: switch (json['level']) {
+          'ALERT' => BudgetLevel.alert,
+          'ECONOMY' => BudgetLevel.economy,
+          'CLOSED' => BudgetLevel.closed,
+          _ => BudgetLevel.normal,
+        },
         options: [
           for (final each in json['options'] as List<dynamic>)
             ModelOption.fromJson(each as Map<String, dynamic>),
@@ -28,7 +38,22 @@ class AssistantControl {
           for (final each in json['days'] as List<dynamic>)
             SpentDay.fromJson(each as Map<String, dynamic>),
         ],
+        totals: _add(json['totals'] as List<dynamic>? ?? const []),
       );
+
+  /// The totals of every day, together.
+  static Map<String, int> _add(List<dynamic> days) {
+    final all = <String, int>{};
+    for (final each in days.cast<Map<String, dynamic>>()) {
+      final amount = each['amount'] as int;
+      all.update(
+        each['what'] as String,
+        (before) => before + amount,
+        ifAbsent: () => amount,
+      );
+    }
+    return all;
+  }
 
   static const maxDollars = 100;
 
@@ -42,8 +67,35 @@ class AssistantControl {
   /// Whether the privacy policy already explains it.
   final bool policyReady;
   final double spent;
+  final double today;
+  final BudgetLevel level;
   final List<ModelOption> options;
   final List<SpentDay> days;
+
+  /// How the questions of the last 30 days ended. Never who asked.
+  final Map<String, int> totals;
+
+  int count(List<String> kinds) =>
+      kinds.fold(0, (all, kind) => all + (totals[kind] ?? 0));
+
+  /// What one model used in the month of [now].
+  ({int questions, int tokens, double cost}) monthOf(
+    String model,
+    DateTime now,
+  ) {
+    var (questions, tokens, cost) = (0, 0, 0.0);
+    for (final each in days) {
+      if (each.model != model ||
+          each.day.year != now.year ||
+          each.day.month != now.month) {
+        continue;
+      }
+      questions += each.questions;
+      tokens += each.tokens;
+      cost += each.cost;
+    }
+    return (questions: questions, tokens: tokens, cost: cost);
+  }
 
   String titleOf(String model) =>
       options.where((each) => each.model == model).firstOrNull?.title ?? model;
@@ -60,6 +112,9 @@ class AssistantControl {
         : 'La política de datos todavía no explica el asistente.';
   }
 }
+
+/// How much of the month is left to spend.
+enum BudgetLevel { normal, alert, economy, closed }
 
 class ModelOption {
   const ModelOption({
@@ -96,6 +151,7 @@ class SpentDay {
     required this.questions,
     required this.useless,
     required this.cost,
+    this.tokens = 0,
   });
 
   factory SpentDay.fromJson(Map<String, dynamic> json) => SpentDay(
@@ -104,6 +160,7 @@ class SpentDay {
     questions: json['questions'] as int,
     useless: json['useless'] as int,
     cost: (json['cost'] as num).toDouble(),
+    tokens: (json['read'] as int) + (json['written'] as int),
   );
 
   final DateTime day;
@@ -113,4 +170,7 @@ class SpentDay {
   /// Those that nobody got an answer for.
   final int useless;
   final double cost;
+
+  /// Read and written.
+  final int tokens;
 }

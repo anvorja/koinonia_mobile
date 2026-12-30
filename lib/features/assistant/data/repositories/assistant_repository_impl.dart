@@ -47,6 +47,14 @@ class AssistantRepositoryImpl implements AssistantRepository {
       AssistantControl.fromJson(await _api.get(_control));
 
   @override
+  Future<String?> balance(String model) async {
+    final json = await _api.get<Map<String, dynamic>>(
+      '$_control/balance?model=$model',
+    );
+    return json['balance'] as String?;
+  }
+
+  @override
   Future<void> configure(
     AssistantControl seen, {
     required bool open,
