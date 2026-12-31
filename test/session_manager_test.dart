@@ -87,6 +87,7 @@ class _Identity implements IdentityClient {
   int refreshes = 0;
   bool signOutFails = false;
   int signOuts = 0;
+  int revoked = 0;
   @override
   Future<SessionTokens?> signIn({bool secondFactor = false}) async => null;
   SessionTokens? changed;
@@ -96,6 +97,12 @@ class _Identity implements IdentityClient {
   Future<SessionTokens?> refresh(SessionTokens tokens) {
     refreshes++;
     return renewal.future;
+  }
+
+  @override
+  Future<void> revoke(SessionTokens tokens) async {
+    revoked++;
+    if (signOutFails) throw Exception('offline');
   }
 
   @override
@@ -289,6 +296,17 @@ void main() {
     identity.changed = _tokens('new');
     expect(await session.changePassword(), isTrue);
     expect(await session.current(), 'new');
+  });
+
+  test('expelling opens no page, and works without connection', () async {
+    final store = _Store(_tokens('valid'));
+    await manager(store).expel();
+    expect(store.saved, isNull);
+    expect((identity.revoked, identity.signOuts), (1, 0));
+    identity.signOutFails = true;
+    final other = _Store(_tokens('valid'));
+    await manager(other).expel();
+    expect(other.saved, isNull);
   });
 
   test('signing out works without connection', () async {

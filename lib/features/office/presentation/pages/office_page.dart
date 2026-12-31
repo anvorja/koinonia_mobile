@@ -113,6 +113,14 @@ class _Panel extends ConsumerWidget {
                 text: 'Abrirlo o cerrarlo, quién responde y cuánto cuesta',
                 onTap: () => context.go('/perfil/administracion/asistente'),
               ),
+            if (account.technical)
+              LinkRow(
+                icon: Icons.backup_outlined,
+                title: 'Historial de respaldos',
+                text: 'Quién copió los datos y desde dónde',
+                onTap: () =>
+                    context.go('/perfil/administracion/historial-de-respaldos'),
+              ),
             if (account.editsAgenda)
               LinkRow(
                 icon: Icons.edit_calendar_outlined,

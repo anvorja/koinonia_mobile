@@ -1,8 +1,10 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/error/app_failure.dart';
 import '../../../notices/presentation/providers/push_providers.dart';
 import '../../domain/entities/account.dart';
+import '../../domain/repositories/auth_repository.dart';
 import '../providers/auth_providers.dart';
 
 /// Changes when someone signs in or out, so personal data is read again.
@@ -15,6 +17,18 @@ class SessionChanges extends Notifier<int> {
   int build() => 0;
 
   void notify() => state++;
+}
+
+/// The lock of the phone changed, and their session was closed for it.
+final lockChangedProvider = NotifierProvider<LockChanged, bool>(
+  LockChanged.new,
+);
+
+class LockChanged extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set({required bool changed}) => state = changed;
 }
 
 final authControllerProvider = AsyncNotifierProvider<AuthController, Account?>(
@@ -41,6 +55,23 @@ class AuthController extends AsyncNotifier<Account?> {
   Future<Account?> build() async {
     ref.watch(sessionChangesProvider);
     final repository = ref.watch(authRepositoryProvider);
+    final guard = ref.watch(lockGuardProvider);
+    // Someone may add a finger while the app is behind.
+    final listener = AppLifecycleListener(
+      onShow: () async {
+        if (await repository.hasSession() &&
+            await guard.changed() &&
+            ref.mounted) {
+          ref.read(sessionChangesProvider.notifier).notify();
+        }
+      },
+    );
+    ref.onDispose(listener.dispose);
+    final changed = await guard.changed();
+    if (changed && await repository.hasSession()) await _expel(repository);
+    if (ref.mounted) {
+      ref.read(lockChangedProvider.notifier).set(changed: changed);
+    }
     if (!await repository.hasSession()) return null;
     try {
       return await repository.fetchAccount();
@@ -50,9 +81,23 @@ class AuthController extends AsyncNotifier<Account?> {
     }
   }
 
+  Future<void> _expel(AuthRepository repository) async {
+    try {
+      // It needs the session, and must not leave them inside while it waits.
+      await ref
+          .read(pushRepositoryProvider)
+          .turnOff()
+          .timeout(const Duration(seconds: 3));
+    } on Exception {
+      // The notices say nothing private.
+    }
+    await repository.expel();
+  }
+
   Future<void> signIn({bool secondFactor = false}) async {
     final repository = ref.read(authRepositoryProvider);
     if (await repository.signIn(secondFactor: secondFactor)) {
+      await ref.read(lockGuardProvider).remember();
       ref.read(sessionChangesProvider.notifier).notify();
     }
   }
@@ -61,13 +106,16 @@ class AuthController extends AsyncNotifier<Account?> {
     // While there is still a session to tell the server.
     await ref.read(pushRepositoryProvider).turnOff();
     await ref.read(authRepositoryProvider).signOut();
+    await ref.read(lockGuardProvider).forget();
     ref.read(sessionChangesProvider.notifier).notify();
   }
 
   Future<void> changePassword() async {
     await ref.read(pushRepositoryProvider).turnOff();
     try {
-      await ref.read(authRepositoryProvider).changePassword();
+      if (await ref.read(authRepositoryProvider).changePassword()) {
+        await ref.read(lockGuardProvider).remember();
+      }
     } finally {
       // Whatever happened, who is there may be another one now.
       ref.read(sessionChangesProvider.notifier).notify();

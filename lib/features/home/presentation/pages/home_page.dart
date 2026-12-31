@@ -11,6 +11,7 @@ import '../../../auth/domain/entities/account.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../auth/presentation/widgets/second_factor_notice.dart';
 import '../../../auth/presentation/widgets/sign_in_button.dart';
+import '../../../auth/presentation/widgets/lock_changed_notice.dart';
 import '../../../auth/presentation/widgets/technical_notice.dart';
 import '../../../emergency/presentation/providers/emergency_providers.dart';
 import '../../../emergency/presentation/widgets/emergency_notice.dart';
@@ -101,6 +102,7 @@ class HomePage extends ConsumerWidget {
           AccountError(auth.error!),
           const SizedBox(height: 28),
         ] else if (auth.hasValue && account == null) ...[
+          const LockChangedNotice(),
           const _VisitorWelcome(),
           const SizedBox(height: 28),
         ] else if (account != null && name == null) ...[

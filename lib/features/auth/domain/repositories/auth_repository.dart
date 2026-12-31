@@ -8,6 +8,9 @@ abstract interface class AuthRepository {
 
   Future<void> signOut();
 
+  /// Signs them out without opening any page: nobody asked for it.
+  Future<void> expel();
+
   /// Everything open is closed first, on every device. Then the provider asks
   /// for the new password: the app never sees it. Returns false when the person
   /// closed that page, and then they are signed out.

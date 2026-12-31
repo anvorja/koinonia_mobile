@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/backups/presentation/pages/backups_page.dart';
 import '../features/agenda/presentation/pages/agenda_page.dart';
 import '../features/family/presentation/pages/family_page.dart';
 import '../features/groups/presentation/pages/group_members_page.dart';
@@ -245,6 +246,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               route('acompanamiento', const CarePage()),
               route('manual', const ManualPage()),
               route('administracion', const OfficePage(), [
+                route('historial-de-respaldos', const BackupsPage()),
                 route('denuncias', const OfficeReportsPage(), [
                   GoRoute(
                     path: ':id',

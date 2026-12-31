@@ -95,6 +95,20 @@ class SessionManager implements AccessTokens {
     }
   }
 
+  /// As [signOut], without the page of the provider.
+  Future<void> expel() async {
+    await _load();
+    final tokens = _tokens;
+    _generation++;
+    await _save(null);
+    if (tokens == null) return;
+    try {
+      await _identity.revoke(tokens);
+    } on Exception {
+      // Without a connection it still ends on this phone.
+    }
+  }
+
   Future<void> _save(SessionTokens? tokens) {
     _tokens = tokens;
     return tokens == null ? _store.clear() : _store.write(tokens);

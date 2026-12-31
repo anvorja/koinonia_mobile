@@ -95,6 +95,8 @@ class _Auth implements AuthRepository {
   @override
   Future<void> signOut() async => session = false;
   @override
+  Future<void> expel() async => session = false;
+  @override
   Future<String?> email() async => null;
   @override
   Future<Account> fetchAccount() async => const Account(

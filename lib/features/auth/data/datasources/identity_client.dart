@@ -20,6 +20,9 @@ abstract interface class IdentityClient {
   Future<SessionTokens?> refresh(SessionTokens tokens);
 
   Future<void> signOut(SessionTokens tokens);
+
+  /// A copy of the session stops working. Nothing is shown.
+  Future<void> revoke(SessionTokens tokens);
 }
 
 /// Opens the system browser with PKCE: the app never sees the password.
@@ -147,7 +150,7 @@ class OidcIdentityClient implements IdentityClient {
     // First what matters: a copy of the session must stop working. Closing the
     // page of the provider only makes it forget who was there.
     try {
-      await _revoke(tokens);
+      await revoke(tokens);
     } on Exception {
       // Without a connection it still ends on this phone.
     }
@@ -167,7 +170,8 @@ class OidcIdentityClient implements IdentityClient {
     );
   }
 
-  Future<void> _revoke(SessionTokens tokens) async {
+  @override
+  Future<void> revoke(SessionTokens tokens) async {
     final refresh = tokens.refresh;
     if (refresh == null) return;
     final address = (await _about())['revocation_endpoint'];
