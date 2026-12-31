@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/widgets/async_section.dart';
+import '../../../../core/widgets/link_row.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../../../core/widgets/sub_page.dart';
 import '../../../office/presentation/widgets/office_gate.dart';
 import '../providers/assistant_providers.dart';
 import '../widgets/assistant_guard.dart';
+import '../widgets/assistant_keys.dart';
 import '../widgets/assistant_settings.dart';
 import '../widgets/assistant_spend.dart';
 
@@ -44,6 +46,24 @@ class _Control extends ConsumerWidget {
             onPressed: () => context.go('/inicio/asistente'),
             child: const Text('Probarlo'),
           ),
+          const SizedBox(height: 28),
+          const SectionTitle('Pruebas'),
+          Panel(
+            children: [
+              LinkRow(
+                icon: Icons.checklist,
+                title: 'Ver las pruebas',
+                text:
+                    'Lo que preguntas en modo de prueba, para corregir las '
+                    'respuestas',
+                onTap: () =>
+                    context.push('/perfil/administracion/asistente/pruebas'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 28),
+          const SectionTitle('Claves'),
+          AssistantKeys(control.options),
           const SizedBox(height: 28),
           const SectionTitle('Gasto de este mes'),
           AssistantSpend(control),

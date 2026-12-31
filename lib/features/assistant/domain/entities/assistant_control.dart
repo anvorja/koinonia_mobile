@@ -14,6 +14,7 @@ class AssistantControl {
     this.level = BudgetLevel.normal,
     this.days = const [],
     this.totals = const {},
+    this.countedSince,
   });
 
   factory AssistantControl.fromJson(Map<String, dynamic> json) =>
@@ -41,6 +42,7 @@ class AssistantControl {
             SpentDay.fromJson(each as Map<String, dynamic>),
         ],
         totals: _add(json['totals'] as List<dynamic>? ?? const []),
+        countedSince: DateTime.tryParse(json['countedSince'] as String? ?? ''),
       );
 
   /// The totals of every day, together.
@@ -80,6 +82,9 @@ class AssistantControl {
   /// How the questions of the last 30 days ended. Never who asked.
   final Map<String, int> totals;
 
+  /// When they were put to zero; null if never.
+  final DateTime? countedSince;
+
   int count(List<String> kinds) =>
       kinds.fold(0, (all, kind) => all + (totals[kind] ?? 0));
 
@@ -102,6 +107,19 @@ class AssistantControl {
     return (questions: questions, tokens: tokens, cost: cost);
   }
 
+  /// The same, day by day from the first one of the month.
+  List<int> daily(String model, DateTime now, int Function(SpentDay day) of) {
+    final values = List.filled(DateTime(now.year, now.month + 1, 0).day, 0);
+    for (final each in days) {
+      if (each.model == model &&
+          each.day.year == now.year &&
+          each.day.month == now.month) {
+        values[each.day.day - 1] += of(each);
+      }
+    }
+    return values;
+  }
+
   String titleOf(String model) =>
       options.where((each) => each.model == model).firstOrNull?.title ?? model;
 
@@ -109,8 +127,8 @@ class AssistantControl {
   String? blockedWith(String model) {
     final chosen = options.where((each) => each.model == model).firstOrNull;
     if (chosen == null || !chosen.ready) {
-      return 'Falta la clave de ${chosen?.company ?? 'la empresa'}. Se pone en '
-          'la web, en «Manejar el asistente».';
+      return 'Falta la clave de ${chosen?.company ?? 'la empresa'}. Ponla en '
+          '«Claves».';
     }
     return policyReady
         ? null
@@ -128,6 +146,8 @@ class ModelOption {
     required this.title,
     required this.ready,
     this.balance,
+    this.keyEnding,
+    this.keySince,
   });
 
   factory ModelOption.fromJson(Map<String, dynamic> json) => ModelOption(
@@ -136,6 +156,8 @@ class ModelOption {
     title: json['title'] as String,
     ready: json['ready'] as bool,
     balance: json['balance'] as String?,
+    keyEnding: json['keyEnding'] as String?,
+    keySince: DateTime.tryParse(json['keySince'] as String? ?? ''),
   );
 
   final String model;
@@ -147,6 +169,10 @@ class ModelOption {
 
   /// Only some companies tell it.
   final String? balance;
+
+  /// Last letters of its key; null without one, or when it came with the server.
+  final String? keyEnding;
+  final DateTime? keySince;
 }
 
 class SpentDay {

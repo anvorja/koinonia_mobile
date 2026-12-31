@@ -9,10 +9,8 @@ import '../../../sharing/presentation/widgets/sharing_block.dart'
     show SharingBlock;
 import '../../domain/entities/assistant_control.dart';
 import '../providers/assistant_providers.dart';
-
-/// Cents are not enough: one question costs less than one.
-String _money(double dollars) =>
-    'US\$ ${dollars.toStringAsFixed(4).replaceFirst('.', ',')}';
+import 'day_bars.dart';
+import 'dollars.dart';
 
 class AssistantSpend extends StatelessWidget {
   const AssistantSpend(this.control, {super.key});
@@ -27,14 +25,14 @@ class AssistantSpend extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 12,
       children: [
-        Text(_money(control.spent), style: theme.textTheme.headlineSmall),
+        Text(inDollars(control.spent), style: theme.textTheme.headlineSmall),
         LinearProgressIndicator(
           value: share,
           semanticsLabel: 'Parte del tope que se ha gastado',
         ),
         Text(
           '${(share * 100).round()} % del tope de ${control.dollars} dólares. '
-          'Hoy van ${_money(control.today)}.',
+          'Hoy van ${inDollars(control.today)}.',
         ),
         Text(switch (control.level) {
           BudgetLevel.normal =>
@@ -66,7 +64,7 @@ class AssistantSpend extends StatelessWidget {
                   facts: [
                     control.titleOf(each.model),
                     '${each.questions} preguntas, ${each.useless} sin '
-                        'respuesta. Costo: ${_money(each.cost)}',
+                        'respuesta. Costo: ${inDollars(each.cost)}',
                   ],
                 ),
             ],
@@ -112,20 +110,36 @@ class _ModelMonthState extends ConsumerState<_ModelMonth> with Attempt {
   @override
   Widget build(BuildContext context) {
     final option = widget.option;
-    final month = widget.control.monthOf(
-      option.model,
-      toChurchTime(DateTime.now()),
-    );
+    final now = toChurchTime(DateTime.now());
+    final month = widget.control.monthOf(option.model, now);
     return SharingBlock(
       title: option.title,
       facts: [
         month.questions == 0
             ? 'Sin preguntas este mes.'
-            : '${_money(month.cost)} este mes. Preguntas: ${month.questions}. '
+            : '${inDollars(month.cost)} este mes. Preguntas: ${month.questions}. '
                   'Tokens: ${month.tokens}.',
         ?_balance,
       ],
       actions: [
+        if (month.questions > 0) ...[
+          DayBars(
+            name: 'Preguntas',
+            values: widget.control.daily(
+              option.model,
+              now,
+              (day) => day.questions,
+            ),
+          ),
+          DayBars(
+            name: 'Tokens',
+            values: widget.control.daily(
+              option.model,
+              now,
+              (day) => day.tokens,
+            ),
+          ),
+        ],
         if (option.ready)
           OutlinedButton(
             onPressed: busy ? null : _see,

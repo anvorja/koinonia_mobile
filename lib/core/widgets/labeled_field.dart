@@ -18,6 +18,7 @@ class LabeledField extends StatelessWidget {
     this.error,
     this.onSubmitted,
     this.autocorrect = true,
+    this.secret = false,
   });
 
   final String label;
@@ -39,6 +40,9 @@ class LabeledField extends StatelessWidget {
   final ValueChanged<String>? onSubmitted;
   final bool autocorrect;
 
+  /// Hidden while it is written.
+  final bool secret;
+
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 20),
@@ -55,8 +59,9 @@ class LabeledField extends StatelessWidget {
             // It starts with one line and grows with the text.
             minLines: maxLines == 1 ? null : 1,
             maxLines: maxLines,
-            autocorrect: autocorrect,
-            enableSuggestions: autocorrect,
+            obscureText: secret,
+            autocorrect: autocorrect && !secret,
+            enableSuggestions: autocorrect && !secret,
             onSubmitted: onSubmitted,
             textInputAction: onSubmitted == null ? null : TextInputAction.done,
             keyboardType: keyboardType,
