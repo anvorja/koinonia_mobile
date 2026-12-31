@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/page_body.dart';
+import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../privacy/domain/entities/community_person.dart';
 import '../providers/talents_providers.dart';
 import 'ask_contact.dart';
@@ -38,7 +39,8 @@ class PersonTalents extends ConsumerWidget {
                   children: [
                     TalentFacts(talent: talent),
                     if (!own) ...[
-                      AskContact(talent: talent, name: person.name),
+                      if (!ref.watch(watchingProvider))
+                        AskContact(talent: talent, name: person.name),
                       TextButton(
                         style: TextButton.styleFrom(padding: EdgeInsets.zero),
                         onPressed: () => context.go(

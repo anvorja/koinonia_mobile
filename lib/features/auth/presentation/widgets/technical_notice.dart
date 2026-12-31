@@ -21,9 +21,9 @@ class TechnicalNotice extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const Text(
-              'Ves lo que se publica y quitas lo que no debería estar. No '
-              'apareces ante los demás ni te pide dónde vives. Para participar, '
-              'ingresa con tu cuenta personal.',
+              'Ves todo lo que ve la comunidad y quitas lo que no debería '
+              'estar. No apareces ante los demás ni te pide dónde vives. Para '
+              'participar, ingresa con tu cuenta personal.',
             ),
           ],
         ),

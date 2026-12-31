@@ -6,6 +6,7 @@ import '../../../../core/widgets/check_field.dart';
 import '../../../../core/widgets/labeled_field.dart';
 import '../../../emergency/presentation/widgets/form_buttons.dart';
 import '../../../learning/presentation/widgets/report_button.dart';
+import '../../../office/presentation/widgets/text_action.dart';
 import '../../../sharing/presentation/widgets/sharing_block.dart'
     show SharingBlock, goStyle;
 import '../../domain/entities/market.dart';
@@ -18,6 +19,7 @@ class AdTile extends StatefulWidget {
     required this.ad,
     required this.applied,
     required this.mayApply,
+    this.watched = false,
   });
 
   final Ad ad;
@@ -25,6 +27,9 @@ class AdTile extends StatefulWidget {
 
   /// An adult who lets the church keep their data.
   final bool mayApply;
+
+  /// The reader only looks, and takes down what should not be there.
+  final bool watched;
 
   @override
   State<AdTile> createState() => _AdTileState();
@@ -64,6 +69,19 @@ class _AdTileState extends State<AdTile> {
               ),
             ),
           ReportButton(accountId: ownerId, name: owner),
+          if (widget.watched)
+            TextAction(
+              removes: true,
+              label: 'Quitar',
+              field: 'Por qué lo quitas',
+              help: 'Lo lee $owner.',
+              maxLength: 300,
+              send: 'Quitar',
+              onSend: (reason) => changeMarket(
+                context,
+                (market) => market.takeDown(widget.ad.id, reason),
+              ),
+            ),
         ],
       ],
     );

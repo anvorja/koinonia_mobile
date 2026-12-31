@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/widgets/page_body.dart';
+import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../auth/presentation/widgets/watch_notice.dart';
 import '../../domain/entities/talent.dart';
 import '../providers/talents_providers.dart';
 import '../widgets/category_carousel.dart';
@@ -36,20 +38,24 @@ class _TalentsPageState extends ConsumerState<TalentsPage> {
         'Encuentra en la comunidad a quien sabe hacer lo que necesitas.',
     onRefresh: () async => ref.invalidate(talentSearchProvider),
     children: [
-      Wrap(
-        spacing: 12,
-        runSpacing: 4,
-        children: [
-          OutlinedButton(
-            onPressed: () => context.push('/talentos/contactos'),
-            child: const Text('Contactos'),
-          ),
-          OutlinedButton(
-            onPressed: () => context.push('/talentos/tuyos'),
-            child: const Text('Tus talentos'),
-          ),
-        ],
+      const WatchNotice(
+        desk: (path: '/perfil/administracion', label: 'Abrir Administración'),
       ),
+      if (!ref.watch(watchingProvider))
+        Wrap(
+          spacing: 12,
+          runSpacing: 4,
+          children: [
+            OutlinedButton(
+              onPressed: () => context.push('/talentos/contactos'),
+              child: const Text('Contactos'),
+            ),
+            OutlinedButton(
+              onPressed: () => context.push('/talentos/tuyos'),
+              child: const Text('Tus talentos'),
+            ),
+          ],
+        ),
       const SizedBox(height: 24),
       TalentFilterForm(
         onSearch: (filters) => setState(() => _filters = filters),

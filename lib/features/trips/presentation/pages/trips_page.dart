@@ -6,6 +6,8 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../../../core/widgets/sub_page.dart';
+import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../auth/presentation/widgets/watch_notice.dart';
 import '../../../volunteers/presentation/widgets/need_notice.dart';
 import '../../domain/entities/trip.dart';
 import '../providers/trips_providers.dart';
@@ -27,6 +29,7 @@ class _TripsPageState extends ConsumerState<TripsPage> {
     final value = ref.watch(tripBoardProvider);
     final board = value.value;
     final need = board?.need;
+    final watching = ref.watch(watchingProvider);
     return SubPage(
       title: 'Transporte',
       description:
@@ -34,7 +37,8 @@ class _TripsPageState extends ConsumerState<TripsPage> {
           'de la comunidad.',
       onRefresh: () async => ref.invalidate(tripBoardProvider),
       children: [
-        if (need != null)
+        const WatchNotice(),
+        if (need != null && !watching)
           VolunteerNeedNotice(need, purpose: 'viajar con otras personas'),
         AsyncSection<Trip>(
           value: value.whenData((board) => board.trips),
@@ -48,12 +52,12 @@ class _TripsPageState extends ConsumerState<TripsPage> {
                 TripTile(
                   key: ValueKey('${trip.id}-${trip.version}'),
                   trip: trip,
-                  ready: need == null,
+                  ready: need == null && !watching,
                 ),
             ],
           ),
         ),
-        if (board != null && need == null) ...[
+        if (board != null && need == null && !watching) ...[
           const SizedBox(height: 28),
           const SectionTitle('¿Tienes carro?'),
           if (_writing)

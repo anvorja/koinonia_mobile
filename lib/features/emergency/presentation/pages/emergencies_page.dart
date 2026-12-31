@@ -10,6 +10,7 @@ import '../../../../core/widgets/page_body.dart';
 import '../../../../core/widgets/sub_page.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../auth/presentation/widgets/second_factor_notice.dart';
+import '../../../auth/presentation/widgets/watch_notice.dart';
 import '../../../privacy/domain/entities/privacy.dart';
 import '../../../privacy/presentation/providers/privacy_providers.dart';
 import '../../../privacy/presentation/widgets/ask_to_keep.dart';
@@ -28,7 +29,10 @@ class EmergenciesPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final reading = ref.watch(emergenciesProvider);
     final current = reading.value;
-    final tasks = ref.watch(emergencyTasksProvider);
+    final watching = ref.watch(watchingProvider);
+    final tasks = watching
+        ? const AsyncValue<List<EmergencyTask>>.data([])
+        : ref.watch(emergencyTasksProvider);
     final theme = Theme.of(context);
     return SubPage(
       title: 'Emergencias',
@@ -63,6 +67,7 @@ class EmergenciesPage extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 28),
+        const WatchNotice(),
         if (tasks.hasError && !tasks.hasValue && !tasks.isLoading) ...[
           ErrorNotice(
             error: tasks.error!,
@@ -99,12 +104,12 @@ class EmergenciesPage extends ConsumerWidget {
                 _Current(
                   key: ValueKey(each.id),
                   emergency: each,
-                  current: current!,
+                  current: watching ? null : current,
                 ),
             ],
           ),
         ),
-        if (current?.mayOpen ?? false) ...[
+        if (!watching && (current?.mayOpen ?? false)) ...[
           const SizedBox(height: 28),
           const _Leading(),
         ],
@@ -117,7 +122,9 @@ class _Current extends StatelessWidget {
   const _Current({super.key, required this.emergency, required this.current});
 
   final OpenEmergency emergency;
-  final CurrentEmergencies current;
+
+  /// Null for who only looks.
+  final CurrentEmergencies? current;
 
   @override
   Widget build(BuildContext context) {
@@ -142,20 +149,21 @@ class _Current extends StatelessWidget {
             ],
           ),
         ),
-        Padding(
-          padding: AppTheme.blockPadding,
-          child: _Ready(
-            current: current,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 24,
-              children: [
-                OwnAnswerBlock(emergency: emergency),
-                OwnOfferBlock(emergency: emergency),
-              ],
+        if (current case final current?)
+          Padding(
+            padding: AppTheme.blockPadding,
+            child: _Ready(
+              current: current,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 24,
+                children: [
+                  OwnAnswerBlock(emergency: emergency),
+                  OwnOfferBlock(emergency: emergency),
+                ],
+              ),
             ),
           ),
-        ),
       ],
     );
   }

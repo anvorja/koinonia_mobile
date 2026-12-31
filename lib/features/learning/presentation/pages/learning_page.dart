@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../../../core/widgets/sub_page.dart';
+import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../auth/presentation/widgets/watch_notice.dart';
 import '../../../privacy/domain/entities/privacy.dart';
 import '../../../privacy/presentation/providers/privacy_providers.dart';
 import '../../../privacy/presentation/widgets/ask_to_keep.dart';
@@ -28,6 +30,10 @@ class LearningPage extends ConsumerWidget {
           'Aprende de otras personas o enseña lo que sabes. Todo es gratis.',
       onRefresh: () async => again(),
       children: switch (reading.value) {
+        final learning? when ref.watch(watchingProvider) => [
+          const WatchNotice(here: true),
+          _Watched(learning),
+        ],
         Learning(needsAdult: true) => const [
           Text(
             'Los talleres y las mentorías son para mayores de edad, y a los '
@@ -44,6 +50,52 @@ class LearningPage extends ConsumerWidget {
       },
     );
   }
+}
+
+/// What is published, without signing up nor teaching.
+class _Watched extends StatelessWidget {
+  const _Watched(this.learning);
+
+  final Learning learning;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const SectionTitle('Talleres'),
+      if (learning.workshops.isEmpty)
+        const Text('Todavía no hay talleres publicados.')
+      else
+        Panel(
+          children: [
+            for (final each in learning.workshops)
+              WorkshopTile(
+                key: ValueKey(each.id),
+                workshop: each,
+                minors: const [],
+                mayTeachMinors: false,
+                watched: true,
+              ),
+          ],
+        ),
+      const SizedBox(height: 28),
+      const SectionTitle('Mentores'),
+      if (learning.mentors.isEmpty)
+        const Text('Todavía no hay mentores.')
+      else
+        Panel(
+          children: [
+            for (final each in learning.mentors)
+              MentorTile(
+                key: ValueKey(each.id),
+                mentor: each,
+                minors: const [],
+                watched: true,
+              ),
+          ],
+        ),
+    ],
+  );
 }
 
 class _Permission extends ConsumerWidget {

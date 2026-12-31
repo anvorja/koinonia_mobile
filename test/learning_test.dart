@@ -87,6 +87,12 @@ class _Learning implements LearningRepository {
   Future<void> publish(Proposal proposal) async =>
       sent.add('publish ${proposal.name}');
   @override
+  Future<void> takeDownWorkshop(String id, String reason) async =>
+      sent.add((id, reason));
+  @override
+  Future<void> takeDownMentor(String accountId, String reason) async =>
+      sent.add((accountId, reason));
+  @override
   Future<void> refuse(Proposal proposal, String reason) async =>
       sent.add((proposal.name, reason));
   @override

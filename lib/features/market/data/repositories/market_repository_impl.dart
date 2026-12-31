@@ -82,4 +82,8 @@ class MarketRepositoryImpl implements MarketRepository {
   @override
   Future<void> refuse(ReviewedAd reviewed, String reason) =>
       _decide(reviewed, reason: reason);
+
+  @override
+  Future<void> takeDown(String adId, String reason) =>
+      _post('$_office/ads/$adId/removal', {'reason': reason});
 }

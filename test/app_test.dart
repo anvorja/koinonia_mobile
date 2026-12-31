@@ -1327,7 +1327,22 @@ void main() {
     expect(find.text('Cuidas la comunidad sin participar'), findsOneWidget);
     expect(find.text('Agenda'), findsOneWidget);
     expect(find.text('Oración'), findsOneWidget);
-    expect(find.text('Talentos'), findsNothing);
+    expect(find.text('Talentos'), findsOneWidget);
+    for (final (section, action) in const [
+      ('Grupos en hogares', 'Pedir ingreso'),
+      ('Voluntariado', 'Ofrecerme'),
+      ('Transporte', 'Pedir cupo'),
+    ]) {
+      await tapText(tester, section);
+      expect(find.textContaining('sin participar.'), findsOneWidget);
+      expect(find.text(action), findsNothing);
+      expect(find.text('Tus grupos'), findsNothing);
+      await tapText(tester, 'Inicio');
+      await tester.pumpAndSettle();
+    }
+    await tapText(tester, 'Talentos');
+    expect(find.text('Tus talentos'), findsNothing);
+    await tapText(tester, 'Inicio');
     expect(find.text('Todo a su tiempo'), findsNothing);
     await tapText(tester, 'Himnario');
     expect(find.byType(HymnalPage), findsOneWidget);

@@ -16,12 +16,13 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final account = ref.watch(authControllerProvider).value;
     final member = account?.communityAccess == true;
+    final watching = ref.watch(watchingProvider);
     // The community appears once the church has verified the account.
     final branches = [
       0,
       1,
       2,
-      if (member || shell.currentIndex == _talents) _talents,
+      if (member || watching || shell.currentIndex == _talents) _talents,
       4,
     ];
     final dark = Theme.of(context).brightness == Brightness.dark;

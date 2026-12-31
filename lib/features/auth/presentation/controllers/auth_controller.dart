@@ -21,6 +21,13 @@ final authControllerProvider = AsyncNotifierProvider<AuthController, Account?>(
   AuthController.new,
 );
 
+/// Whether this account looks at the community without taking part. The server
+/// shows it the same as everyone and refuses the rest; here the buttons go away.
+final watchingProvider = Provider<bool>((ref) {
+  final account = ref.watch(authControllerProvider).value;
+  return account != null && account.technical && !account.secondFactorNeeded;
+});
+
 /// The email this person signs in with.
 final ownEmailProvider = FutureProvider<String?>((ref) {
   // The account is read first, and renews the session if it was old.
