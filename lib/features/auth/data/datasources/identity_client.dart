@@ -44,10 +44,10 @@ class OidcIdentityClient implements IdentityClient {
       _redirect,
       issuer: _config.identityIssuer,
       scopes: _scopes,
-      // Among the additional parameters, Android closes the app.
-      promptValues: _config.usesCognito && secondFactor
-          ? const ['login']
-          : null,
+      // Cognito remembers for an hour who was in this browser, and would let
+      // them in without the password. Among the additional parameters, Android
+      // closes the app.
+      promptValues: _config.usesCognito ? const ['login'] : null,
       additionalParameters: {
         if (_config.usesCognito) 'lang': 'es',
         if (!_config.usesCognito && secondFactor) 'acr_values': '2',

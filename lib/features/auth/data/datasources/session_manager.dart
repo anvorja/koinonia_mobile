@@ -69,9 +69,9 @@ class SessionManager implements AccessTokens {
 
   /// The session is already over in the provider.
   Future<bool> changePassword() async {
-    await _load();
-    _generation++;
-    await _save(null);
+    // The browser of the phone would still remember them, and the page of the
+    // password refuses who has a session that was closed.
+    await signOut();
     return _enter(await _identity.changePassword());
   }
 

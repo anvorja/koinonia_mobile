@@ -86,6 +86,7 @@ class _Identity implements IdentityClient {
   final renewal = Completer<SessionTokens?>();
   int refreshes = 0;
   bool signOutFails = false;
+  int signOuts = 0;
   @override
   Future<SessionTokens?> signIn({bool secondFactor = false}) async => null;
   SessionTokens? changed;
@@ -99,6 +100,7 @@ class _Identity implements IdentityClient {
 
   @override
   Future<void> signOut(SessionTokens tokens) async {
+    signOuts++;
     if (signOutFails) throw Exception('offline');
   }
 }
@@ -161,7 +163,7 @@ void main() {
     expect(asked.promptValues, ['login']);
     expect(asked.additionalParameters, {'lang': 'es'});
     asked = await ask(cognito, second: false);
-    expect(asked.promptValues, isNull);
+    expect(asked.promptValues, ['login']);
     expect(asked.additionalParameters, {'lang': 'es'});
     asked = await ask(keycloak, second: true);
     expect(asked.promptValues, isNull);
@@ -282,6 +284,7 @@ void main() {
     final store = _Store(_tokens('old'));
     final session = manager(store);
     expect(await session.changePassword(), isFalse);
+    expect(identity.signOuts, 1);
     expect(store.saved, isNull);
     identity.changed = _tokens('new');
     expect(await session.changePassword(), isTrue);
