@@ -76,6 +76,8 @@ class _Auth implements AuthRepository {
   @override
   Future<void> signOut() async {}
   @override
+  Future<void> expel() async {}
+  @override
   Future<String?> email() async => 'pastor@ejemplo.test';
   @override
   Future<Account> fetchAccount() async => Account.fromJson({

@@ -117,6 +117,8 @@ class _Auth implements AuthRepository {
   @override
   Future<void> signOut() async => session = false;
   @override
+  Future<void> expel() async => session = false;
+  @override
   Future<String?> email() async => 'ana@ejemplo.test';
   @override
   Future<Account> fetchAccount() async {
@@ -1276,6 +1278,9 @@ void main() {
   ) async {
     await open(tester);
     await tapText(tester, 'Ingresar');
+    // The page stays where it was: the question is at the top.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 5000));
+    await tester.pumpAndSettle();
     expect(find.text('¿Cómo quieres que te llamemos?'), findsOneWidget);
 
     await tapText(tester, 'Guardar nombre');
