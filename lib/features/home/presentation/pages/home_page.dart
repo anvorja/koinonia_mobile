@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../../../core/widgets/section_link.dart';
 import '../../../agenda/presentation/providers/events_providers.dart';
@@ -11,17 +10,18 @@ import '../../../agenda/presentation/widgets/event_list.dart';
 import '../../../auth/domain/entities/account.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../auth/presentation/widgets/second_factor_notice.dart';
-import '../../../auth/presentation/widgets/technical_notice.dart';
 import '../../../auth/presentation/widgets/sign_in_button.dart';
+import '../../../auth/presentation/widgets/technical_notice.dart';
 import '../../../emergency/presentation/providers/emergency_providers.dart';
 import '../../../emergency/presentation/widgets/emergency_notice.dart';
-import '../../../privacy/presentation/providers/privacy_providers.dart';
-import '../../../privacy/presentation/widgets/review_record_notice.dart';
-import '../../../profile/presentation/widgets/profile_name_form.dart';
 import '../../../family/presentation/providers/family_providers.dart';
 import '../../../family/presentation/widgets/family_notice.dart';
 import '../../../notices/presentation/providers/notices_providers.dart';
 import '../../../notices/presentation/widgets/notice_bell.dart';
+import '../../../privacy/presentation/providers/privacy_providers.dart';
+import '../../../privacy/presentation/widgets/review_record_notice.dart';
+import '../../../profile/presentation/widgets/account_error.dart';
+import '../../../profile/presentation/widgets/profile_name_form.dart';
 import '../../../talents/presentation/providers/talents_providers.dart';
 import '../../../talents/presentation/widgets/contacts_notice.dart';
 import '../../../verification/presentation/providers/declaration_providers.dart';
@@ -122,10 +122,7 @@ class HomePage extends ConsumerWidget {
       },
       children: [
         if (auth.hasError && !auth.isLoading) ...[
-          ErrorNotice(
-            error: auth.error!,
-            onRetry: () => ref.invalidate(authControllerProvider),
-          ),
+          AccountError(auth.error!),
           const SizedBox(height: 28),
         ] else if (auth.hasValue && account == null) ...[
           const _VisitorWelcome(),
