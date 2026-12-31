@@ -6,6 +6,10 @@ on:
   push:
     branches: ["feature/iphone**"]
   workflow_dispatch:
+    inputs:
+      numero:
+        description: "Número de la versión, el mismo de Android (159)"
+        required: true
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -14,12 +18,17 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  NUMERO: ${{ inputs.numero || github.run_number }}
+
 jobs:
   simulator:
     name: Abrir en el iPhone
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
+      - name: El número solo lleva cifras
+        run: '[[ "$NUMERO" =~ ^[0-9]{1,6}$ ]] || { echo "::error::Escribe solo el número"; exit 1; }'
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
@@ -40,18 +49,18 @@ jobs:
           [ -n "$APP_ENV" ] || { echo "::error::Falta el secreto APP_ENV"; exit 1; }
           printf '%s\n' "$APP_ENV" >"$RUNNER_TEMP/app.env"
       - name: Build para el simulador
-        run: flutter build ios --simulator --debug --dart-define-from-file="$RUNNER_TEMP/app.env"
+        run: flutter build ios --simulator --debug --build-number="$NUMERO" --dart-define-from-file="$RUNNER_TEMP/app.env"
       # Antes del recorrido, que compila otra app encima: una de prueba, que sin su computador queda en blanco.
       - name: Comprobar que es la app y cifrarla
         run: |
           kernel=build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/kernel_blob.bin
           ! grep -qa recorrido_test "$kernel" || { echo "::error::Es la app de prueba"; exit 1; }
           (cd build/ios/iphonesimulator && zip -qry "$RUNNER_TEMP/app.zip" Runner.app)
-          openssl smime -encrypt -binary -aes256 -outform DER -in "$RUNNER_TEMP/app.zip" -out koinonia-iphone.zip.enc .github/iphone-prueba.crt
+          openssl smime -encrypt -binary -aes256 -outform DER -in "$RUNNER_TEMP/app.zip" -out "koinonia-$NUMERO-simulador.zip.enc" .github/iphone-prueba.crt
       - uses: actions/upload-artifact@v7
         with:
           name: app
-          path: koinonia-iphone.zip.enc
+          path: koinonia-*-simulador.zip.enc
           retention-days: 7
       - name: Encender el iPhone
         run: |
@@ -104,6 +113,8 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
+      - name: El número solo lleva cifras
+        run: '[[ "$NUMERO" =~ ^[0-9]{1,6}$ ]] || { echo "::error::Escribe solo el número"; exit 1; }'
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
@@ -118,7 +129,7 @@ jobs:
           umask 077
           [ -n "$APP_ENV" ] || { echo "::error::Falta el secreto APP_ENV"; exit 1; }
           printf '%s\n' "$APP_ENV" >"$RUNNER_TEMP/app.env"
-          flutter build ios --release --no-codesign --dart-define-from-file="$RUNNER_TEMP/app.env"
+          flutter build ios --release --no-codesign --build-number="$NUMERO" --dart-define-from-file="$RUNNER_TEMP/app.env"
           rm -f "$RUNNER_TEMP/app.env"
       - name: Empaquetar y cifrar
         run: |
@@ -126,9 +137,9 @@ jobs:
           cp -R build/ios/iphoneos/Runner.app "$RUNNER_TEMP/ipa/Payload/"
           (cd "$RUNNER_TEMP/ipa" && zip -qry ../koinonia.ipa Payload)
           lipo -info build/ios/iphoneos/Runner.app/Runner
-          openssl smime -encrypt -binary -aes256 -outform DER -in "$RUNNER_TEMP/koinonia.ipa" -out koinonia.ipa.enc .github/iphone-prueba.crt
+          openssl smime -encrypt -binary -aes256 -outform DER -in "$RUNNER_TEMP/koinonia.ipa" -out "koinonia-$NUMERO.ipa.enc" .github/iphone-prueba.crt
       - uses: actions/upload-artifact@v7
         with:
           name: ipa
-          path: koinonia.ipa.enc
+          path: koinonia-*.ipa.enc
           retention-days: 3
