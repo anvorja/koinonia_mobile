@@ -1,4 +1,4 @@
-name: iPhone simulado
+name: iPhone
 # Abre la app en un iPhone simulado, en un Mac de GitHub, y guarda fotos de lo que ve quien no ha ingresado. No la
 # firma ni la publica. El repositorio es público, así que la app compilada se guarda cifrada: solo la abre quien tiene
 # la llave de .github/iphone-prueba.crt.
@@ -97,3 +97,38 @@ jobs:
           name: fotos
           path: fotos
           retention-days: 7
+
+  device:
+    name: Archivo para un iPhone real
+    # Sin firma: la pone quien lo instala. AWS Device Farm lo hace al recibirlo.
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.44.1
+          cache: true
+      - run: flutter pub get
+      - name: Build sin firma
+        env:
+          APP_ENV: ${{ secrets.APP_ENV }}
+        run: |
+          umask 077
+          [ -n "$APP_ENV" ] || { echo "::error::Falta el secreto APP_ENV"; exit 1; }
+          printf '%s\n' "$APP_ENV" >"$RUNNER_TEMP/app.env"
+          flutter build ios --release --no-codesign --dart-define-from-file="$RUNNER_TEMP/app.env"
+          rm -f "$RUNNER_TEMP/app.env"
+      - name: Empaquetar y cifrar
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R build/ios/iphoneos/Runner.app "$RUNNER_TEMP/ipa/Payload/"
+          (cd "$RUNNER_TEMP/ipa" && zip -qry ../koinonia.ipa Payload)
+          lipo -info build/ios/iphoneos/Runner.app/Runner
+          openssl smime -encrypt -binary -aes256 -outform DER -in "$RUNNER_TEMP/koinonia.ipa" -out koinonia.ipa.enc .github/iphone-prueba.crt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ipa
+          path: koinonia.ipa.enc
+          retention-days: 3

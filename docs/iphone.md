@@ -9,8 +9,8 @@ Compilar para iPhone exige macOS y Xcode. Lo hace un Mac de GitHub, gratis porqu
 | Prueba rápida, iPhone simulado | Appetize | `.zip` con `Runner.app`, de `flutter build ios --simulator --debug` |
 | Prueba final, iPhone real | AWS Device Farm | `.ipa`, de `flutter build ios --release --no-codesign` |
 
-Los dos archivos no se pueden intercambiar. El flujo `.github/workflows/iphone.yml` compila el primero, lo abre en un
-iPhone simulado, recorre las páginas públicas y toma fotos. Los archivos se guardan cifrados: solo los abre quien tiene
+Los dos archivos no se pueden intercambiar. El flujo `.github/workflows/iphone.yml` compila los dos. El primero
+lo abre en un iPhone simulado, recorre las páginas públicas y toma fotos. Los archivos se guardan cifrados: solo los abre quien tiene
 la llave de `.github/iphone-prueba.crt`, que no está en el repositorio.
 
 La app pide iOS 15.5 o más nuevo, por el mapa.
@@ -47,7 +47,19 @@ El `.ipa` nunca tuvo este problema: ese flujo no corre el recorrido.
 - Apagar «Network Logs» y «Debug Logs» antes de ingresar: graban lo que la app envía, y puede incluir la contraseña.
 - Usar solo cuentas de prueba, nunca la del superadministrador. La app habla con el servidor de verdad.
 
+## Prueba en un iPhone real, 30 de diciembre de 2026
+En AWS Device Farm, con un iPhone 18 Pro Max y iOS 27.0, el usuario confirmó que funcionó. En sus fotos se ven el icono,
+el inicio en oscuro, la apariencia, el ingreso con una cuenta de secretaría, el perfil, el himnario y el mapa de «Cerca de
+Ti». AWS aceptó el archivo sin firma y la puso él mismo.
+
+Cómo repetirla:
+1. Device Farm solo existe en Oregón (us-west-2). Usar una cuenta de AWS distinta de la de Koinonía: en esa pide activar
+   características que no se pueden deshacer.
+2. Crear un proyecto y, en «Remote access», una sesión con un iPhone «Physical», no «Simulator».
+3. En «Select applications», subir el `.ipa`.
+4. Al terminar, pulsar «Stop session». Hay 1.000 minutos gratis, una sola vez; después cobra por minuto.
+
 ## Lo que falta
-- Probarla en un iPhone real.
+- Ver si los avisos y el ingreso con huella o rostro funcionan: AWS quita permisos especiales al firmar.
 - Avisos al celular: hay que registrar la app de iPhone en Firebase, con una cuenta de desarrollador de Apple.
 - Publicar en TestFlight o App Store también exige esa cuenta.
