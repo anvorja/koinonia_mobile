@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../../../core/widgets/sub_page.dart';
+import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../auth/presentation/widgets/watch_notice.dart';
 import '../../../office/presentation/widgets/action_button.dart';
 import '../../../volunteers/presentation/widgets/need_notice.dart';
 import '../../domain/entities/sharing.dart';
@@ -53,9 +56,13 @@ class _SharingPageState extends ConsumerState<SharingPage> {
 
   @override
   Widget build(BuildContext context) {
-    final reading = ref.watch(ownSharingProvider);
+    final watching = ref.watch(watchingProvider);
     final catalogue = ref.watch(catalogueProvider);
-    final medicines = ref.watch(medicinesProvider).value;
+    // Who asked for something is only for them and the office.
+    final reading = watching
+        ? const AsyncValue<OwnSharing?>.data(null)
+        : ref.watch(ownSharingProvider);
+    final medicines = watching ? null : ref.watch(medicinesProvider).value;
     final own = reading.value;
     final need = own?.need;
     final ready = own != null && need == null;
@@ -67,6 +74,7 @@ class _SharingPageState extends ConsumerState<SharingPage> {
           'otros necesitan por unos días. Solo cosas, nunca dinero.',
       onRefresh: () async => _refresh(),
       children: [
+        const WatchNotice(),
         if (reading.hasError && own == null && !reading.isLoading) ...[
           ErrorNotice(
             error: reading.error!,
@@ -76,10 +84,22 @@ class _SharingPageState extends ConsumerState<SharingPage> {
         ],
         if (need != null)
           VolunteerNeedNotice(need, purpose: 'donar, pedir o prestar'),
-        const StoreNotice(),
+        if (!watching) const StoreNotice(),
         if (medicines != null) Medicines(waiting: medicines),
         if (own != null) OwnItems(own: own),
-        Supplies(ready: ready),
+        if (watching)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 28),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton(
+                onPressed: () => context.go('/inicio/se-necesita'),
+                child: const Text('Qué se necesita hoy'),
+              ),
+            ),
+          )
+        else
+          Supplies(ready: ready),
         const SectionTitle('Cosas para alguien'),
         const Text(
           'Las cosas se dejan y se recogen en la iglesia. Quien da no sabe '

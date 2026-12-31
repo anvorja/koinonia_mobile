@@ -8,6 +8,7 @@ import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../../../core/widgets/sub_page.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../auth/presentation/widgets/watch_notice.dart';
 import '../../domain/entities/volunteering.dart';
 import '../providers/volunteers_providers.dart';
 import '../widgets/need_notice.dart';
@@ -20,6 +21,7 @@ class VolunteersPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final value = ref.watch(volunteerBoardProvider);
     final need = value.value?.need;
+    final watching = ref.watch(watchingProvider);
     final cleared = value.value?.cleared ?? const <OwnClearance>[];
     final organizes =
         ref.watch(authControllerProvider).value?.organizesService == true;
@@ -30,7 +32,12 @@ class VolunteersPage extends ConsumerWidget {
           'quien lidera te responde.',
       onRefresh: () async => ref.invalidate(volunteerBoardProvider),
       children: [
-        if (organizes) ...[
+        WatchNotice(
+          desk: organizes
+              ? (path: '/inicio/voluntariado/pedir', label: 'Pedir voluntarios')
+              : null,
+        ),
+        if (organizes && !watching) ...[
           Align(
             alignment: Alignment.centerLeft,
             child: OutlinedButton(
@@ -40,7 +47,7 @@ class VolunteersPage extends ConsumerWidget {
           ),
           const SizedBox(height: 24),
         ],
-        if (need != null) VolunteerNeedNotice(need),
+        if (need != null && !watching) VolunteerNeedNotice(need),
         AsyncSection<Service>(
           value: value.whenData((board) => board.services),
           empty: 'Por ahora ningún ministerio está pidiendo ayuda.',
@@ -54,7 +61,7 @@ class VolunteersPage extends ConsumerWidget {
                     ServiceTile(
                       key: ValueKey(service.id),
                       service: service,
-                      ready: need == null,
+                      ready: need == null && !watching,
                     ),
             ],
           ),

@@ -104,36 +104,48 @@ final routerProvider = Provider<GoRouter>((ref) {
               route('oracion', const PrayerPage(), [
                 route('mias', const OwnPrayersPage()),
               ]),
-              route('grupos', const MembersOnly(child: GroupsPage()), [
-                route('mi-casa', const MembersOnly(child: OwnHomePage())),
-                route('mios', const MembersOnly(child: OwnGroupsPage()), [
-                  GoRoute(
-                    path: ':id',
-                    builder: (_, state) => MembersOnly(
-                      child: GroupMembersPage(id: state.pathParameters['id']!),
-                    ),
-                    routes: [
-                      GoRoute(
-                        path: 'reuniones',
-                        builder: (_, state) => MembersOnly(
-                          child: MeetingsPage(id: state.pathParameters['id']!),
+              route(
+                'grupos',
+                const MembersOnly(watched: true, child: GroupsPage()),
+                [
+                  route('mi-casa', const MembersOnly(child: OwnHomePage())),
+                  route('mios', const MembersOnly(child: OwnGroupsPage()), [
+                    GoRoute(
+                      path: ':id',
+                      builder: (_, state) => MembersOnly(
+                        child: GroupMembersPage(
+                          id: state.pathParameters['id']!,
                         ),
                       ),
-                    ],
-                  ),
-                ]),
-              ]),
+                      routes: [
+                        GoRoute(
+                          path: 'reuniones',
+                          builder: (_, state) => MembersOnly(
+                            child: MeetingsPage(
+                              id: state.pathParameters['id']!,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ]),
+                ],
+              ),
               route(
                 'voluntariado',
-                const MembersOnly(child: VolunteersPage()),
+                const MembersOnly(watched: true, child: VolunteersPage()),
                 [
                   route(
                     'pedir',
-                    const MembersOnly(child: OrganizeServicePage()),
+                    const MembersOnly(
+                      watched: true,
+                      child: OrganizeServicePage(),
+                    ),
                     [
                       GoRoute(
                         path: ':id',
                         builder: (_, state) => MembersOnly(
+                          watched: true,
                           child: VolunteerListPage(
                             id: state.pathParameters['id']!,
                           ),
@@ -143,17 +155,21 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                 ],
               ),
-              route('transporte', const MembersOnly(child: TripsPage()), [
-                GoRoute(
-                  path: ':id',
-                  builder: (_, state) => MembersOnly(
-                    child: PassengersPage(id: state.pathParameters['id']!),
+              route(
+                'transporte',
+                const MembersOnly(watched: true, child: TripsPage()),
+                [
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, state) => MembersOnly(
+                      child: PassengersPage(id: state.pathParameters['id']!),
+                    ),
                   ),
-                ),
-              ]),
+                ],
+              ),
               route(
                 'emergencias',
-                const MembersOnly(child: EmergenciesPage()),
+                const MembersOnly(watched: true, child: EmergenciesPage()),
                 [
                   GoRoute(
                     path: ':id',
@@ -165,17 +181,26 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                 ],
               ),
-              route('talleres', const MembersOnly(child: LearningPage())),
-              route('emprendimientos', const MembersOnly(child: MarketPage())),
+              route(
+                'talleres',
+                const MembersOnly(watched: true, child: LearningPage()),
+              ),
+              route(
+                'emprendimientos',
+                const MembersOnly(watched: true, child: MarketPage()),
+              ),
               route('asistente', const AssistantPage()),
               route('se-necesita', const WantedPage()),
-              route('donaciones', const MembersOnly(child: SharingPage()), [
-                route('inventario', const MembersOnly(child: StorePage())),
-              ]),
+              route(
+                'donaciones',
+                const MembersOnly(watched: true, child: SharingPage()),
+                [route('inventario', const MembersOnly(child: StorePage()))],
+              ),
               route('cerca', const NearbyPage(), [
                 GoRoute(
                   path: 'personas/:id',
                   builder: (_, state) => MembersOnly(
+                    watched: true,
                     child: CommunityPersonPage(id: state.pathParameters['id']!),
                   ),
                 ),
@@ -185,16 +210,21 @@ final routerProvider = Provider<GoRouter>((ref) {
           branch(route('/primeros-pasos', const WelcomePage())),
           branch(route('/agenda', const AgendaPage())),
           branch(
-            route('/talentos', const MembersOnly(child: TalentsPage()), [
-              route('contactos', const MembersOnly(child: ContactsPage())),
-              route('tuyos', const MembersOnly(child: OwnTalentsPage())),
-              GoRoute(
-                path: 'personas/:id',
-                builder: (_, state) => MembersOnly(
-                  child: CommunityPersonPage(id: state.pathParameters['id']!),
+            route(
+              '/talentos',
+              const MembersOnly(watched: true, child: TalentsPage()),
+              [
+                route('contactos', const MembersOnly(child: ContactsPage())),
+                route('tuyos', const MembersOnly(child: OwnTalentsPage())),
+                GoRoute(
+                  path: 'personas/:id',
+                  builder: (_, state) => MembersOnly(
+                    watched: true,
+                    child: CommunityPersonPage(id: state.pathParameters['id']!),
+                  ),
                 ),
-              ),
-            ]),
+              ],
+            ),
           ),
           branch(
             route('/perfil', const ProfilePage(), [

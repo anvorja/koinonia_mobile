@@ -58,9 +58,9 @@ class HomePage extends ConsumerWidget {
           const SizedBox(height: 28),
           for (final (title, text, path) in const [
             (
-              'Himnario',
-              'Los himnos que cantamos los domingos.',
-              '/inicio/himnario',
+              'Administración',
+              'Lo que espera una respuesta de la iglesia.',
+              '/perfil/administracion',
             ),
             (
               'Oración',
@@ -73,14 +73,49 @@ class HomePage extends ConsumerWidget {
               '/inicio/cerca',
             ),
             (
+              'Grupos en hogares',
+              'Los que reciben personas en una casa.',
+              '/inicio/grupos',
+            ),
+            (
+              'Voluntariado',
+              'Lo que hace falta en los ministerios.',
+              '/inicio/voluntariado',
+            ),
+            (
+              'Transporte',
+              'Los viajes a los encuentros.',
+              '/inicio/transporte',
+            ),
+            (
+              'Donaciones y préstamos',
+              'Las cosas que se dan y se prestan.',
+              '/inicio/donaciones',
+            ),
+            (
+              'Emergencias',
+              'Lo que la iglesia avisa cuando pasa algo grave.',
+              '/inicio/emergencias',
+            ),
+            (
+              'Talleres y mentorías',
+              'Lo que las personas enseñan.',
+              '/inicio/talleres',
+            ),
+            (
+              'Emprendimientos y empleos',
+              'Los anuncios publicados.',
+              '/inicio/emprendimientos',
+            ),
+            (
+              'Himnario',
+              'Los himnos que cantamos los domingos.',
+              '/inicio/himnario',
+            ),
+            (
               'Asistente',
               'Prueba lo que responde sobre Koinonía y la iglesia.',
               '/inicio/asistente',
-            ),
-            (
-              'Administración',
-              'Lo que espera una respuesta de la iglesia.',
-              '/perfil/administracion',
             ),
           ])
             SectionLink(

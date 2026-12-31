@@ -9,7 +9,15 @@ import 'report_button.dart';
 import 'terms_form.dart';
 
 class MentorTile extends StatefulWidget {
-  const MentorTile({super.key, required this.mentor, required this.minors});
+  const MentorTile({
+    super.key,
+    required this.mentor,
+    required this.minors,
+    this.watched = false,
+  });
+
+  /// The reader only looks.
+  final bool watched;
 
   final Mentor mentor;
 
@@ -66,7 +74,7 @@ class _MentorTileState extends State<MentorTile> {
             },
           )
         else ...[
-          if (free > 0)
+          if (free > 0 && !widget.watched)
             FilledButton(
               onPressed: () => setState(() {
                 _asking = true;

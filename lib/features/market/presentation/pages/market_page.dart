@@ -5,6 +5,8 @@ import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/confirm_button.dart';
 import '../../../../core/widgets/page_body.dart';
 import '../../../../core/widgets/sub_page.dart';
+import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../auth/presentation/widgets/watch_notice.dart';
 import '../../../privacy/domain/entities/privacy.dart';
 import '../../../privacy/presentation/providers/privacy_providers.dart';
 import '../../../privacy/presentation/widgets/ask_to_keep.dart';
@@ -23,6 +25,7 @@ class MarketPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final reading = ref.watch(marketProvider);
     void again() => ref.invalidate(marketProvider);
+    final watching = ref.watch(watchingProvider);
     return SubPage(
       title: 'Emprendimientos y empleos',
       description:
@@ -32,7 +35,10 @@ class MarketPage extends ConsumerWidget {
       onRefresh: () async => again(),
       children: switch (reading.value) {
         final market? => [
-          if (market.needsAdult)
+          const WatchNotice(),
+          if (watching)
+            const SizedBox.shrink()
+          else if (market.needsAdult)
             const Text(
               'Publicar y postularse es para mayores de edad. Si eres adulto, '
               'escribe tu fecha de nacimiento en «Tus datos».',
@@ -47,6 +53,7 @@ class MarketPage extends ConsumerWidget {
             kind: AdKind.business,
             title: 'Emprendimientos',
             empty: 'Todavía no hay emprendimientos publicados.',
+            watched: watching,
           ),
           const SizedBox(height: 28),
           _Ads(
@@ -54,6 +61,7 @@ class MarketPage extends ConsumerWidget {
             kind: AdKind.job,
             title: 'Empleos',
             empty: 'Por ahora no hay empleos publicados.',
+            watched: watching,
           ),
         ],
         null when reading.hasError && !reading.isLoading => [
@@ -188,12 +196,16 @@ class _Ads extends StatelessWidget {
     required this.kind,
     required this.title,
     required this.empty,
+    required this.watched,
   });
 
   final Market market;
   final AdKind kind;
   final String title;
   final String empty;
+
+  /// The reader only looks.
+  final bool watched;
 
   @override
   Widget build(BuildContext context) {
@@ -216,7 +228,8 @@ class _Ads extends StatelessWidget {
                   key: ValueKey(each.id),
                   ad: each,
                   applied: applied.contains(each.id),
-                  mayApply: !market.needsAdult && !market.needsConsent,
+                  mayApply:
+                      !watched && !market.needsAdult && !market.needsConsent,
                 ),
             ],
           ),

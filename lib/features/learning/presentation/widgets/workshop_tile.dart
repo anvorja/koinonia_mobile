@@ -19,6 +19,7 @@ class WorkshopTile extends StatefulWidget {
     required this.workshop,
     required this.minors,
     required this.mayTeachMinors,
+    this.watched = false,
   });
 
   final Workshop workshop;
@@ -26,6 +27,9 @@ class WorkshopTile extends StatefulWidget {
   /// Those the reader represents.
   final List<Ward> minors;
   final bool mayTeachMinors;
+
+  /// The reader only looks.
+  final bool watched;
 
   @override
   State<WorkshopTile> createState() => _WorkshopTileState();
@@ -98,7 +102,8 @@ class _WorkshopTileState extends State<WorkshopTile> {
 
   List<Widget> _going(BuildContext context) {
     final workshop = widget.workshop;
-    final Workshop(:id, :open, :seats) = workshop;
+    final Workshop(:id, :seats) = workshop;
+    final open = workshop.open && !widget.watched;
     final going = {for (final each in seats) each.minorId};
     return [
       for (final seat in seats) _OwnSeat(workshop: workshop, seat: seat),
