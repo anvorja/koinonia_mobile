@@ -17,6 +17,8 @@ import 'package:koinonia_mobile/features/notices/presentation/providers/push_pro
 import 'package:koinonia_mobile/features/notices/presentation/widgets/notice_bell.dart';
 
 class _Auth implements AuthRepository {
+  @override
+  Future<bool> changePassword() async => false;
   _Auth({required this.session});
 
   final bool session;

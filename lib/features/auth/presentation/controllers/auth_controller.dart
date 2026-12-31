@@ -57,5 +57,15 @@ class AuthController extends AsyncNotifier<Account?> {
     ref.read(sessionChangesProvider.notifier).notify();
   }
 
+  Future<void> changePassword() async {
+    await ref.read(pushRepositoryProvider).turnOff();
+    try {
+      await ref.read(authRepositoryProvider).changePassword();
+    } finally {
+      // Whatever happened, who is there may be another one now.
+      ref.read(sessionChangesProvider.notifier).notify();
+    }
+  }
+
   void replace(Account account) => state = AsyncData(account);
 }

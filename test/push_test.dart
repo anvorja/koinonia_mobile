@@ -84,6 +84,8 @@ class _Api implements ApiClient {
 }
 
 class _Auth implements AuthRepository {
+  @override
+  Future<bool> changePassword() async => false;
   bool session = true;
 
   @override

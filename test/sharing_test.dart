@@ -21,6 +21,8 @@ import 'package:koinonia_mobile/features/sharing/presentation/providers/sharing_
 import 'package:koinonia_mobile/features/sharing/presentation/providers/store_providers.dart';
 
 class _Auth implements AuthRepository {
+  @override
+  Future<bool> changePassword() async => false;
   bool attendsNeeds = true;
   @override
   Future<bool> hasSession() async => true;

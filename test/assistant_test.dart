@@ -21,6 +21,8 @@ import 'package:koinonia_mobile/features/privacy/domain/repositories/privacy_rep
 import 'package:koinonia_mobile/features/privacy/presentation/providers/privacy_providers.dart';
 
 class _Auth implements AuthRepository {
+  @override
+  Future<bool> changePassword() async => false;
   _Auth(this.role);
 
   final String role;

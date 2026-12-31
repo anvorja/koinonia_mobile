@@ -16,6 +16,8 @@ import 'package:koinonia_mobile/features/office/presentation/providers/office_pr
 
 class _Auth implements AuthRepository {
   @override
+  Future<bool> changePassword() async => false;
+  @override
   Future<bool> hasSession() async => true;
   @override
   Future<bool> signIn({bool secondFactor = false}) async => true;

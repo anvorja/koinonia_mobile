@@ -67,7 +67,9 @@ class _Provider implements HttpClientAdapter {
     asked.add('${options.method} ${options.uri} ${options.data ?? ''}'.trim());
     return ResponseBody.fromString(
       options.method == 'GET'
-          ? '{"revocation_endpoint":"https://id.test/revoke"}'
+          ? '{"revocation_endpoint":"https://id.test/revoke",'
+                '"authorization_endpoint":"https://id.test/oauth2/authorize",'
+                '"token_endpoint":"https://id.test/oauth2/token"}'
           : '',
       200,
       headers: {
@@ -86,6 +88,9 @@ class _Identity implements IdentityClient {
   bool signOutFails = false;
   @override
   Future<SessionTokens?> signIn({bool secondFactor = false}) async => null;
+  SessionTokens? changed;
+  @override
+  Future<SessionTokens?> changePassword() async => changed;
   @override
   Future<SessionTokens?> refresh(SessionTokens tokens) {
     refreshes++;
@@ -165,6 +170,39 @@ void main() {
     expect(asked.additionalParameters, isEmpty);
   });
 
+  test('the page of the provider changes the password', () async {
+    Future<AuthorizationTokenRequest> ask(String issuer) async {
+      final appAuth = _AppAuth();
+      final client = OidcIdentityClient(
+        appAuth,
+        AppConfig(
+          backendUrl: 'https://koinonia.test',
+          identityIssuer: issuer,
+          identityClientId: 'app',
+          mapUrl: 'https://koinonia.test',
+        ),
+        Dio()..httpClientAdapter = _Provider(),
+      );
+      expect(await client.changePassword(), isNull);
+      return appAuth.asked;
+    }
+
+    final cognito = await ask(
+      'https://cognito-idp.us-east-2.amazonaws.com/pool',
+    );
+    expect(cognito.issuer, isNull);
+    expect(
+      cognito.serviceConfiguration?.authorizationEndpoint,
+      'https://id.test/forgotPassword',
+    );
+    expect(
+      cognito.serviceConfiguration?.tokenEndpoint,
+      'https://id.test/oauth2/token',
+    );
+    final keycloak = await ask('https://id.koinonia.test/realms/koinonia');
+    expect(keycloak.additionalParameters, {'kc_action': 'UPDATE_PASSWORD'});
+  });
+
   test('signing out ends the session in the provider too', () async {
     for (final offline in [false, true]) {
       final appAuth = _AppAuth();
@@ -238,6 +276,16 @@ void main() {
     identity.renewal.complete(_tokens('new'));
     expect(await pending, isNull);
     expect(store.saved, isNull);
+  });
+
+  test('changing the password leaves only the new session', () async {
+    final store = _Store(_tokens('old'));
+    final session = manager(store);
+    expect(await session.changePassword(), isFalse);
+    expect(store.saved, isNull);
+    identity.changed = _tokens('new');
+    expect(await session.changePassword(), isTrue);
+    expect(await session.current(), 'new');
   });
 
   test('signing out works without connection', () async {

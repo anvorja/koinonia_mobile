@@ -106,6 +106,15 @@ class _Auth implements AuthRepository {
   }
 
   @override
+  Future<bool> changePassword() async {
+    if (failure case final error?) throw error;
+    passwords++;
+    return session = passwordChanged;
+  }
+
+  int passwords = 0;
+  bool passwordChanged = true;
+  @override
   Future<void> signOut() async => session = false;
   @override
   Future<String?> email() async => 'ana@ejemplo.test';
@@ -1417,6 +1426,29 @@ void main() {
     await tester.drag(find.byType(Scrollable).first, const Offset(0, 900));
     await tester.pumpAndSettle();
     expect(find.text('Hola, Ximena'), findsOneWidget);
+  });
+
+  testWidgets('a new password closes everything and signs in again', (
+    tester,
+  ) async {
+    Future<void> change() async {
+      await tapText(tester, 'Cambiar contraseña');
+      expect(find.textContaining('Se cierran todas'), findsOneWidget);
+      await tapText(tester, 'Cerrar todo y continuar');
+      expect(find.byType(AlertDialog), findsNothing);
+    }
+
+    auth.session = true;
+    await open(tester);
+    await tapText(tester, 'Perfil');
+    await change();
+    expect(auth.passwords, 1);
+    expect(find.text('Cerrar sesión'), findsOneWidget);
+    // Who closes the page of the provider has to sign in.
+    auth.passwordChanged = false;
+    await change();
+    expect(find.text('Cerrar sesión'), findsNothing);
+    expect(find.text('Ingresar'), findsOneWidget);
   });
 
   testWidgets('a person deletes their account and recovers it', (tester) async {

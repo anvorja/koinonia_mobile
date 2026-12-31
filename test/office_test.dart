@@ -55,6 +55,8 @@ import 'package:koinonia_mobile/features/visits/domain/entities/visit.dart';
 import 'package:koinonia_mobile/features/volunteers/domain/entities/volunteering.dart';
 
 class _Auth implements AuthRepository {
+  @override
+  Future<bool> changePassword() async => false;
   Map<String, Object?> flags = {
     'verifiesPeople': true,
     'suspendsPeople': true,
