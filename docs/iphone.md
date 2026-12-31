@@ -9,9 +9,9 @@ Compilar para iPhone exige macOS y Xcode. Lo hace un Mac de GitHub, gratis porqu
 | Prueba rápida, iPhone simulado | Appetize | `.zip` con `Runner.app`, de `flutter build ios --simulator --debug` |
 | Prueba final, iPhone real | AWS Device Farm | `.ipa`, de `flutter build ios --release --no-codesign` |
 
-Los dos archivos no se pueden intercambiar. El flujo `.github/workflows/iphone.yml` compila los dos. El primero
-lo abre en un iPhone simulado, recorre las páginas públicas y toma fotos. Los archivos se guardan cifrados: solo los abre quien tiene
-la llave de `.github/iphone-prueba.crt`, que no está en el repositorio.
+Los dos archivos no se pueden intercambiar. El flujo `.github/workflows/iphone.yml` compila los dos. Además abre el
+primero en un iPhone simulado, recorre las páginas públicas y toma fotos. Los archivos se guardan cifrados: solo los
+abre quien tiene la llave de `.github/iphone-prueba.crt`, que no está en el repositorio.
 
 La app pide iOS 15.5 o más nuevo, por el mapa.
 
@@ -48,16 +48,67 @@ El `.ipa` nunca tuvo este problema: ese flujo no corre el recorrido.
 - Usar solo cuentas de prueba, nunca la del superadministrador. La app habla con el servidor de verdad.
 
 ## Prueba en un iPhone real, 30 de diciembre de 2026
-En AWS Device Farm, con un iPhone 18 Pro Max y iOS 27.0, el usuario confirmó que funcionó. En sus fotos se ven el icono,
-el inicio en oscuro, la apariencia, el ingreso con una cuenta de secretaría, el perfil, el himnario y el mapa de «Cerca de
-Ti». AWS aceptó el archivo sin firma y la puso él mismo.
+En AWS Device Farm, con un iPhone 18 Pro Max y iOS 27.0, el usuario confirmó que funcionó. En sus fotos se ven el
+icono, el inicio en oscuro, la apariencia, el ingreso con una cuenta de secretaría, el perfil, el himnario y el mapa
+de «Cerca de Ti». AWS aceptó el archivo sin firma y la puso él mismo.
 
-Cómo repetirla:
-1. Device Farm solo existe en Oregón (us-west-2). Usar una cuenta de AWS distinta de la de Koinonía: en esa pide activar
-   características que no se pueden deshacer.
-2. Crear un proyecto y, en «Remote access», una sesión con un iPhone «Physical», no «Simulator».
-3. En «Select applications», subir el `.ipa`.
-4. Al terminar, pulsar «Stop session». Hay 1.000 minutos gratis, una sola vez; después cobra por minuto.
+No se probó el ingreso con rostro o huella, ni los avisos al celular.
+
+## Paso a paso en AWS Device Farm
+
+### Antes de empezar
+- **La cuenta.** Una distinta de la de Koinonía. En esa, AWS pide activar «características avanzadas»: no se puede
+  deshacer y elimina los límites de gasto. Si otra cuenta también lo pide, no activarlo.
+- **El archivo.** El `.ipa`, no el `.zip` de Appetize. Sale del trabajo «Archivo para un iPhone real» del flujo
+  `iphone.yml`, cifrado. Se abre con la llave que está fuera del repositorio:
+
+      openssl smime -decrypt -binary -inform DER -in koinonia.ipa.enc -inkey <llave> -out koinonia.ipa
+
+- **La cuenta de Koinonía para ingresar.** Una de prueba, mejor de miembro. Nunca la del superadministrador.
+
+### 1. Crear el proyecto (una sola vez)
+1. Entrar a la consola de AWS y elegir la región **Oregón (us-west-2)**. Device Farm solo existe ahí.
+2. Buscar **Device Farm** y abrir **Mobile Device Testing → Projects**.
+3. Crear un proyecto. En **Project Name** se escribió `Koinonia iPhone`.
+4. Dejar vacío todo lo demás: VPC, Subnets, Security Groups, Execution role y Environment variables.
+
+### 2. Crear la sesión
+1. En el proyecto, abrir **Remote access** y pulsar **Create remote access session**. «Create run» es para pruebas
+   automáticas y no se usa.
+2. En **Choose a device**, buscar `iphone` y elegir uno con estas tres condiciones:
+
+   | Columna | Valor |
+   | --- | --- |
+   | Status | Available |
+   | OS | 15.5 o más nuevo |
+   | Device type | **Physical**. Los «Simulator» o «Virtual» no aceptan este archivo |
+
+   Se usó un Apple iPhone 18 Pro Max con iOS 27.0.
+3. En **Session name** se escribió `Prueba 1`.
+4. Abrir **Select applications (optional)** y subir el `.ipa`. No hace falta firmarlo: AWS pone su propia firma.
+5. Dejar vacíos Device Proxy, Appium server version y Tags.
+6. Confirmar. Pasa por «Finding available device», «Preparing device» y «Connecting to device». Tardó unos dos minutos.
+
+### 3. Probar
+1. Abrir el icono de Koinonía. Si no está, usar **Install app** en el menú de la izquierda y elegir el `.ipa`.
+2. Revisar que abra y cargue los encuentros; ingresar; abrir «Cerca de Ti» y mover el mapa; abrir el himnario; cambiar
+   entre claro y oscuro; cerrar sesión e ingresar de nuevo.
+
+### 4. Terminar
+1. En Koinonía, **Perfil → Cerrar sesión**.
+2. En AWS, pulsar **Stop session** y esperar a que diga que terminó. Cerrar la pestaña puede no detenerla.
+3. En la lista de sesiones pasa por «Stopping» mientras AWS limpia el teléfono. Hasta que cambie, no deja borrar el
+   proyecto: responde «An active test is currently in progress». Basta esperar y recargar.
+
+### Cuánto cuesta
+- Los primeros 1.000 minutos son gratis, una sola vez por cuenta. Después, 0,17 dólares por minuto (diciembre de 2026).
+- Cuentan desde que se prepara el teléfono hasta que se limpia. Cada sesión dura 150 minutos como máximo.
+- No comprar **Device slots** ni planes «unmetered»: se pagan cada mes.
+- El proyecto puede quedarse creado. Lo que consume son las sesiones abiertas.
+
+### Cuidados
+- Es un teléfono compartido y AWS puede guardar video de la sesión: no mostrar datos de personas reales.
+- Al firmar de nuevo, AWS quita permisos especiales: los avisos al celular no se pueden probar así.
 
 ## Lo que falta
 - Ver si los avisos y el ingreso con huella o rostro funcionan: AWS quita permisos especiales al firmar.
