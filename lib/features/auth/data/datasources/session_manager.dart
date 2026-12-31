@@ -64,7 +64,18 @@ class SessionManager implements AccessTokens {
 
   Future<bool> signIn({bool secondFactor = false}) async {
     await _load();
-    final tokens = await _identity.signIn(secondFactor: secondFactor);
+    return _enter(await _identity.signIn(secondFactor: secondFactor));
+  }
+
+  /// The session is already over in the provider.
+  Future<bool> changePassword() async {
+    await _load();
+    _generation++;
+    await _save(null);
+    return _enter(await _identity.changePassword());
+  }
+
+  Future<bool> _enter(SessionTokens? tokens) async {
     if (tokens == null) return false;
     _generation++;
     await _save(tokens);

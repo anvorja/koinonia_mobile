@@ -12,6 +12,10 @@ abstract interface class IdentityClient {
   /// provider also asks for a code, or helps to set it up.
   Future<SessionTokens?> signIn({bool secondFactor = false});
 
+  /// The page of the provider that changes the password. Coming back is signing
+  /// in; null when the person closed it.
+  Future<SessionTokens?> changePassword();
+
   /// Null when the provider says the session is over.
   Future<SessionTokens?> refresh(SessionTokens tokens);
 
@@ -34,27 +38,71 @@ class OidcIdentityClient implements IdentityClient {
   final Dio _http;
 
   @override
-  Future<SessionTokens?> signIn({bool secondFactor = false}) async {
-    try {
-      return _tokens(
-        await _appAuth.authorizeAndExchangeCode(
-          AuthorizationTokenRequest(
-            _config.identityClientId,
-            _redirect,
-            issuer: _config.identityIssuer,
-            scopes: _scopes,
-            // Among the additional parameters, Android closes the app.
-            promptValues: _config.usesCognito && secondFactor
-                ? const ['login']
-                : null,
-            additionalParameters: {
-              if (_config.usesCognito) 'lang': 'es',
-              if (!_config.usesCognito && secondFactor) 'acr_values': '2',
-            },
-            allowInsecureConnections: _config.allowInsecureIdentity,
-          ),
+  Future<SessionTokens?> signIn({bool secondFactor = false}) => _enter(
+    AuthorizationTokenRequest(
+      _config.identityClientId,
+      _redirect,
+      issuer: _config.identityIssuer,
+      scopes: _scopes,
+      // Among the additional parameters, Android closes the app.
+      promptValues: _config.usesCognito && secondFactor
+          ? const ['login']
+          : null,
+      additionalParameters: {
+        if (_config.usesCognito) 'lang': 'es',
+        if (!_config.usesCognito && secondFactor) 'acr_values': '2',
+      },
+      allowInsecureConnections: _config.allowInsecureIdentity,
+    ),
+  );
+
+  @override
+  Future<SessionTokens?> changePassword() async {
+    if (!_config.usesCognito) {
+      return _enter(
+        AuthorizationTokenRequest(
+          _config.identityClientId,
+          _redirect,
+          issuer: _config.identityIssuer,
+          scopes: _scopes,
+          additionalParameters: const {'kc_action': 'UPDATE_PASSWORD'},
+          allowInsecureConnections: _config.allowInsecureIdentity,
         ),
       );
+    }
+    final Map<String, dynamic> about;
+    try {
+      about = await _about();
+    } on DioException {
+      throw const AppFailure.offline();
+    }
+    return _enter(
+      AuthorizationTokenRequest(
+        _config.identityClientId,
+        _redirect,
+        serviceConfiguration: AuthorizationServiceConfiguration(
+          // The same page as signing in, with another path.
+          authorizationEndpoint: Uri.parse(
+            about['authorization_endpoint'] as String,
+          ).replace(path: '/forgotPassword').toString(),
+          tokenEndpoint: about['token_endpoint'] as String,
+        ),
+        scopes: _scopes,
+        additionalParameters: const {'lang': 'es'},
+      ),
+    );
+  }
+
+  Future<Map<String, dynamic>> _about() async {
+    final answer = await _http.get<Map<String, dynamic>>(
+      '${_config.identityIssuer}/.well-known/openid-configuration',
+    );
+    return answer.data ?? const {};
+  }
+
+  Future<SessionTokens?> _enter(AuthorizationTokenRequest request) async {
+    try {
+      return _tokens(await _appAuth.authorizeAndExchangeCode(request));
     } on FlutterAppAuthUserCancelledException {
       return null;
     } on PlatformException {
@@ -122,10 +170,7 @@ class OidcIdentityClient implements IdentityClient {
   Future<void> _revoke(SessionTokens tokens) async {
     final refresh = tokens.refresh;
     if (refresh == null) return;
-    final about = await _http.get<Map<String, dynamic>>(
-      '${_config.identityIssuer}/.well-known/openid-configuration',
-    );
-    final address = about.data?['revocation_endpoint'];
+    final address = (await _about())['revocation_endpoint'];
     if (address is! String) return;
     await _http.post<void>(
       address,

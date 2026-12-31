@@ -20,6 +20,12 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> signOut() => _session.signOut();
 
   @override
+  Future<bool> changePassword() async {
+    await _api.post<Object?>('/api/v1/me/sessions/closure', const {});
+    return _session.changePassword();
+  }
+
+  @override
   Future<String?> email() => _session.email();
 
   @override

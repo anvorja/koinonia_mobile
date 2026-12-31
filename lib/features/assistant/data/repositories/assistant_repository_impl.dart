@@ -1,6 +1,7 @@
 import '../../../../core/network/api_client.dart';
 import '../../domain/entities/assistant.dart';
 import '../../domain/entities/assistant_control.dart';
+import '../../domain/entities/trial.dart';
 import '../../domain/repositories/assistant_repository.dart';
 
 class AssistantRepositoryImpl implements AssistantRepository {
@@ -8,6 +9,7 @@ class AssistantRepositoryImpl implements AssistantRepository {
 
   static const _mine = '/api/v1/me/assistant';
   static const _control = '/api/v1/admin/assistant';
+  static const _trials = '$_control/trials';
   static const _office = '$_control/requests';
 
   final ApiClient _api;
@@ -53,6 +55,50 @@ class AssistantRepositoryImpl implements AssistantRepository {
     );
     return json['balance'] as String?;
   }
+
+  @override
+  Future<void> putKey(String model, String key) =>
+      _api.put<Object?>('$_control/key', {'model': model, 'key': key});
+
+  @override
+  Future<void> removeKey(String model) =>
+      _api.post<Object?>('$_control/key/removal', {'model': model});
+
+  @override
+  Future<void> restartTotals() =>
+      _api.post<Object?>('$_control/totals/restart', const {});
+
+  @override
+  Future<List<Trial>> trials() async => [
+    for (final each in await _api.get<List<dynamic>>(_trials))
+      Trial.fromJson(each as Map<String, dynamic>),
+  ];
+
+  @override
+  Future<TrialDetail> trial(String id) async {
+    final json = await _api.get<Map<String, dynamic>>('$_trials/$id');
+    return (
+      trial: Trial.fromJson(json['trial'] as Map<String, dynamic>),
+      turns: [
+        for (final each in json['turns'] as List<dynamic>)
+          TrialTurn.fromJson(each as Map<String, dynamic>),
+      ],
+    );
+  }
+
+  @override
+  Future<void> finishTrial() =>
+      _api.post<Object?>('$_trials/closure', const {});
+
+  @override
+  Future<void> review(String turn, Review review, String? note) =>
+      _api.put<Object?>('$_trials/turns/$turn', {
+        'review': review.name.toUpperCase(),
+        'note': note,
+      });
+
+  @override
+  Future<void> eraseTrial(String id) => _api.delete('$_trials/$id');
 
   @override
   Future<void> configure(

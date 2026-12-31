@@ -10,6 +10,7 @@ import '../../../auth/presentation/widgets/sign_in_button.dart';
 import '../widgets/account_error.dart';
 import '../widgets/account_summary.dart';
 import '../widgets/appearance_setting.dart';
+import '../widgets/change_password.dart';
 import '../widgets/delete_account.dart';
 import '../widgets/invitation_form.dart';
 import '../widgets/privacy_links.dart';
@@ -52,6 +53,7 @@ class ProfilePage extends ConsumerWidget {
                   text: 'Lo que espera una respuesta de la iglesia',
                   onTap: () => context.push('/perfil/administracion'),
                 ),
+              const ChangePassword(),
               LinkRow(
                 icon: Icons.help_outline,
                 title: 'Manual de usuario',

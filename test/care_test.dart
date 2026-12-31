@@ -21,6 +21,8 @@ import 'package:koinonia_mobile/features/privacy/presentation/providers/privacy_
 import 'package:koinonia_mobile/features/visits/domain/entities/visit.dart';
 
 class _Auth implements AuthRepository {
+  @override
+  Future<bool> changePassword() async => false;
   bool caresAtHome = true;
   @override
   Future<bool> hasSession() async => true;

@@ -6,6 +6,7 @@ import '../../../../core/widgets/keep_reading.dart';
 import '../../data/repositories/assistant_repository_impl.dart';
 import '../../domain/entities/assistant.dart';
 import '../../domain/entities/assistant_control.dart';
+import '../../domain/entities/trial.dart';
 import '../../domain/repositories/assistant_repository.dart';
 
 final assistantRepositoryProvider = Provider<AssistantRepository>(
@@ -30,6 +31,14 @@ final assistantControlProvider = FutureProvider.autoDispose<AssistantControl>((
   return ref.watch(assistantRepositoryProvider).control();
 });
 
+final trialsProvider = FutureProvider.autoDispose<List<Trial>>(
+  (ref) => ref.watch(assistantRepositoryProvider).trials(),
+);
+
+final trialProvider = FutureProvider.autoDispose.family<TrialDetail, String>(
+  (ref, id) => ref.watch(assistantRepositoryProvider).trial(id),
+);
+
 /// Does something and reads again, also after a failure: what is on the screen
 /// may be out of date.
 Future<void> changeAssistant(
@@ -43,6 +52,8 @@ Future<void> changeAssistant(
     container
       ..invalidate(assistantProvider)
       ..invalidate(receivedQuestionsProvider)
-      ..invalidate(assistantControlProvider);
+      ..invalidate(assistantControlProvider)
+      ..invalidate(trialsProvider)
+      ..invalidate(trialProvider);
   }
 }

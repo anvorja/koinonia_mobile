@@ -5,10 +5,13 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:koinonia_mobile/core/theme/app_theme.dart';
 import 'package:koinonia_mobile/features/assistant/domain/entities/assistant.dart';
 import 'package:koinonia_mobile/features/assistant/domain/entities/assistant_control.dart';
+import 'package:koinonia_mobile/features/assistant/domain/entities/trial.dart';
 import 'package:koinonia_mobile/features/assistant/domain/repositories/assistant_repository.dart';
 import 'package:koinonia_mobile/features/assistant/presentation/pages/assistant_control_page.dart';
 import 'package:koinonia_mobile/features/assistant/presentation/pages/assistant_page.dart';
 import 'package:koinonia_mobile/features/assistant/presentation/pages/questions_page.dart';
+import 'package:koinonia_mobile/features/assistant/presentation/pages/trial_page.dart';
+import 'package:koinonia_mobile/features/assistant/presentation/pages/trials_page.dart';
 import 'package:koinonia_mobile/features/assistant/presentation/providers/assistant_providers.dart';
 import 'package:koinonia_mobile/features/auth/domain/entities/account.dart';
 import 'package:koinonia_mobile/features/auth/domain/repositories/auth_repository.dart';
@@ -21,6 +24,8 @@ import 'package:koinonia_mobile/features/privacy/domain/repositories/privacy_rep
 import 'package:koinonia_mobile/features/privacy/presentation/providers/privacy_providers.dart';
 
 class _Auth implements AuthRepository {
+  @override
+  Future<bool> changePassword() async => false;
   _Auth(this.role);
 
   final String role;
@@ -92,6 +97,25 @@ AssistantControl _control({bool policyReady = true}) =>
       ],
     });
 
+TrialTurn _turn(
+  String id,
+  String counted, {
+  Review review = Review.pending,
+  String? note,
+}) => TrialTurn.fromJson({
+  'id': id,
+  'askedAt': '2026-12-31T15:00:00Z',
+  'question': 'Pregunta $id',
+  'kind': 'ANSWERED',
+  'answer': 'Respuesta $id',
+  'source': 'Manual',
+  'counted': ['ASKED', counted],
+  'companyMillis': 600,
+  'cost': 0.0002,
+  'review': review.name.toUpperCase(),
+  'note': note,
+});
+
 class _Assistant implements AssistantRepository {
   final sent = <Object?>[];
   Assistant now = const Assistant(
@@ -127,6 +151,48 @@ class _Assistant implements AssistantRepository {
     reads++;
     return settings;
   }
+
+  List<TrialTurn> turns = [_turn('q1', 'COMPANY'), _turn('q2', 'KNOWN')];
+  Trial _trial() => Trial.fromJson({
+    'id': 't1',
+    'startedAt': '2026-12-31T15:00:00Z',
+    'endedAt': null,
+    'totals': [
+      {'what': 'ASKED', 'amount': 2},
+      {'what': 'COMPANY', 'amount': 1},
+      {'what': 'COMPANY_TIME', 'amount': 600},
+    ],
+    'cost': 0.0002,
+    'reviewed': 0,
+    'wrong': turns.where((each) => each.review == Review.wrong).length,
+  });
+
+  @override
+  Future<void> putKey(String model, String key) async =>
+      sent.add('key $model $key');
+  @override
+  Future<void> removeKey(String model) async => sent.add('no key $model');
+  @override
+  Future<void> restartTotals() async => sent.add('zero');
+  @override
+  Future<List<Trial>> trials() async => [_trial()];
+  @override
+  Future<TrialDetail> trial(String id) async => (trial: _trial(), turns: turns);
+  @override
+  Future<void> finishTrial() async => sent.add('another');
+  @override
+  Future<void> review(String turn, Review review, String? note) async {
+    sent.add((turn, review, note));
+    turns = [
+      for (final each in turns)
+        each.id == turn
+            ? _turn(turn, each.counted.last, review: review, note: note)
+            : each,
+    ];
+  }
+
+  @override
+  Future<void> eraseTrial(String id) async => sent.add('erase $id');
 
   @override
   Future<String?> balance(String model) async {
@@ -186,7 +252,7 @@ void main() {
     String role = 'SECRETARY',
     void Function(_Assistant assistant)? prepare,
   }) async {
-    tester.view.physicalSize = const Size(1200, 6000);
+    tester.view.physicalSize = const Size(1200, 12000);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final assistant = _Assistant();
@@ -209,6 +275,7 @@ void main() {
 
   Future<void> press(WidgetTester tester, String label) async {
     await tester.ensureVisible(find.text(label).last);
+    await tester.pumpAndSettle();
     await tester.tap(find.text(label).last);
     await tester.pumpAndSettle();
   }
@@ -426,6 +493,78 @@ void main() {
     await tester.tap(find.text('DeepSeek Flash').first);
     await tester.pumpAndSettle();
     expect(find.textContaining('Falta la clave de DeepSeek.'), findsOne);
+  });
+
+  testWidgets('el superadministrador pone la clave y las cantidades en cero', (
+    tester,
+  ) async {
+    final assistant = await show(
+      tester,
+      page: const AssistantControlPage(),
+      role: 'SUPER_ADMIN',
+    );
+    await press(tester, 'Desbloquear');
+    await press(tester, 'Poner clave');
+    final field = find.byType(TextField).last;
+    expect(tester.widget<TextField>(field).obscureText, isTrue);
+    await tester.enterText(field, ' inventada ');
+    await tester.pump();
+    await press(tester, 'Guardar clave');
+    expect(find.text('Guardar clave'), findsNothing);
+    await press(tester, 'Quitar clave');
+    await press(tester, 'Sí, quitarla');
+    await press(tester, 'Poner en ceros');
+    await press(tester, 'Sí, poner en ceros');
+    expect(assistant.sent, [
+      'key DEEPSEEK_FLASH inventada',
+      'no key CLAUDE_HAIKU',
+      'zero',
+    ]);
+  });
+
+  testWidgets('cada prueba dice cuánto se preguntó y cuánto costó', (
+    tester,
+  ) async {
+    final assistant = await show(
+      tester,
+      page: const TrialsPage(),
+      role: 'SUPER_ADMIN',
+    );
+    await press(tester, 'Desbloquear');
+    expect(find.text('2 preguntas, US\$ 0,0002'), findsOneWidget);
+    await press(tester, 'Empezar otra prueba');
+    await press(tester, 'Empezar otra');
+    expect(assistant.sent, ['another']);
+  });
+
+  testWidgets('el chulo y la equis marcan cada respuesta', (tester) async {
+    final assistant = await show(
+      tester,
+      page: const TrialPage('t1'),
+      role: 'SUPER_ADMIN',
+    );
+    await press(tester, 'Desbloquear');
+    expect(find.text('0,6 s'), findsOneWidget);
+    await press(tester, 'Llegaron a la IA');
+    expect(find.text('Pregunta q2'), findsNothing);
+    await press(tester, 'Correcta');
+    // The same mark again takes it away.
+    await press(tester, 'Correcta');
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Por corregir'));
+    await tester.pumpAndSettle();
+    await press(tester, 'Escribir la corrección');
+    await write(tester, 'Otra cosa');
+    await press(tester, 'Guardar corrección');
+    expect(find.text('Debía responder: Otra cosa'), findsOneWidget);
+    expect(assistant.sent, [
+      ('q1', Review.good, null),
+      ('q1', Review.pending, null),
+      ('q1', Review.wrong, null),
+      ('q1', Review.wrong, 'Otra cosa'),
+    ]);
+    await press(tester, 'Borrar esta prueba');
+    await press(tester, 'Borrar');
+    expect(assistant.sent.last, 'erase t1');
   });
 
   testWidgets('la secretaría no maneja el asistente', (tester) async {

@@ -19,6 +19,8 @@ import '../features/nearby/presentation/pages/nearby_page.dart';
 import '../features/assistant/presentation/pages/assistant_control_page.dart';
 import '../features/assistant/presentation/pages/assistant_page.dart';
 import '../features/assistant/presentation/pages/questions_page.dart';
+import '../features/assistant/presentation/pages/trial_page.dart';
+import '../features/assistant/presentation/pages/trials_page.dart';
 import '../features/care/presentation/pages/care_desk_page.dart';
 import '../features/care/presentation/pages/care_page.dart';
 import '../features/emergency/presentation/pages/emergencies_page.dart';
@@ -232,7 +234,15 @@ final routerProvider = Provider<GoRouter>((ref) {
                 route('acompanamiento', const CareDeskPage()),
                 route('talleres', const LearningDeskPage()),
                 route('preguntas', const QuestionsPage()),
-                route('asistente', const AssistantControlPage()),
+                route('asistente', const AssistantControlPage(), [
+                  route('pruebas', const TrialsPage(), [
+                    GoRoute(
+                      path: ':id',
+                      builder: (_, state) =>
+                          TrialPage(state.pathParameters['id']!),
+                    ),
+                  ]),
+                ]),
                 route('emprendimientos', const MarketDeskPage()),
                 route('donaciones', const SharingDeskPage()),
                 route('inventario', const StorePage()),

@@ -13,6 +13,8 @@ import 'package:koinonia_mobile/features/welcome/presentation/providers/welcome_
 import 'package:koinonia_mobile/features/welcome/presentation/widgets/office_notice.dart';
 
 class _Auth implements AuthRepository {
+  @override
+  Future<bool> changePassword() async => false;
   _Auth(this.role);
 
   final String? role;
