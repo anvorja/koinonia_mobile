@@ -38,6 +38,17 @@ class _Auth implements AuthRepository {
   });
 }
 
+/// Who runs the platform: looks, and takes down what should not be there.
+class _Boss extends _Auth {
+  @override
+  Future<Account> fetchAccount() async => Account.fromJson({
+    'displayName': 'Kandres',
+    'code': '00000013',
+    'communityAccess': false,
+    'roles': ['SUPER_ADMIN'],
+  });
+}
+
 class _Lock implements PhoneLock {
   @override
   Future<Unlock> ask() async => Unlock.done;
@@ -81,6 +92,9 @@ class _Market implements MarketRepository {
   Future<void> publish(ReviewedAd reviewed) async =>
       sent.add('publish ${reviewed.ad.id}');
   @override
+  Future<void> takeDown(String adId, String reason) async =>
+      sent.add((adId, reason));
+  @override
   Future<void> refuse(ReviewedAd reviewed, String reason) async =>
       sent.add((reviewed.ad.id, reason));
 }
@@ -117,8 +131,9 @@ void main() {
   Future<_Market> show(
     WidgetTester tester,
     Widget page,
-    void Function(_Market market) prepare,
-  ) async {
+    void Function(_Market market) prepare, {
+    AuthRepository? auth,
+  }) async {
     tester.view.physicalSize = const Size(1200, 9000);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -128,7 +143,7 @@ void main() {
       ProviderScope(
         retry: (_, _) => null,
         overrides: [
-          authRepositoryProvider.overrideWithValue(_Auth()),
+          authRepositoryProvider.overrideWithValue(auth ?? _Auth()),
           phoneLockProvider.overrideWithValue(_Lock()),
           marketRepositoryProvider.overrideWithValue(market),
         ],
@@ -160,6 +175,23 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Dos años en bodega');
     await press(tester, 'Enviar');
     expect(market.sent, [('j1', 'Dos años en bodega', false)]);
+  });
+
+  testWidgets('el superadministrador quita un anuncio con motivo', (
+    tester,
+  ) async {
+    final market = await show(
+      tester,
+      const MarketPage(),
+      (each) => each.now = Market(ads: [Ad.fromJson(_job)]),
+      auth: _Boss(),
+    );
+    expect(find.text('Postularme'), findsNothing);
+    expect(find.text('Publicar un anuncio'), findsNothing);
+    await press(tester, 'Quitar');
+    await tester.enterText(find.byType(TextField), 'Pide dinero');
+    await press(tester, 'Quitar');
+    expect(market.sent, [('j1', 'Pide dinero')]);
   });
 
   testWidgets('publica un emprendimiento sin mandar datos de empleo', (

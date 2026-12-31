@@ -116,4 +116,12 @@ class LearningRepositoryImpl implements LearningRepository {
   @override
   Future<void> stop(String mentoringId) =>
       _post('$_office/mentorings/$mentoringId/stop');
+
+  @override
+  Future<void> takeDownWorkshop(String id, String reason) =>
+      _post('$_office/workshops/$id/removal', {'reason': reason});
+
+  @override
+  Future<void> takeDownMentor(String accountId, String reason) =>
+      _post('$_office/mentors/$accountId/removal', {'reason': reason});
 }

@@ -31,7 +31,7 @@ class LearningPage extends ConsumerWidget {
       onRefresh: () async => again(),
       children: switch (reading.value) {
         final learning? when ref.watch(watchingProvider) => [
-          const WatchNotice(),
+          const WatchNotice(here: true),
           _Watched(learning),
         ],
         Learning(needsAdult: true) => const [

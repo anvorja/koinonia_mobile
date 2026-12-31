@@ -8,7 +8,10 @@ import '../controllers/auth_controller.dart';
 /// For who runs the platform: what this page is for them, and where they
 /// change it.
 class WatchNotice extends ConsumerWidget {
-  const WatchNotice({super.key, this.desk});
+  const WatchNotice({super.key, this.desk, this.here = false});
+
+  /// They may take things down in this same page.
+  final bool here;
 
   final ({String path, String label})? desk;
 
@@ -28,10 +31,11 @@ class WatchNotice extends ConsumerWidget {
         spacing: 12,
         children: [
           Text(
-            'Ves lo mismo que la comunidad, sin participar. '
-            '${desk == null ? 'Si algo no debería estar, avísales a los '
-                      'pastores o a la secretaría.' : 'Para corregir algo, abre '
-                      'su sección.'}',
+            'Ves lo mismo que la comunidad, sin participar. ${switch (desk) {
+              null when here => 'Si algo no debería estar, quítalo y escribe el motivo.',
+              null => 'Si algo no debería estar, avísales a los pastores o a la secretaría.',
+              _ => 'Para corregir algo, abre su sección.',
+            }}',
           ),
           if (desk case final desk?)
             OutlinedButton(

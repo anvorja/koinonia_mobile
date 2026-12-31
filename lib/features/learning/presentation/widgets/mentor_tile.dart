@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/choice_field.dart';
+import '../../../office/presentation/widgets/text_action.dart';
 import '../../../sharing/presentation/widgets/sharing_block.dart'
     show SharingBlock;
 import '../../domain/entities/learning.dart';
@@ -83,6 +84,19 @@ class _MentorTileState extends State<MentorTile> {
               child: const Text('Pedir mentoría'),
             ),
           ReportButton(accountId: id, name: name),
+          if (widget.watched)
+            TextAction(
+              removes: true,
+              label: 'Quitar',
+              field: 'Por qué lo quitas',
+              help: 'Lo lee $name. Las mentorías que ya empezaron siguen.',
+              maxLength: 300,
+              send: 'Quitar',
+              onSend: (reason) => changeLearning(
+                context,
+                (learning) => learning.takeDownMentor(id, reason),
+              ),
+            ),
         ],
       ],
     );

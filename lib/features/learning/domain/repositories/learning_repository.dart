@@ -33,4 +33,9 @@ abstract interface class LearningRepository {
   Future<void> refuse(Proposal proposal, String reason);
 
   Future<void> stop(String mentoringId);
+
+  /// Only who runs the platform, and only what is published.
+  Future<void> takeDownWorkshop(String id, String reason);
+
+  Future<void> takeDownMentor(String accountId, String reason);
 }

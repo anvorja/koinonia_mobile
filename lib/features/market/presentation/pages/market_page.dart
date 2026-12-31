@@ -35,7 +35,7 @@ class MarketPage extends ConsumerWidget {
       onRefresh: () async => again(),
       children: switch (reading.value) {
         final market? => [
-          const WatchNotice(),
+          const WatchNotice(here: true),
           if (watching)
             const SizedBox.shrink()
           else if (market.needsAdult)
@@ -228,6 +228,7 @@ class _Ads extends StatelessWidget {
                   key: ValueKey(each.id),
                   ad: each,
                   applied: applied.contains(each.id),
+                  watched: watched,
                   mayApply:
                       !watched && !market.needsAdult && !market.needsConsent,
                 ),

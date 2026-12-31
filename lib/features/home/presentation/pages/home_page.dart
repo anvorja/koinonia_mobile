@@ -30,6 +30,7 @@ import '../../../visits/presentation/providers/visits_providers.dart';
 import '../../../visits/presentation/widgets/assigned_visits_notice.dart';
 import '../../../welcome/presentation/providers/welcome_providers.dart';
 import '../../../welcome/presentation/widgets/office_notice.dart';
+import '../widgets/home_sections.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -56,73 +57,13 @@ class HomePage extends ConsumerWidget {
           const OfficeNotice(),
           const TechnicalNotice(),
           const SizedBox(height: 28),
-          for (final (title, text, path) in const [
-            (
-              'Administración',
-              'Lo que espera una respuesta de la iglesia.',
-              '/perfil/administracion',
-            ),
-            (
-              'Oración',
-              'Las peticiones que la comunidad lee ahora.',
-              '/inicio/oracion',
-            ),
-            (
-              'Cerca de Ti',
-              'Quienes aceptaron aparecer en el mapa.',
-              '/inicio/cerca',
-            ),
-            (
-              'Grupos en hogares',
-              'Los que reciben personas en una casa.',
-              '/inicio/grupos',
-            ),
-            (
-              'Voluntariado',
-              'Lo que hace falta en los ministerios.',
-              '/inicio/voluntariado',
-            ),
-            (
-              'Transporte',
-              'Los viajes a los encuentros.',
-              '/inicio/transporte',
-            ),
-            (
-              'Donaciones y préstamos',
-              'Las cosas que se dan y se prestan.',
-              '/inicio/donaciones',
-            ),
-            (
-              'Emergencias',
-              'Lo que la iglesia avisa cuando pasa algo grave.',
-              '/inicio/emergencias',
-            ),
-            (
-              'Talleres y mentorías',
-              'Lo que las personas enseñan.',
-              '/inicio/talleres',
-            ),
-            (
-              'Emprendimientos y empleos',
-              'Los anuncios publicados.',
-              '/inicio/emprendimientos',
-            ),
-            (
-              'Himnario',
-              'Los himnos que cantamos los domingos.',
-              '/inicio/himnario',
-            ),
-            (
-              'Asistente',
-              'Prueba lo que responde sobre Koinonía y la iglesia.',
-              '/inicio/asistente',
-            ),
-          ])
-            SectionLink(
-              title: title,
-              text: text,
-              onTap: () => context.go(path),
-            ),
+          SectionLink(
+            title: 'Administración',
+            text: 'Lo que espera una respuesta de la iglesia.',
+            onTap: () => context.go('/perfil/administracion'),
+          ),
+          const SizedBox(height: 28),
+          HomeSections(known: true, member: !account.secondFactorNeeded),
         ],
       );
     }
@@ -190,34 +131,8 @@ class HomePage extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         const EventList(limit: 3),
-        const SizedBox(height: 16),
-        const Divider(),
-        const SizedBox(height: 12),
-        // Without a connection it is not known who is there, and what was
-        // saved can still be read.
-        if (account != null || auth.hasError) ...[
-          SectionLink(
-            title: 'Himnario',
-            text:
-                'Los himnos que cantamos los domingos, para buscarlos por '
-                'número o título.',
-            onTap: () => context.go('/inicio/himnario'),
-          ),
-          const SizedBox(height: 16),
-          const Divider(),
-          const SizedBox(height: 12),
-        ],
-        SectionLink(
-          title: 'Qué se necesita hoy',
-          text:
-              'Alimentos, ropa, aseo y otras cosas que puedes llevar a la '
-              'iglesia para quien las necesita.',
-          onTap: () => context.go('/inicio/se-necesita'),
-        ),
+        const SizedBox(height: 28),
         if (account != null) ...[
-          const SizedBox(height: 16),
-          const Divider(),
-          const SizedBox(height: 12),
           SectionLink(
             title: 'Te acompañamos',
             text:
@@ -225,111 +140,14 @@ class HomePage extends ConsumerWidget {
                 'puede recibirte y acompañarte.',
             onTap: () => context.go('/inicio/acompanamiento'),
           ),
-          const SizedBox(height: 16),
-          const Divider(),
-          const SizedBox(height: 12),
-          SectionLink(
-            title: 'Oración',
-            text:
-                'Escribe una petición y elige quién la lee: solo tú, los '
-                'pastores o la comunidad.',
-            onTap: () => context.go('/inicio/oracion'),
-          ),
+          const SizedBox(height: 28),
         ],
-        if (account case Account(communityAccess: true)) ...[
-          const SizedBox(height: 16),
-          const Divider(),
-          const SizedBox(height: 12),
-          SectionLink(
-            title: 'Grupos en hogares',
-            text:
-                'Lee la Biblia y ora con otras personas en una casa de tu '
-                'barrio. Puedes entrar a un grupo o proponer uno.',
-            onTap: () => context.go('/inicio/grupos'),
-          ),
-          const SizedBox(height: 16),
-          const Divider(),
-          const SizedBox(height: 12),
-          SectionLink(
-            title: 'Voluntariado',
-            text:
-                'Mira qué hace falta en los ministerios de la iglesia y '
-                'ofrécete a servir.',
-            onTap: () => context.go('/inicio/voluntariado'),
-          ),
-          const SizedBox(height: 16),
-          const Divider(),
-          const SizedBox(height: 12),
-          SectionLink(
-            title: 'Transporte',
-            text:
-                'Pide un cupo en el carro de alguien de la comunidad para ir '
-                'a un encuentro.',
-            onTap: () => context.go('/inicio/transporte'),
-          ),
-          const SizedBox(height: 16),
-          const Divider(),
-          const SizedBox(height: 12),
-          SectionLink(
-            title: 'Donaciones y préstamos',
-            text:
-                'Da lo que ya no usas, pide lo que te hace falta y presta o '
-                'pide prestado.',
-            onTap: () => context.go('/inicio/donaciones'),
-          ),
-          const SizedBox(height: 16),
-          const Divider(),
-          const SizedBox(height: 12),
-          SectionLink(
-            title: 'Cerca de Ti',
-            text:
-                'Mira quién de la comunidad vive en tu cuadra o en tu barrio. '
-                'En el mapa nadie ve la casa de nadie.',
-            onTap: () => context.go('/inicio/cerca'),
-          ),
-          const SizedBox(height: 16),
-          const Divider(),
-          const SizedBox(height: 12),
-          SectionLink(
-            title: 'Talleres y mentorías',
-            text:
-                'Aprende de otras personas o enseña lo que sabes. Todo es '
-                'gratis.',
-            onTap: () => context.go('/inicio/talleres'),
-          ),
-          const SizedBox(height: 16),
-          const Divider(),
-          const SizedBox(height: 12),
-          SectionLink(
-            title: 'Emprendimientos y empleos',
-            text:
-                'Conoce lo que hace la comunidad, o publica tu emprendimiento '
-                'o un empleo.',
-            onTap: () => context.go('/inicio/emprendimientos'),
-          ),
-          const SizedBox(height: 16),
-          const Divider(),
-          const SizedBox(height: 12),
-          SectionLink(
-            title: 'Emergencias',
-            text:
-                'Si pasa algo grave, aquí dices si estás bien, pides ayuda o '
-                'la ofreces.',
-            onTap: () => context.go('/inicio/emergencias'),
-          ),
-        ],
-        if (account != null) ...[
-          const SizedBox(height: 16),
-          const Divider(),
-          const SizedBox(height: 12),
-          SectionLink(
-            title: 'Asistente',
-            text:
-                'Pregunta cómo usar Koinonía, a qué hora hay culto o quién ve '
-                'tus datos.',
-            onTap: () => context.go('/inicio/asistente'),
-          ),
-        ],
+        HomeSections(
+          // Without a connection it is not known who is there, and what was
+          // saved can still be read.
+          known: account != null || auth.hasError,
+          member: account?.communityAccess == true,
+        ),
         if (account case Account(
           communityAccess: false,
           secondFactorNeeded: false,

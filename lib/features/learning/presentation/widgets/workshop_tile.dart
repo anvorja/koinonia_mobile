@@ -127,6 +127,19 @@ class _WorkshopTileState extends State<WorkshopTile> {
               ),
             ),
       ReportButton(accountId: workshop.hostId, name: workshop.host),
+      if (widget.watched && workshop.status == Review.published)
+        TextAction(
+          removes: true,
+          label: 'Quitar',
+          field: 'Por qué lo quitas',
+          help: 'Lo leen ${workshop.host} y los inscritos.',
+          maxLength: 300,
+          send: 'Quitar',
+          onSend: (reason) => changeLearning(
+            context,
+            (learning) => learning.takeDownWorkshop(id, reason),
+          ),
+        ),
     ];
   }
 }

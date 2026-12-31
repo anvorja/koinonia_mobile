@@ -28,4 +28,7 @@ abstract interface class MarketRepository {
 
   /// Also takes back what was published.
   Future<void> refuse(ReviewedAd reviewed, String reason);
+
+  /// Only who runs the platform, and only what is published.
+  Future<void> takeDown(String adId, String reason);
 }
