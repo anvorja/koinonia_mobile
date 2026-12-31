@@ -161,6 +161,21 @@ class _Events implements EventsRepository {
 }
 
 class _Profile implements ProfileRepository {
+  _Profile(this.auth);
+
+  final _Auth auth;
+
+  @override
+  Future<void> closeAccount(String word) async =>
+      auth.failure = const AppFailure(
+        status: 403,
+        code: 'ACCOUNT_CLOSED_BY_OWNER',
+        message: 'Pediste borrar tu cuenta.',
+      );
+
+  @override
+  Future<void> recoverAccount() async => auth.failure = null;
+
   @override
   Future<Account> rename(String displayName) async {
     if (displayName.isEmpty) {
@@ -1182,7 +1197,7 @@ void main() {
     final overrides = <Override>[
       authRepositoryProvider.overrideWithValue(auth),
       eventsRepositoryProvider.overrideWithValue(events),
-      profileRepositoryProvider.overrideWithValue(_Profile()),
+      profileRepositoryProvider.overrideWithValue(_Profile(auth)),
       themeRepositoryProvider.overrideWithValue(theme),
       privacyRepositoryProvider.overrideWithValue(privacy),
       declarationRepositoryProvider.overrideWithValue(declarations),
@@ -1402,6 +1417,31 @@ void main() {
     await tester.drag(find.byType(Scrollable).first, const Offset(0, 900));
     await tester.pumpAndSettle();
     expect(find.text('Hola, Ximena'), findsOneWidget);
+  });
+
+  testWidgets('a person deletes their account and recovers it', (tester) async {
+    auth.session = true;
+    await open(tester);
+    await tapText(tester, 'Perfil');
+    await tapText(tester, 'Borrar mi cuenta');
+    final confirm = find.widgetWithText(FilledButton, 'Borrar mi cuenta');
+    expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      ),
+      'borrar',
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(confirm);
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+    expect(find.text('Pediste borrar tu cuenta.'), findsOneWidget);
+    expect(find.text('Cerrar sesión'), findsOneWidget);
+    await tapText(tester, 'Recuperar mi cuenta');
+    expect(find.text('Pediste borrar tu cuenta.'), findsNothing);
+    expect(find.text('Borrar mi cuenta'), findsOneWidget);
   });
 
   testWidgets('a suspended account sees why and can still sign out', (

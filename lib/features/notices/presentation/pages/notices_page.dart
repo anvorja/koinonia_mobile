@@ -123,6 +123,9 @@ class _NoticeRow extends StatelessWidget {
       ),
       'DATA_CHANGED' ||
       'DATA_ANSWERED' => (Icons.badge_outlined, '/perfil/datos'),
+      'AUTHENTICATOR_REMOVED' => (Icons.shield_outlined, null),
+      // It is decided on the web.
+      'ERASURE_WAITING' => (Icons.delete_outline, null),
       'VERIFICATION_WAITING' => (
         Icons.how_to_reg_outlined,
         '/perfil/administracion/verificaciones',

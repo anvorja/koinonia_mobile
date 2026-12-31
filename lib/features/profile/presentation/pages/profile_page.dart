@@ -7,8 +7,10 @@ import '../../../../core/widgets/page_body.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../auth/presentation/widgets/second_factor_notice.dart';
 import '../../../auth/presentation/widgets/sign_in_button.dart';
+import '../widgets/account_error.dart';
 import '../widgets/account_summary.dart';
 import '../widgets/appearance_setting.dart';
+import '../widgets/delete_account.dart';
 import '../widgets/invitation_form.dart';
 import '../widgets/privacy_links.dart';
 import '../widgets/own_name.dart';
@@ -60,6 +62,10 @@ class ProfilePage extends ConsumerWidget {
           ),
           const SizedBox(height: 28),
         ],
+        if (auth.hasError && !auth.isLoading) ...[
+          AccountError(auth.error!),
+          const SizedBox(height: 28),
+        ],
         const AppearanceSetting(),
         const SizedBox(height: 28),
         if (visitor) ...[
@@ -81,6 +87,10 @@ class ProfilePage extends ConsumerWidget {
               ),
             ],
           ),
+        if (account != null && !account.technical) ...[
+          const SizedBox(height: 28),
+          const DeleteAccount(),
+        ],
       ],
     );
   }

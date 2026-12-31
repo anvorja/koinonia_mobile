@@ -20,4 +20,11 @@ class ProfileRepositoryImpl implements ProfileRepository {
       'code': code,
     }),
   );
+
+  @override
+  Future<void> closeAccount(String word) =>
+      _api.post<Object?>('/api/v1/me/closure', {'word': word});
+
+  @override
+  Future<void> recoverAccount() => _api.delete('/api/v1/me/closure');
 }
