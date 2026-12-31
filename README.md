@@ -1,6 +1,6 @@
 # Koinonía móvil
 
-App de la comunidad para Android e iOS, hecha con Flutter. La API está en [`koinonia_backend`](https://github.com/anvorja/koinonia_backend).
+App de la comunidad para Android e iOS, hecha con Flutter. La API está en [`koinonia_backend`](https://github.com/anvorja/koinonia_backend). Cómo se compila y se prueba en iPhone sin tener un Mac: [`docs/iphone.md`](docs/iphone.md).
 
 ## Requisitos
 

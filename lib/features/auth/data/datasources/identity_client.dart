@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_appauth/flutter_appauth.dart';
 
@@ -22,7 +23,7 @@ abstract interface class IdentityClient {
 /// Cognito always asks for the second factor of who has one, and fails when a
 /// level is requested for who has none: there, signing in again is enough.
 class OidcIdentityClient implements IdentityClient {
-  const OidcIdentityClient(this._appAuth, this._config);
+  const OidcIdentityClient(this._appAuth, this._config, this._http);
 
   static const _redirect = 'com.koinonia.app:/oauthredirect';
   static const _afterSignOut = 'com.koinonia.app:/signedout';
@@ -30,6 +31,7 @@ class OidcIdentityClient implements IdentityClient {
 
   final FlutterAppAuth _appAuth;
   final AppConfig _config;
+  final Dio _http;
 
   @override
   Future<SessionTokens?> signIn({bool secondFactor = false}) async {
@@ -93,17 +95,44 @@ class OidcIdentityClient implements IdentityClient {
   }
 
   @override
-  Future<void> signOut(SessionTokens tokens) => _appAuth.endSession(
-    EndSessionRequest(
-      idTokenHint: tokens.identity,
-      postLogoutRedirectUrl: _afterSignOut,
-      issuer: _config.identityIssuer,
-      allowInsecureConnections: _config.allowInsecureIdentity,
-      additionalParameters: _config.usesCognito
-          ? {'client_id': _config.identityClientId, 'logout_uri': _afterSignOut}
-          : null,
-    ),
-  );
+  Future<void> signOut(SessionTokens tokens) async {
+    // First what matters: a copy of the session must stop working. Closing the
+    // page of the provider only makes it forget who was there.
+    try {
+      await _revoke(tokens);
+    } on Exception {
+      // Without a connection it still ends on this phone.
+    }
+    await _appAuth.endSession(
+      EndSessionRequest(
+        idTokenHint: tokens.identity,
+        postLogoutRedirectUrl: _afterSignOut,
+        issuer: _config.identityIssuer,
+        allowInsecureConnections: _config.allowInsecureIdentity,
+        additionalParameters: _config.usesCognito
+            ? {
+                'client_id': _config.identityClientId,
+                'logout_uri': _afterSignOut,
+              }
+            : null,
+      ),
+    );
+  }
+
+  Future<void> _revoke(SessionTokens tokens) async {
+    final refresh = tokens.refresh;
+    if (refresh == null) return;
+    final about = await _http.get<Map<String, dynamic>>(
+      '${_config.identityIssuer}/.well-known/openid-configuration',
+    );
+    final address = about.data?['revocation_endpoint'];
+    if (address is! String) return;
+    await _http.post<void>(
+      address,
+      data: {'token': refresh, 'client_id': _config.identityClientId},
+      options: Options(contentType: Headers.formUrlEncodedContentType),
+    );
+  }
 
   static SessionTokens _tokens(
     TokenResponse response, {
